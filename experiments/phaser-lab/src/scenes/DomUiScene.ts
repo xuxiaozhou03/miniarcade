@@ -23,11 +23,11 @@ export class DomUiScene extends Phaser.Scene {
         .dom-ui-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 20px; }
         .dom-ui-card { padding: 14px 10px; border-radius: 8px; background: #24364d; text-align: center; }
         .dom-ui-button { pointer-events: auto; border: 0; border-radius: 7px; padding: 10px 16px; color: white; background: #3d6da8; font: inherit; cursor: pointer; }
-        .dom-ui-modal { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; background: transparent; overflow: auto; pointer-events: auto; }
+        .dom-ui-modal { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; background: transparent; overflow: auto; pointer-events: auto; color: #f8fafc; }
         .dom-ui-modal:not([open]) { display: none; }
         .dom-ui-modal[open] { display: grid; place-items: center; }
         .dom-ui-modal::backdrop { background: rgb(0 0 0 / 65%); }
-        .dom-ui-panel { width: min(100%, 360px); max-height: min(80%, 520px); display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid #7799bd; border-radius: 12px; background: #1d2b3e; }
+        .dom-ui-panel { width: min(100%, 360px); max-height: min(80%, 520px); display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid #7799bd; border-radius: 12px; background: #1d2b3e; color: #f8fafc; }
         .dom-ui-panel h2 { margin: 0; font-size: 22px; }
         .dom-ui-copy { overflow: auto; max-height: 18vh; line-height: 1.5; color: #d7e2f0; }
         .dom-ui-actions { display: flex; justify-content: flex-end; gap: 8px; }
