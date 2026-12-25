@@ -15,6 +15,7 @@ const scenes = {
   pixui: PixUiScene,
   dom: DomUiScene,
 } as const;
+if (variant && status) status.style.display = 'none';
 const selectedScene = variant && variant in scenes
   ? scenes[variant as keyof typeof scenes]
   : LabScene;
