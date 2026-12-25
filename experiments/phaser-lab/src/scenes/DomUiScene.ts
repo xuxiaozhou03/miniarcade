@@ -1,0 +1,86 @@
+import Phaser from 'phaser';
+
+export class DomUiScene extends Phaser.Scene {
+  private domRoot?: Phaser.GameObjects.DOMElement;
+  private readonly onResize = (): void => this.layoutBoard();
+  private board!: Phaser.GameObjects.Container;
+
+  constructor() {
+    super('DomUiScene');
+  }
+
+  create(): void {
+    this.board = this.add.container(0, 0);
+    const root = document.createElement('div');
+    root.className = 'dom-ui-root';
+    root.innerHTML = `
+      <style>
+        .dom-ui-root { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: #f8fafc; font: 14px Arial, sans-serif; }
+        .dom-ui-root * { box-sizing: border-box; }
+        .dom-ui-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+        .dom-ui-header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .dom-ui-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 20px; }
+        .dom-ui-card { padding: 14px 10px; border-radius: 8px; background: #24364d; text-align: center; }
+        .dom-ui-button { pointer-events: auto; border: 0; border-radius: 7px; padding: 10px 16px; color: white; background: #3d6da8; font: inherit; cursor: pointer; }
+        .dom-ui-modal[hidden] { display: none; }
+        .dom-ui-modal { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 65%); pointer-events: auto; }
+        .dom-ui-panel { width: min(100%, 360px); max-height: min(80%, 520px); display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid #7799bd; border-radius: 12px; background: #1d2b3e; }
+        .dom-ui-panel h2 { margin: 0; font-size: 22px; }
+        .dom-ui-copy { overflow: auto; max-height: 35vh; line-height: 1.5; color: #d7e2f0; }
+        .dom-ui-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        @media (max-width: 480px) { .dom-ui-header h1 { font-size: 18px; } .dom-ui-header { padding: 14px 12px; } .dom-ui-hud { margin: 0 12px; gap: 6px; } .dom-ui-card { padding: 10px 4px; font-size: 12px; } }
+      </style>
+      <header class="dom-ui-header">
+        <h1>Miniarcade · DOM/CSS</h1>
+        <button class="dom-ui-button" data-action="pause">Pause</button>
+      </header>
+      <div class="dom-ui-hud" aria-label="Game status">
+        <div class="dom-ui-card">Score 120</div>
+        <div class="dom-ui-card">Moves 18</div>
+        <div class="dom-ui-card">Target 4/8</div>
+      </div>
+      <div class="dom-ui-modal" data-modal hidden>
+        <section class="dom-ui-panel" role="dialog" aria-modal="true" aria-labelledby="dom-dialog-title">
+          <h2 id="dom-dialog-title">Paused</h2>
+          <div class="dom-ui-copy" data-dialog-copy>
+            Your current board is saved while this dialog is open. This is a deliberately long description to verify native HTML text wrapping and scrolling on narrow screens. The content should remain readable, scroll independently from the game board, and leave the action buttons reachable at the bottom of the dialog. You can also navigate the buttons using the keyboard and assistive technology because these are native semantic controls.
+          </div>
+          <div class="dom-ui-actions"><button class="dom-ui-button" data-action="resume">Resume</button></div>
+        </section>
+      </div>
+    `;
+
+    root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
+      const modal = root.querySelector<HTMLElement>('[data-modal]');
+      if (modal) modal.hidden = false;
+    });
+    root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
+      const modal = root.querySelector<HTMLElement>('[data-modal]');
+      if (modal) modal.hidden = true;
+    });
+
+    this.domRoot = this.add.dom(0, 0, root).setOrigin(0).setScrollFactor(0);
+    this.layoutBoard();
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.domRoot?.destroy();
+    });
+  }
+
+  private layoutBoard(): void {
+    const { width, height } = this.scale;
+    const boardSize = Math.max(180, Math.min(width - 40, height - 250, 440));
+    const cell = (boardSize - 7 * 5) / 8;
+    const left = (width - boardSize) / 2;
+    const top = Math.max(150, (height - boardSize) / 2 + 20);
+    this.board.removeAll(true);
+    const colors = [0x5d86c7, 0xd47a73, 0x6eb39b, 0xe0b96b];
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const tile = this.add.rectangle(left + col * (cell + 5), top + row * (cell + 5), cell, cell, colors[(row * 3 + col * 5) % colors.length]).setOrigin(0);
+        this.board.add(tile);
+      }
+    }
+  }
+}
