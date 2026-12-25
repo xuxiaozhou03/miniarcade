@@ -57,6 +57,7 @@
 - [第三批：经营、节奏与平台跳跃](round-03-management-rhythm-platforming.md)
 - [横向专题：UI、视觉布局与反馈设计](ui-visual-layout-and-feedback.md)
 - [第五批补充：塔防与合成成长](round-05-tower-defense-and-merge-progression.md)
+- [阶段一覆盖审查与完成建议](phase-one-coverage-audit.md)
 
 ## 综合交付物
 
