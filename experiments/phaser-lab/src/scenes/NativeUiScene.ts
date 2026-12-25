@@ -24,7 +24,7 @@ export class NativeUiScene extends Phaser.Scene {
     const { width, height } = this.scale;
     if (!this.modal?.visible || !this.modalContent) return;
     if (pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
-      && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 70) {
+      && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 48) {
       this.dragging = true;
       this.dragStartY = pointer.y;
       this.dragStartOffset = this.modalScrollOffset;
@@ -32,9 +32,9 @@ export class NativeUiScene extends Phaser.Scene {
   };
   private readonly onPointerMove = (pointer: Phaser.Input.Pointer): void => {
     if (!this.dragging || !pointer.isDown || !this.modalContent) return;
-    const maxOffset = Math.max(0, this.modalContentHeight - 112);
+    const maxOffset = Math.max(0, this.modalContentHeight - 90);
     this.modalScrollOffset = Phaser.Math.Clamp(this.dragStartOffset - (pointer.y - this.dragStartY), 0, maxOffset);
-    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 112);
+    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 90).setDisplaySize(240, 90);
     this.setModalState('open', String(this.modalScrollOffset));
   };
   private readonly onPointerUp = (): void => { this.dragging = false; };
@@ -46,7 +46,7 @@ export class NativeUiScene extends Phaser.Scene {
     if (!inside) return;
     const maxOffset = Math.max(0, this.modalContentHeight - 112);
     this.modalScrollOffset = Phaser.Math.Clamp(this.modalScrollOffset + dy, 0, maxOffset);
-    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 112);
+    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 90);
     this.setModalState('open', String(this.modalScrollOffset));
   };
 
@@ -133,7 +133,7 @@ export class NativeUiScene extends Phaser.Scene {
     }).setOrigin(0, 0);
     this.modalContentHeight = body.height;
     this.modalScrollOffset = 0;
-    const content = this.add.renderTexture(-120, -42, 240, Math.max(112, body.height)).setOrigin(0, 0);
+    const content = this.add.renderTexture(-120, -42, 240, Math.max(90, body.height)).setOrigin(0, 0);
     content.draw(body, 0, 0);
     content.render();
     content.setCrop(0, 0, 240, 112);
