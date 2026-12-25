@@ -12,7 +12,7 @@ const game = new Phaser.Game({
   parent,
   width: 480,
   height: 420,
-  backgroundColor: '#ffffff',
+  backgroundColor: '#fff4e8',
   scene: [WordMatchScene],
   scale: {
     mode: Phaser.Scale.FIT,
@@ -21,7 +21,6 @@ const game = new Phaser.Game({
     height: 420,
   },
   render: { antialias: true, roundPixels: false },
-  resolution: Math.min(window.devicePixelRatio || 1, 3),
   input: { activePointers: 2 },
 })
 
