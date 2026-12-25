@@ -6,7 +6,7 @@ test('Phaser lab boots and resizes to mobile and desktop viewports', async ({ pa
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.getByRole('status')).toHaveText('Phaser 4.3.0 ready');
+  await expect(page.locator('#lab-status')).toHaveText('Phaser 4.3.0 ready');
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
   await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([390, 844]);
