@@ -1,11 +1,7 @@
 *{box-sizing:border-box}
-:root{color-scheme:light;background:#f7f7fc;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-html,body{width:100%;min-width:320px;height:100%;min-height:100%;margin:0;overflow:hidden}
+:root{color-scheme:light;background:#f7f7fc}
+html,body{width:100%;height:100%;min-width:320px;min-height:100%;margin:0;overflow:hidden}
 body{min-height:100svh;background:#f7f7fc;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-.game-shell{width:100%;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.game-toolbar{width:min(100%,560px);height:54px;flex:0 0 54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
-.game-name{font-size:16px;font-weight:750;letter-spacing:.02em;color:#30304a}
-.game-toolbar button{border:1px solid #e5e4f2;background:#fff;color:#6c63df;border-radius:10px;padding:9px 13px;font:600 13px system-ui,-apple-system,sans-serif;touch-action:manipulation}
-#game-root{width:min(100vw,560px);margin:auto 0;display:flex;align-items:center;justify-content:center}
-#game-root canvas{display:block;width:100%!important;height:auto!important;max-height:calc(100svh - 70px);object-fit:contain;touch-action:manipulation}
-@media(min-width:600px){.game-shell{justify-content:center}.game-toolbar{width:480px}#game-root{width:min(100vw,480px);margin:0}}
+#game-root{width:100vw;height:100svh;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#game-root canvas{display:block;width:min(100vw,560px)!important;height:auto!important;max-height:100%;object-fit:contain;touch-action:manipulation}
+@media(orientation:landscape) and (max-height:520px){#game-root canvas{width:auto!important;height:100%!important;max-width:100vw}}
