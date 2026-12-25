@@ -13,14 +13,15 @@ type Bridge = {
   replayPoint: () => { x: number; y: number }
   logicalSize: () => { width: number; height: number }
 }
-const bridge = (page: Page) => page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!)
-const snapshot = async (page: Page) => (await bridge(page)).snapshot()
-const cards = async (page: Page) => (await bridge(page)).cards()
+const snapshot = async (page: Page) => page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!.snapshot())
+const cards = async (page: Page) => page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!.cards())
+const logicalSize = async (page: Page) => page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!.logicalSize())
+const replayPoint = async (page: Page) => page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!.replayPoint())
 
 async function tap(page: Page, point: { x: number; y: number }) {
   const canvas = page.locator('#game-root canvas')
   const bounds = await canvas.boundingBox()
-  const size = (await bridge(page)).logicalSize()
+  const size = await logicalSize(page)
   if (!bounds) throw new Error('Canvas bounds missing')
   await canvas.click({ position: { x: point.x / size.width * bounds.width, y: point.y / size.height * bounds.height } })
   await page.waitForTimeout(260)
@@ -83,7 +84,7 @@ test('real pointer completes a round and replay resets state', async ({ page }) 
   }
   await expect.poll(async () => (await snapshot(page)).phase).toBe('completed')
   await evidence(page, '390x844-complete')
-  await tap(page, (await bridge(page)).replayPoint())
+  await tap(page, await replayPoint(page))
   await expect.poll(async () => (await snapshot(page)).phase).toBe('playing')
   expect(await snapshot(page)).toMatchObject({ moves: 0, matched: [], chosen: [] })
   await evidence(page, '390x844-replay')
@@ -106,9 +107,12 @@ for (const vp of viewports) {
     expect(bounds!.y).toBeGreaterThanOrEqual(-1)
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(vp.width + 1)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(vp.height + 1)
-    const diagnostics = await bridge(page)
-    const logical = diagnostics.logicalSize()
-    const cardRects = diagnostics.cards()
+    const diagnostics = await page.evaluate(() => {
+      const b = (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!
+      return { logical: b.logicalSize(), cards: b.cards() }
+    })
+    const logical = diagnostics.logical
+    const cardRects = diagnostics.cards
     expect(cardRects).toHaveLength(10)
     for (const card of cardRects) {
       expect(card.x - card.width / 2).toBeGreaterThanOrEqual(0)
