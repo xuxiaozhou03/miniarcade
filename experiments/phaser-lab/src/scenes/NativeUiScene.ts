@@ -76,7 +76,7 @@ export class NativeUiScene extends Phaser.Scene {
         this.board.add(tile);
       }
     }
-    this.pauseButton?.setPosition(width - 100, 18);
+    this.pauseButton?.setPosition(width - 60, 38);
     this.modal?.setPosition(width / 2, height / 2);
   }
 
