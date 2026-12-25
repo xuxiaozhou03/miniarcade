@@ -56,11 +56,8 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
       await page.mouse.wheel(0, 500);
     }
 
-    if (variant !== 'dom') {
-      await expect.poll(async () => Number(await status.getAttribute('data-scroll') ?? '0')).toBeGreaterThan(0);
-    } else {
-      await expect.poll(async () => Number(await status.getAttribute('data-scroll') ?? '0')).toBeGreaterThan(0);
-    }
+    await expect.poll(async () => Number(await status.getAttribute('data-scroll') ?? '0')).toBeGreaterThan(0);
+    await page.screenshot({ path: testInfo.outputPath(`${variant}-modal-scrolled-mobile.png`), fullPage: true });
 
     await page.keyboard.press('Escape');
     await expect(status).toHaveAttribute('data-modal', 'closed');
