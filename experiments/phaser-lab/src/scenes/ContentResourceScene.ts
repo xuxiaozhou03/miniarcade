@@ -5,6 +5,7 @@ import { clearProgress, loadProgress, saveProgress, type ProgressV2 } from '../c
 export class ContentResourceScene extends Phaser.Scene {
   private status?: HTMLElement;
   private level?: LevelConfig;
+  private controls: Record<string, Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text> = {};
   private readonly query = new URLSearchParams(window.location.search);
   private readonly onResize = (): void => this.layout();
 
@@ -46,21 +47,21 @@ export class ContentResourceScene extends Phaser.Scene {
     const bg = this.add.rectangle(0, y, 150, 30, 0x315b88).setInteractive({ useHandCursor: true });
     const text = this.add.text(0, y, label, { fontFamily: 'Arial', fontSize: '12px', color: '#fff' }).setOrigin(0.5);
     bg.on(Phaser.Input.Events.POINTER_DOWN, action);
-    bg.setName(`button-${label}`);
-    text.setName(`label-${label}`);
+    const key = label.toLowerCase().replaceAll(' ', '-');
+    this.controls[key] = bg;
+    this.controls[`${key}-label`] = text;
   }
 
   private layout(): void {
     const width = this.scale.width;
     const center = width / 2;
-    this.children.getByName('button-Load level')?.setPosition(center, 82);
-    this.children.getByName('label-Load level')?.setPosition(center, 82);
-    this.children.getByName('button-Save progress')?.setPosition(center, 122);
-    this.children.getByName('label-Save progress')?.setPosition(center, 122);
-    this.children.getByName('button-Load progress')?.setPosition(center, 162);
-    this.children.getByName('label-Load progress')?.setPosition(center, 162);
-    this.children.getByName('button-Clear progress')?.setPosition(center, 202);
-    this.children.getByName('label-Clear progress')?.setPosition(center, 202);
+    const rows: Array<[string, number]> = [
+      ['load-level', 82], ['save-progress', 122], ['load-progress', 162], ['clear-progress', 202],
+    ];
+    rows.forEach(([key, y]) => {
+      this.controls[key]?.setPosition(center, y);
+      this.controls[`${key}-label`]?.setPosition(center, y);
+    });
     const board = this.children.getByName('level-board') as Phaser.GameObjects.Container | null;
     board?.setPosition(center, Math.max(360, this.scale.height * 0.58));
     if (this.status) {
@@ -116,7 +117,7 @@ export class ContentResourceScene extends Phaser.Scene {
   }
 
   private renderBoard(level: LevelConfig): void {
-    this.children.getByName('level-board')?.destroy();
+    (this.children.getByName('level-board') as Phaser.GameObjects.Container | null)?.destroy();
     const board = this.add.container(this.scale.width / 2, Math.max(360, this.scale.height * 0.58)).setName('level-board');
     const colors: Record<string, number> = {
       blue: 0x5d86c7, red: 0xd47a73, green: 0x6eb39b, yellow: 0xe0b96b,
