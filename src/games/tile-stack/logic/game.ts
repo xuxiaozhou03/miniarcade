@@ -4,8 +4,8 @@ export type MoveResult = { board: Board; scoreGained: number; moved: boolean }
 
 export function createInitialBoard(): Board {
   const board = Array(16).fill(0) as Board
-  board[2] = 2
-  board[7] = 2
+  board[0] = 2
+  board[1] = 2
   return board
 }
 
