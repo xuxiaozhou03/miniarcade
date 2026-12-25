@@ -106,6 +106,12 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const cell = (boardSize - 7 * 5) / 8;
     const left = (width - boardSize) / 2;
     const top = Math.max(150, (height - boardSize) / 2 + 20);
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) {
+      status.dataset.boardX = String(width / 2);
+      status.dataset.boardY = String(top + boardSize / 2);
+      status.dataset.boardClicks ??= '0';
+    }
     this.board.removeAll(true);
     const colors = [0x5d86c7, 0xd47a73, 0x6eb39b, 0xe0b96b];
     for (let row = 0; row < 8; row++) {
@@ -114,5 +120,12 @@ This final paragraph exists to exercise scrolling. The content should continue b
         this.board.add(tile);
       }
     }
+    const boardHit = this.add.rectangle(width / 2, top + boardSize / 2, boardSize, boardSize, 0xffffff, 0)
+      .setInteractive();
+    boardHit.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      const current = Number(status?.dataset.boardClicks ?? '0');
+      if (status) status.dataset.boardClicks = String(current + 1);
+    });
+    this.board.add(boardHit);
   }
 }
