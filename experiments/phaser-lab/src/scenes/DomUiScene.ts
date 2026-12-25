@@ -64,6 +64,8 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const modalElement = root.querySelector<HTMLDialogElement>('[data-modal]');
     const onModalClose = (): void => {
       root.classList.remove('modal-open');
+      const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
+      window.requestAnimationFrame(() => pause?.focus());
       if (status) status.dataset.modal = 'closed';
     };
     modalElement?.addEventListener('close', onModalClose);
@@ -73,6 +75,7 @@ This final paragraph exists to exercise scrolling. The content should continue b
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
       modalElement?.showModal();
+      root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
       root.classList.add('modal-open');
       if (status) status.dataset.modal = 'open';
     });
