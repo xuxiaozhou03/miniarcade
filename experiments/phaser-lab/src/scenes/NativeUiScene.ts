@@ -1,31 +1,54 @@
 import Phaser from 'phaser';
 
+const LONG_COPY = [
+  'Your current board is saved while this dialog is open. The game pauses input so you can read these instructions without accidentally changing the board.',
+  'Match three or more adjacent pieces to clear them. Larger matches create special pieces and can trigger chain reactions. Plan a move by looking at the target and the remaining move count.',
+  'If you are unsure what to do next, use the highlighted target as a hint. You can change language and sound settings at any time. Reduced motion keeps important state changes visible while limiting decorative animation.',
+  'This final paragraph exists to exercise scrolling. The content should continue beyond the visible viewport, wrap naturally at narrow widths, and keep the action button reachable without clipping.',
+].join('\n\n');
+
 export class NativeUiScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private hud!: Phaser.GameObjects.Container;
   private board!: Phaser.GameObjects.Container;
   private pauseButton!: Phaser.GameObjects.Container;
   private modal!: Phaser.GameObjects.Container;
+  private modalBody?: Phaser.GameObjects.Text;
   private readonly onResize = (): void => this.layout();
+  private readonly onWheel = (pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void => {
+    if (!this.modal?.visible || !this.modalBody) return;
+    const { width, height } = this.scale;
+    const inside = pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
+      && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 70;
+    if (!inside) return;
+    const minY = -42 - Math.max(0, this.modalBody.height - 112);
+    this.modalBody.y = Phaser.Math.Clamp(this.modalBody.y - dy, minY, -42);
+    this.setModalState('open', String(-42 - this.modalBody.y));
+  };
 
   constructor() {
     super('NativeUiScene');
   }
 
   create(): void {
-    const { width, height } = this.scale;
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) status.dataset.modal = 'closed';
     this.title = this.add.text(0, 0, 'Native Phaser UI', {
       fontFamily: 'Arial, sans-serif', fontSize: '24px', color: '#f8fafc',
     });
     this.hud = this.add.container(0, 0);
     this.board = this.add.container(0, 0);
-    this.pauseButton = this.makeButton('Pause', 0, 0, () => this.modal.setVisible(true));
+    this.pauseButton = this.makeButton('Pause', 0, 0, () => this.openModal());
     this.modal = this.makeModal();
     this.modal.setVisible(false);
     this.layout();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
+    this.input.on(Phaser.Input.Events.POINTER_WHEEL, this.onWheel);
+    this.input.keyboard?.on('keydown-ESC', () => this.closeModal());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.input.off(Phaser.Input.Events.POINTER_WHEEL, this.onWheel);
+      this.modal.destroy(true);
     });
   }
 
@@ -71,11 +94,35 @@ export class NativeUiScene extends Phaser.Scene {
     const shade = this.add.rectangle(0, 0, 2000, 1400, 0x000000, 0.65).setInteractive();
     const panel = this.add.rectangle(0, 0, 300, 250, 0x1d2b3e).setStrokeStyle(2, 0x7799bd);
     const title = this.add.text(0, -82, 'Paused', { fontFamily: 'Arial', fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const body = this.add.text(-118, -42, 'Take a break. Your current board is saved while this dialog is open.', {
-      fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0', wordWrap: { width: 236 },
+    const clip = this.add.graphics();
+    clip.fillStyle(0xffffff, 1).fillRect(-120, -42, 240, 112);
+    clip.setAlpha(0);
+    const body = this.add.text(-118, -42, LONG_COPY, {
+      fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
+      wordWrap: { width: 236 }, lineSpacing: 5,
     });
-    const resume = this.makeButton('Resume', 0, 72, () => c.setVisible(false));
-    c.add([shade, panel, title, body, resume]);
+    body.setMask(clip.createGeometryMask());
+    this.modalBody = body;
+    const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
+    c.add([shade, panel, title, clip, body, resume]);
     return c;
+  }
+
+  private openModal(): void {
+    this.modal.setVisible(true);
+    this.setModalState('open', '0');
+  }
+
+  private closeModal(): void {
+    this.modal?.setVisible(false);
+    this.setModalState('closed');
+  }
+
+  private setModalState(state: string, scroll?: string): void {
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) {
+      status.dataset.modal = state;
+      if (scroll !== undefined) status.dataset.scroll = scroll;
+    }
   }
 }
