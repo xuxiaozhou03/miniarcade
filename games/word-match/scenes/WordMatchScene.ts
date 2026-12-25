@@ -46,7 +46,7 @@ export class WordMatchScene extends Phaser.Scene {
    snapshot:()=>({phase:this.state.phase,moves:this.state.moves,matched:[...this.state.matched],chosen:[...this.state.chosen]}),
    cards:()=>this.state.cards.map((c,i)=>{const r=this.layout.card[i];return{id:c.id,pair:c.pair,x:r.x+r.width/2,y:r.y+r.height/2}}),
    logicalSize:()=>({width:this.layout.width,height:this.layout.height}),
-   replayPoint:()=>({x:this.layout.width/2,y:this.layout.height/2})
+   replayPoint:()=>({x:this.layout.width/2,y:this.layout.height/2+55})
   }
  }
  private drawBackground():void{
@@ -134,7 +134,7 @@ export class WordMatchScene extends Phaser.Scene {
   if(match){for(const id of this.state.chosen){const v=this.cards.get(id);if(v)this.tweens.add({targets:v,scale:1.05,duration:130,yoyo:true})}this.sparkle()}
   this.timer?.remove();this.timer=this.time.delayedCall(match?480:900,()=>{
    const chosen=[...this.state.chosen];this.state=wordMatchReducer(this.state,{type:'RESOLVE'})
-   if(!match){let left=chosen.length;chosen.forEach(id=>this.flip(id,false,()=>{left--;if(left===0)this.finishResolve()}))}
+   if(!match){this.locked=true;let left=chosen.length;chosen.forEach(id=>this.flip(id,false,()=>{left--;if(left===0){this.locked=false;this.finishResolve()}}))}
    else this.finishResolve()
   })
  }
@@ -169,7 +169,7 @@ export class WordMatchScene extends Phaser.Scene {
   if(!old||old.width===this.layout.width&&old.height===this.layout.height)return
   this.drawBackground()
   this.cards.forEach(v=>v.destroy(true));this.cards.clear();this.faces.clear();this.buildCards()
-  this.hud.removeAll(false);this.buildHud();this.updateHud()
+  this.hud.removeAll(true);this.buildHud();this.updateHud()
   if(this.state.phase==='completed')this.complete()
  }
  private cleanup():void{this.timer?.remove();this.scale.off(Phaser.Scale.Events.RESIZE,this.resizeFn);delete window.__WORD_MATCH_TEST__}
