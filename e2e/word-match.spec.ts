@@ -47,12 +47,12 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/miniarcade/games/word-match/?e2e=1')
   await expect(page.locator('#game-root canvas')).toBeVisible()
-  const bridge = await getBridge(page)
 
-  const initialCards = await page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.cards())
-  const wrongPair = initialCards.filter((card) => card.pair !== initialCards[0].pair).slice(0, 1)
+  const initialCards = await getCards(page)
+  const wrongCard = initialCards.find((card) => card.pair !== initialCards[0].pair)
+  if (!wrongCard) throw new Error('Could not find a mismatched card')
   await tapLogicalPoint(page, initialCards[0])
-  await tapLogicalPoint(page, wrongPair[0])
+  await tapLogicalPoint(page, wrongCard)
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
   expect((await getSnapshot(page)).moves).toBe(1)
   expect((await getSnapshot(page)).matched).toHaveLength(0)
@@ -68,13 +68,13 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
     await expect.poll(async () => (await getSnapshot(page)).phase).toMatch(/playing|completed/)
   }
 
-  await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('completed')
-  expect((await getBridge(page)).snapshot().matched).toHaveLength(5)
+  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('completed')
+  expect((await getSnapshot(page)).matched).toHaveLength(5)
   await page.screenshot({ path: 'test-results/word-match-complete.png' })
 
   await tapLogicalPoint(page, await getReplayPoint(page))
-  await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('playing')
-  expect((await getBridge(page)).snapshot()).toMatchObject({
+  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
+  expect(await getSnapshot(page)).toMatchObject({
     moves: 0,
     matched: [],
     chosen: [],
