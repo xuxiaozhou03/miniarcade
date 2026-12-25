@@ -61,7 +61,7 @@ This final paragraph exists to exercise scrolling. The content should continue b
 
     const status = document.querySelector<HTMLElement>('#lab-status');
     if (status) status.dataset.modal = 'closed';
-    const modalElement = root.querySelector<HTMLElement>('[data-modal]');
+    const modalElement = root.querySelector<HTMLDialogElement>('[data-modal]');
     const onModalClose = (): void => {
       this.input.mouse.enabled = true;
       this.input.touch.enabled = true;
