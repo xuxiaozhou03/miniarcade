@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import './style.css';
 import { LabScene } from './scenes/LabScene';
 
 const status = document.querySelector<HTMLElement>('#lab-status');
