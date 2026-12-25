@@ -105,6 +105,12 @@ export class NativeUiScene extends Phaser.Scene {
     const cell = (boardSize - 7 * 5) / 8;
     const left = (width - boardSize) / 2;
     const top = Math.max(132, (height - boardSize) / 2 + 20);
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) {
+      status.dataset.boardX = String(width / 2);
+      status.dataset.boardY = String(top + boardSize / 2);
+      status.dataset.boardClicks ??= '0';
+    }
     this.board.removeAll(true);
     for (let row = 0; row < 8; row++) {
       for (let col = 0; col < 8; col++) {
@@ -114,6 +120,13 @@ export class NativeUiScene extends Phaser.Scene {
         this.board.add(tile);
       }
     }
+    const boardHit = this.add.rectangle(width / 2, top + boardSize / 2, boardSize, boardSize, 0xffffff, 0)
+      .setInteractive();
+    boardHit.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      const current = Number(status?.dataset.boardClicks ?? '0');
+      if (status) status.dataset.boardClicks = String(current + 1);
+    });
+    this.board.add(boardHit);
     this.pauseButton?.setPosition(width - 60, 38);
     this.modal?.setPosition(width / 2, height / 2);
   }
