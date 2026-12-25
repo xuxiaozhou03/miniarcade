@@ -2,6 +2,11 @@
 
 > 阶段二工作区。研究目标不是背诵 API，而是验证 Phaser 能否高质量实现阶段一提出的体验和表现需求，以及应该如何组合周边生态。
 
+## 研究计划与记录
+
+- [第二阶段研究总计划](../phase-two-research-plan.md)
+- [P0：Phaser 版本与官方生态基线](p0-phaser-version-and-official-baseline.md)
+
 ## 研究输入
 
 优先使用阶段一的 technical-needs.md。研究过程中若发现新的设计需求，可回到阶段一补充，不要求阶段之间机械隔离。
