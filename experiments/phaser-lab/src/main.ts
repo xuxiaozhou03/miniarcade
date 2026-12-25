@@ -3,7 +3,10 @@ import './style.css';
 import { LabScene } from './scenes/LabScene';
 
 const status = document.querySelector<HTMLElement>('#lab-status');
-const variant = new URLSearchParams(window.location.search).get('ui');
+const params = new URLSearchParams(window.location.search);
+const variant = params.get('ui');
+const rendererMode = params.get('renderer');
+const audioMode = params.get('audio');
 if (variant && status) status.style.display = 'none';
 
 async function boot(): Promise<void> {
@@ -27,10 +30,13 @@ async function boot(): Promise<void> {
     case 'input':
       selectedScene = (await import('./scenes/InputStateScene')).InputStateScene;
       break;
+    case 'presentation':
+      selectedScene = (await import('./scenes/PresentationScene')).PresentationScene;
+      break;
   }
 
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: rendererMode === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
     parent: 'game',
     backgroundColor: '#101827',
     scale: {
@@ -39,6 +45,7 @@ async function boot(): Promise<void> {
       height: 640,
     },
     ...(variant === 'dom' ? { dom: { createContainer: true } } : {}),
+    ...(audioMode === 'html5' ? { audio: { disableWebAudio: true } } : {}),
     ...(rexPlugin ? {
       plugins: {
         scene: [{ key: 'rexUI', plugin: rexPlugin, mapping: 'rexUI' }],
