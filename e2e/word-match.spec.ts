@@ -12,6 +12,7 @@ type TestBridge = {
   snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
   cards: () => Array<{ id: string; pair: string; x: number; y: number }>
   replayPoint: () => { x: number; y: number }
+  logicalSize: () => { width: number; height: number }
 }
 
 async function captureEvidence(page: Page, name: string) {
@@ -24,16 +25,17 @@ async function captureEvidence(page: Page, name: string) {
     const rect = canvas.getBoundingClientRect()
     const rootRect = root.getBoundingClientRect()
     const bridge = (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__
-    const scaleX = rect.width / 480
-    const scaleY = rect.height / 420
+    const logicalSize = bridge?.logicalSize() ?? { width: 480, height: 420 }
+    const scaleX = rect.width / logicalSize.width
+    const scaleY = rect.height / logicalSize.height
     const cards = bridge?.cards().map((card) => ({
       ...card,
       screenX: rect.left + (card.x - 109) * scaleX,
-      screenY: rect.top + (card.y - 24) * scaleY,
+      screenY: rect.top + (card.y - (logicalSize.height > 600 ? 39 : 24)) * scaleY,
       screenCenterX: rect.left + card.x * scaleX,
       screenCenterY: rect.top + card.y * scaleY,
       screenWidth: 218 * scaleX,
-      screenHeight: 48 * scaleY,
+      screenHeight: (logicalSize.height > 600 ? 78 : 48) * scaleY,
     })) ?? []
     return {
       name: captureName,
@@ -50,7 +52,7 @@ async function captureEvidence(page: Page, name: string) {
         cssWidth: getComputedStyle(canvas).width,
         cssHeight: getComputedStyle(canvas).height,
       },
-      logicalCanvas: { width: 480, height: 420 },
+      logicalCanvas: logicalSize,
       scale: { x: scaleX, y: scaleY },
       game: bridge?.snapshot() ?? null,
       cards,
@@ -80,7 +82,7 @@ async function tapLogicalPoint(page: Page, point: { x: number; y: number }, sett
   await canvas.click({
     position: {
       x: (point.x / 480) * bounds.width,
-      y: (point.y / 420) * bounds.height,
+      y: (point.y / (await page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.logicalSize().height))) * bounds.height,
     },
   })
   if (settleMs > 0) await page.waitForTimeout(settleMs)
