@@ -8,6 +8,7 @@ export class PresentationScene extends Phaser.Scene {
   private emitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private state: PresentationState = 'idle';
   private reducedMotion = false;
+  private muted = false;
   private comboCount = 0;
   private skipCount = 0;
   private ignoredCount = 0;
@@ -46,7 +47,8 @@ export class PresentationScene extends Phaser.Scene {
       this.status.dataset.cameraEffects = '0';
       this.status.dataset.audioUnlocks = '0';
       this.status.dataset.audioLocked = String(this.sound.locked);
-      this.status.dataset.mute = String(this.sound.mute);
+      this.muted = this.sound.mute;
+      this.status.dataset.mute = String(this.muted);
     }
 
     this.add.text(18, 16, 'Animation · VFX · Audio Lab', {
@@ -228,7 +230,7 @@ export class PresentationScene extends Phaser.Scene {
       scaleX: 1.16,
       scaleY: 1.16,
       alpha: 0.45,
-      duration: 180,
+      duration: 1200,
       ease: 'Back.easeOut',
       yoyo: true,
       delay: this.tweens.stagger(32, { from: 'center' }),
@@ -279,7 +281,8 @@ export class PresentationScene extends Phaser.Scene {
   }
 
   private toggleMute(): void {
-    this.sound.setMute(!this.sound.mute);
+    this.muted = !this.muted;
+    this.sound.setMute(this.muted);
     this.writeAudioStatus();
   }
 
@@ -311,7 +314,7 @@ export class PresentationScene extends Phaser.Scene {
   private writeAudioStatus(): void {
     if (!this.status) return;
     this.status.dataset.audioLocked = String(this.sound.locked);
-    this.status.dataset.mute = String(this.sound.mute);
+    this.status.dataset.mute = String(this.muted);
     this.status.dataset.playing = String(this.loopSounds.filter(sound => sound.isPlaying).length);
     this.status.dataset.paused = String(this.loopSounds.filter(sound => sound.isPaused).length);
     this.status.dataset.audioMode = this.sound.constructor.name;
