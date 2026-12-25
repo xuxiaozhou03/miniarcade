@@ -161,3 +161,25 @@
 ---
 
 **核心原则：** Mini Arcade 是一个可持续扩展的多类型小游戏集合。优先交付好玩、易懂、稳定、可独立扩展的小游戏体验；保持产品方向统一，同时让每款游戏拥有清晰的模块边界。
+
+
+## 13. 自动化集成测试（强制门槛）
+
+- **每一款小游戏都必须有自动化集成测试**，测试文件与游戏模块放在一起，命名为 `src/games/<game-id>/index.test.tsx`（或该模块内等价的清晰命名）。
+- 集成测试必须通过真实 React 组件和用户交互验证完整行为，不得只测试静态快照或只测孤立工具函数。
+- 至少覆盖：初始界面/状态、核心玩法的一次有效操作、状态或得分更新、结束/胜负反馈（适用时）、重新开始/重置，以及关键边界（重复点击、无效操作、结束后输入等）。
+- 随机玩法必须通过可控随机源或 mock 保证测试可重复；涉及延时的行为必须使用 fake timers 并清理定时器。
+- 测试框架统一使用 Vitest + jsdom + React Testing Library。新增游戏时，测试必须与游戏实现同一提交。
+- 新增或修改游戏时，CI 必须运行所有集成测试；不得跳过、屏蔽或以空测试代替。
+
+## 14. GitHub Actions 与 GitHub Pages 发布门禁（强制）
+
+- 网站统一通过 **GitHub Actions 构建并部署到 GitHub Pages**；禁止依赖人工本地编译、手动上传构建产物作为正式发布流程。
+- 工作流文件为 `.github/workflows/pages.yml`。对 `main` 的 push 和 pull request 均运行自动化集成测试与生产构建。
+- **发布必须遵循先测试、再构建、最后部署**：所有集成测试通过且 `npm run build` 成功后，才可上传 Pages artifact 并部署。
+- 部署 job 必须通过 `needs` 依赖测试/构建 job；测试或构建失败时，部署不得运行。Pull Request 只验证，不部署。
+- 新增游戏必须同时添加集成测试；没有对应测试或 CI 未通过，不得发布到 Pages。
+- Vite 的 `base` 和 React Router 的 `basename` 必须匹配仓库 Pages 子路径（当前为 `/miniarcade/`）；仓库改名或改用自定义域名时应同步调整并验证直达路由。
+- GitHub 仓库 Pages 发布来源应设置为 **GitHub Actions**。若首次启用需要在仓库 Settings → Pages 手动选择一次，后续由工作流自动部署。
+- 不得在 CI 中泄露 secrets；Pages 部署仅授予必要的 `pages: write` 和 `id-token: write` 权限。
+- 交付说明必须区分“代码已提交”“Actions 已通过”“Pages 已部署”，只有查看到对应成功状态后才能声称完成发布。
