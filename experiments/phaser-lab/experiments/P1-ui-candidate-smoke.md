@@ -3,7 +3,7 @@
 - 实验 ID：P1-UI-SMOKE-01
 - 关联需求：T01、T02、T07、T13、T14、T15
 - 方案：Phaser 原生 Game Objects、Rex UI、Phaser PixUI、Phaser DOM Element + CSS
-- 状态：**集成冒烟部分通过；视觉验收发现问题并已修正，等待修正版本 CI 和截图复核。**
+- 状态：**四方案基础 UI 与弹窗/滚动交互已通过 CI；仍在做视觉修正和布局/维护成本评估，尚未选定最终架构。**
 
 ## 目标
 
@@ -61,3 +61,29 @@ https://github.com/xuxiaozhou03/miniarcade/actions/runs/51794801652
 ## 当前结论边界
 
 本轮只证明四种方案可在 Phaser 4.3.0 中完成基础启动和一屏 HUD/棋盘布局；DOM 方案另验证了原生 dialog 的基本打开/关闭。还没有对相同的复杂弹窗、滚动长文本、输入阻断、键盘焦点、触控、动态棋盘约束和布局代码维护成本进行等价对照。因此目前不能据此选定最终 UI 架构。
+
+
+## 第二轮：等价暂停弹窗、长文本与滚动（Run #79）
+
+https://github.com/xuxiaozhou03/miniarcade/actions/runs/51797066533
+
+- npm ci、TypeScript/Vite 构建和 Playwright：通过。
+- 四种方案均验证 Pause 打开、长文本滚动、Escape 关闭。
+- DOM/CSS 额外验证语义化 dialog、打开后焦点移入 Resume、Tab 不离开 dialog、Escape 后焦点返回 Pause。
+- 视口矩阵：320×568、390×844、768×1024、1280×800；四种候选均验证 Canvas 尺寸与视口同步，并保存 compact mobile / mobile / tablet portrait / desktop 截图。
+- Artifact：phaser-lab-test-evidence（651,239 bytes），含各方案多视口截图、弹窗打开/滚动截图和 Playwright 报告。
+
+### 第二轮截图审查
+
+1. **Native Phaser**：用 Text.getWrappedText() 得到行列表，以固定四行窗口更新文本；支持指针拖动和鼠标滚轮。避免使用 Phaser 3 式 setMask/GeometryMask 方案，滚动内容和 Resume 按钮边界清楚。代价是滚动行为、行窗口、输入处理都需要自己实现。
+2. **Rex UI**：ScrollablePanel + FixWidthSizer + slider + mouseWheelScroller 能提供成熟滚动控件。必须先填充 panel child 并调用 layout；若 Sizer 的滚动区过高，会与 Resume 按钮重叠。Run #79 截图发现约 10px 的重叠，已将滚动区高度进一步缩小到 140px，等待修正版本复核。
+3. **Phaser PixUI**：Modal + ScrollArea 能完成遮罩、居中弹窗和拖动滚动；自定义 CanvasText 适配器需要显式 intrinsic size、固定宽度和初始 viewport。截图已确认按钮文字居中、滚动内容裁切在面板内。PixUI 自身控件仍是 Canvas 交互，不会自动获得 DOM 语义和屏幕阅读器能力。
+4. **DOM/CSS**：原生 overflow:auto、语义化 dialog、按钮、焦点移入/返回、Tab 焦点约束和 Escape 行为通过自动化验证。实现自然文本布局和滚动最直接，但需要自己处理焦点管理、弹窗层级和 Canvas/DOM 输入协调。
+
+## 重要的官方 Phaser 4 Skill 约束
+
+官方 Phaser 4.3.0 Skills 已安装到仓库 .agents/skills/。其中 phaser4-core 和 masks-and-stencils 明确指出，Phaser 4 不应沿用 Phaser 3 的 setMask/BitmapMask 习惯，GeometryMask 也有 renderer 限制。初版原生滚动曾尝试该路线，人工截图未通过，已改为 Text.getWrappedText() 的行窗口方案。详见 docs/research/skills/phaser-official-skills-v4.3.0.md。
+
+## 当前结论边界
+
+目前可以确认四种方案都能在 Phaser 4.3.0 工程中实现基础 HUD、棋盘示意、暂停弹窗和长文本滚动，并在四种视口下启动。但它们的交互/无障碍能力并不等价：DOM 有原生语义和焦点系统；Canvas 方案需要额外实现键盘可达性、读屏替代和控件语义。下一步仍需验证输入阻断、触控拖动边界、几何/溢出断言，并测量代码复杂度、依赖体积与最终构建包体，之后才能推荐架构。
