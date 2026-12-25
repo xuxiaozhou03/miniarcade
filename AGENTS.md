@@ -1,12 +1,10 @@
-# Mini Arcade — Agent 指南
+# Agent 指南
 
-- 根目录 `index.html` 是大厅；每款游戏拥有独立 HTML 页面和代码目录。
-- 游戏之间完全隔离，不共享 Phaser 实例、状态或内部模块。
-- 每款游戏必须实际使用 Phaser 3：独立创建 Phaser.Game，以 Phaser Scene 实现游戏渲染、输入、动画和流程。
-- Vite + TypeScript 负责多页面开发与构建；不使用 React、React DOM 或路由库。
-- 原生 HTML/CSS 负责页面外壳、导航和说明。
-- 游戏规则与状态转换放在纯 TypeScript 模块，不依赖 Phaser、DOM 或 UI。
-- Scene 负责输入、调用规则并渲染状态；定时器和监听器必须随 Scene 生命周期清理。
-- 每款游戏的核心规则和状态转换必须有 Vitest 单元测试。
-- 运行 `npm test` 和 `npm run build` 验证变更，不得虚报结果。
-- [架构](docs/engineering/architecture.md) · [产品](docs/engineering/product.md) · [测试](docs/engineering/testing.md) · [部署](docs/engineering/deployment.md)
+- 大厅和每款游戏都是独立 HTML 页面；页面通过普通链接跳转，不使用路由。
+- 每款游戏必须独立创建 Phaser.Game；游戏间不得共享实例、状态或运行时模块。
+- Phaser Scene 驱动游戏画布、输入、交互、动画和游戏流程。
+- 页面外壳使用原生 HTML/CSS；游戏规则与状态转换放在纯 TypeScript 模块。
+- 游戏逻辑必须有 Vitest 单元测试。
+- 保持 TypeScript strict 检查通过，避免未使用代码、重复文档和不必要抽象。
+- 修改后运行 npm test 和 npm run build；不得声称未实际执行的检查已通过。
+- 产品与开发命令以 README.md 为准。

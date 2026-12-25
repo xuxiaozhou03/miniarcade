@@ -1,1 +1,36 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f9fc"><title>中英消消乐｜Mini Arcade</title><link rel="stylesheet" href="./style.css"></head><body><main class="page"><header><a href="../../">← 返回游戏厅</a><b><i>M</i> MINI ARCADE</b><small>WORD MATCH</small></header><section class="intro"><p>WORD MATCH · 中英配对</p><h1>中英消消乐</h1><span>找到意思相同的英文和中文词语，完成所有配对！</span></section><section class="panel"><div class="status"><span>已配对 <b id="matched-count">0 / 5</b></span><span>尝试次数 <b id="move-count">0</b></span><button id="restart" type="button">↻ 重新开始</button></div><div id="game-root"></div><p class="hint">点击两张卡片，配对英文单词与对应中文。</p><div id="game-result" aria-live="polite"></div></section><footer><span>© 2026 Mini Arcade</span><a href="../../">返回游戏大厅 ↗</a></footer></main><script type="module" src="./main.ts"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f9fc">
+    <title>中英消消乐｜Mini Arcade</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <a href="../../">← 返回游戏厅</a>
+        <b><i>M</i> MINI ARCADE</b>
+        <small>WORD MATCH</small>
+      </header>
+      <section class="intro">
+        <p>WORD MATCH · 中英配对</p>
+        <h1>中英消消乐</h1>
+        <span>找到意思相同的英文和中文词语，完成所有配对！</span>
+      </section>
+      <section class="panel">
+        <div class="status">
+          <button id="restart" type="button">↻ 重新开始</button>
+        </div>
+        <div id="game-root"></div>
+        <p class="hint">点击两张卡片，配对英文单词与对应中文。</p>
+      </section>
+      <footer>
+        <span>© 2026 Mini Arcade</span>
+        <a href="../../">返回游戏大厅 ↗</a>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
