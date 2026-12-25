@@ -47,7 +47,9 @@ jobs:
           path: |
             test-results/
             playwright-report/
+            test-results/word-match-evidence/
           if-no-files-found: ignore
+          retention-days: 14
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
