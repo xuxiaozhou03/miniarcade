@@ -62,5 +62,6 @@ Keyboard alternative:
 
 - Browser test file: tests/input-state.spec.ts
 - Scene: src/scenes/InputStateScene.ts
-- Run #117: build passed and 9 Playwright tests passed, including mouse tap, drag, invalid move, drag-outside cancellation, rapid-input rejection, pause during swap, stale callback guard, keyboard alternative, and touch taps.\n- Run #119 extends this with true pointer-up-outside coverage and visual screenshots; pending.
+- Run #117: build passed and 9 Playwright tests passed, including mouse tap, drag, invalid move, drag-outside cancellation, rapid-input rejection, pause during swap, stale callback guard, keyboard alternative, and touch taps.
+- Run #119 extends this with true pointer-up-outside coverage and visual screenshots; pending.
 - Required evidence: Playwright results, compact-mobile and desktop screenshots, status counters (flow, gesture, swaps, cancels, invalid, ignored, stale).
