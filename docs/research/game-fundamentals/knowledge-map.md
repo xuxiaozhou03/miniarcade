@@ -34,6 +34,7 @@
 - `F01-cross-genre-core-loop-round-2.md`：四类成熟游戏的核心循环比较。
 - `F01-round-3-prototype-progress.md` 与 `prototypes/`：可选探索实验原型及协议。
 - `F01-design-principles-and-review-checklist.md`：8 条初始设计原则、概念评审清单和项目校准模板。
+- `F01-synthesis-review.md`：F01 综合审阅、证据分级、适用边界与后续专题接口。
 
 ## 知识状态与校准
 
