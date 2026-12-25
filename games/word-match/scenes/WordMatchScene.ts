@@ -12,7 +12,7 @@ export class WordMatchScene extends Phaser.Scene {
   private timer?: Phaser.Time.TimerEvent
   private matchedText!: Phaser.GameObjects.Text
   private movesText!: Phaser.GameObjects.Text
-  private completionText?: Phaser.GameObjects.Text
+  private completionText?: Phaser.GameObjects.Text\n  private replayButton?: Phaser.GameObjects.Container
 
   constructor() {
     super('WordMatchScene')
@@ -80,7 +80,7 @@ export class WordMatchScene extends Phaser.Scene {
 
   private cleanup(): void {
     this.timer?.remove()
-    this.events.off('restart-game', this.restart, this)
+    this.events.off('restart-game', this.restart, this)\n    delete window.__WORD_MATCH_TEST__
   }
 
   private restart = (): void => {
