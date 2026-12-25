@@ -14,6 +14,7 @@ export class PresentationScene extends Phaser.Scene {
   private particleBursts = 0;
   private cameraEffects = 0;
   private loopSounds: Phaser.Sound.BaseSound[] = [];
+  private transientSounds: Phaser.Sound.BaseSound[] = [];
   private status?: HTMLElement;
   private boardCenter = { x: 0, y: 0 };
   private readonly onResize = (): void => this.layout();
@@ -95,6 +96,12 @@ export class PresentationScene extends Phaser.Scene {
         sound.stop();
         sound.destroy();
       });
+      this.transientSounds.forEach(sound => {
+        sound.stop();
+        sound.destroy();
+      });
+      this.loopSounds = [];
+      this.transientSounds = [];
       this.emitter.destroy();
     });
 
@@ -194,10 +201,14 @@ export class PresentationScene extends Phaser.Scene {
     this.writeAnimationStatus();
 
     const sound = this.sound.add('tone', { volume: 0.25 });
+    this.transientSounds.push(sound);
     sound.once(Phaser.Sound.Events.PLAY, () => {
       if (this.status) this.status.dataset.comboSoundAt = String(performance.now());
     });
-    sound.once(Phaser.Sound.Events.COMPLETE, () => sound.destroy());
+    sound.once(Phaser.Sound.Events.COMPLETE, () => {
+      sound.destroy();
+      this.transientSounds = this.transientSounds.filter(active => active !== sound);
+    });
     sound.play();
 
     if (this.reducedMotion) {
@@ -255,10 +266,13 @@ export class PresentationScene extends Phaser.Scene {
 
   private playConcurrent(): void {
     if (this.loopSounds.length === 0) {
-      this.loopSounds = Array.from({ length: 3 }, () => this.sound.add('tone', { loop: true, volume: 0.06 }));
+      this.loopSounds = Array.from({ length: 3 }, (_, index) => this.sound.add('tone', {
+        loop: true,
+        volume: 0.06,
+        rate: 0.85 + index * 0.15,
+      }));
     }
-    this.loopSounds.forEach((sound, index) => {
-      sound.setRate(0.85 + index * 0.15);
+    this.loopSounds.forEach(sound => {
       if (!sound.isPlaying) sound.play();
     });
     this.writeAudioStatus();

@@ -51,11 +51,12 @@ Scene: src/scenes/PresentationScene.ts
 ## Current status — BLOCKED, NOT VERIFIED
 
 - Implementation and Playwright scenarios are committed.
-- Latest CI runs #128–#135 all fail at `npm run build`; dependency installation and Chromium installation succeed.
+- Runs #128–#139 were blocked before P3 runtime verification. Run #139 passes dependency and Chromium installation, then fails TypeScript at `PresentationScene.ts` because `setRate()` is called on `BaseSound`.
 - Because build fails, bundle reporting and all P3 browser tests are skipped. No P3 runtime, audio, renderer-parity or visual-pass claim is currently justified.
 - Run #135: https://github.com/xuxiaozhou03/miniarcade/actions/runs/51803061594
-- The GitHub connection exposes the job step conclusion but not the step's compiler output. The workflow is being instrumented to preserve build stdout/stderr as an artifact before attempting a targeted fix.
-- A later successful build alone will not close P3: all Playwright scenarios must run, screenshots must be reviewed, and browser audio limitations must be recorded.
+- Run #139's captured `build.log` confirms TS2339: `Property 'setRate' does not exist on type 'BaseSound'`. Phaser 4.3.0 declares `BaseSoundManager.add()` as returning `BaseSound`, whose public type omits per-instance rate setters. The per-instance playback rate is now supplied through `SoundConfig.rate` at sound creation. A systematic audit is recorded in `P3-ci-and-runtime-audit.md`.
+- CI now separates TypeScript and Vite build logs. P3 tests explicitly force and assert WebGL as well as Canvas, and HTML5 Audio also checks mute. Scene-owned one-shot sounds are cleaned up on shutdown.
+- A successful build alone will not close P3: all Playwright scenarios must run, screenshots must be reviewed, and browser audio limitations must be recorded.
 
 ## Evidence limitations
 

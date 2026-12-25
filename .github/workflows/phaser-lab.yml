@@ -17,6 +17,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: experiments/phaser-lab
@@ -29,11 +30,16 @@ jobs:
           cache-dependency-path: experiments/phaser-lab/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - name: Build with captured diagnostics
+      - name: TypeScript check with captured diagnostics
         shell: bash
         run: |
           set -o pipefail
-          npm run build 2>&1 | tee build.log
+          npm run check:types 2>&1 | tee typecheck.log
+      - name: Vite production build with captured diagnostics
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build:app 2>&1 | tee vite-build.log
       - run: npm run report:bundle
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
@@ -43,6 +49,8 @@ jobs:
           path: |
             experiments/phaser-lab/package-lock.json
             experiments/phaser-lab/build.log
+            experiments/phaser-lab/typecheck.log
+            experiments/phaser-lab/vite-build.log
             experiments/phaser-lab/dist/bundle-size-report.json
             experiments/phaser-lab/playwright-report/
             experiments/phaser-lab/test-results/

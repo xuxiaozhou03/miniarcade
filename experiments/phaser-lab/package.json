@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "check:types": "tsc -b",
+    "build:app": "vite build",
+    "build": "npm run check:types && npm run build:app",
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
     "report:bundle": "node scripts/report-bundle-sizes.mjs"

@@ -17,7 +17,8 @@ async function buttonPoint(status: ReturnType<Page['locator']>, name: string) {
 }
 
 test('combo animation locks input, supports skip and honors reduced motion', async ({ page }, testInfo) => {
-  const status = await openPresentation(page);
+  const status = await openPresentation(page, '&renderer=webgl');
+  await expect(status).toHaveAttribute('data-renderer', 'webgl');
   const combo = await buttonPoint(status, 'combo');
   const skip = await buttonPoint(status, 'skip');
   const reduce = await buttonPoint(status, 'reduce');
@@ -26,6 +27,7 @@ test('combo animation locks input, supports skip and honors reduced motion', asy
   await expect(status).toHaveAttribute('data-animation', 'animating');
   await expect(status).toHaveAttribute('data-particle-bursts', '1');
   await expect(status).toHaveAttribute('data-camera-effects', '1');
+  await page.waitForTimeout(80);
   await page.screenshot({ path: testInfo.outputPath('presentation-combo-active.png'), fullPage: true });
 
   await page.mouse.click(combo.x, combo.y);
@@ -88,6 +90,7 @@ test('HTML5 Audio fallback unlocks on touch and supports concurrent instances', 
     const pause = await buttonPoint(status, 'pause');
     const resume = await buttonPoint(status, 'resume');
     const stop = await buttonPoint(status, 'stop');
+    const mute = await buttonPoint(status, 'mute');
 
     await expect(status).toHaveAttribute('data-audio-mode', /HTML5/);
     await expect(status).toHaveAttribute('data-audio-locked', 'true');
@@ -100,6 +103,10 @@ test('HTML5 Audio fallback unlocks on touch and supports concurrent instances', 
     await expect(status).toHaveAttribute('data-paused', '3');
     await page.touchscreen.tap(resume.x, resume.y);
     await expect(status).toHaveAttribute('data-playing', '3');
+    await page.touchscreen.tap(mute.x, mute.y);
+    await expect(status).toHaveAttribute('data-mute', 'true');
+    await page.touchscreen.tap(mute.x, mute.y);
+    await expect(status).toHaveAttribute('data-mute', 'false');
     await page.touchscreen.tap(stop.x, stop.y);
     await expect(status).toHaveAttribute('data-playing', '0');
   } finally {
