@@ -23,8 +23,10 @@ export class DomUiScene extends Phaser.Scene {
         .dom-ui-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 20px; }
         .dom-ui-card { padding: 14px 10px; border-radius: 8px; background: #24364d; text-align: center; }
         .dom-ui-button { pointer-events: auto; border: 0; border-radius: 7px; padding: 10px 16px; color: white; background: #3d6da8; font: inherit; cursor: pointer; }
-        .dom-ui-modal[hidden] { display: none; }
-        .dom-ui-modal { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 65%); pointer-events: auto; }
+        .dom-ui-modal { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; background: transparent; overflow: auto; pointer-events: auto; }
+        .dom-ui-modal:not([open]) { display: none; }
+        .dom-ui-modal[open] { display: grid; place-items: center; }
+        .dom-ui-modal::backdrop { background: rgb(0 0 0 / 65%); }
         .dom-ui-panel { width: min(100%, 360px); max-height: min(80%, 520px); display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid #7799bd; border-radius: 12px; background: #1d2b3e; }
         .dom-ui-panel h2 { margin: 0; font-size: 22px; }
         .dom-ui-copy { overflow: auto; max-height: 18vh; line-height: 1.5; color: #d7e2f0; }
@@ -40,8 +42,8 @@ export class DomUiScene extends Phaser.Scene {
         <div class="dom-ui-card">Moves 18</div>
         <div class="dom-ui-card">Target 4/8</div>
       </div>
-      <div class="dom-ui-modal" data-modal hidden>
-        <section class="dom-ui-panel" role="dialog" aria-modal="true" aria-labelledby="dom-dialog-title">
+      <dialog class="dom-ui-modal" data-modal aria-labelledby="dom-dialog-title">
+        <section class="dom-ui-panel">
           <h2 id="dom-dialog-title">Paused</h2>
           <div class="dom-ui-copy" data-dialog-copy>
             Your current board is saved while this dialog is open. The game pauses input so you can read these instructions without accidentally changing the board.
@@ -54,62 +56,40 @@ This final paragraph exists to exercise scrolling. The content should continue b
           </div>
           <div class="dom-ui-actions"><button class="dom-ui-button" data-action="resume">Resume</button></div>
         </section>
-      </div>
+      </dialog>
     `;
 
     const status = document.querySelector<HTMLElement>('#lab-status');
     if (status) status.dataset.modal = 'closed';
     const modalElement = root.querySelector<HTMLElement>('[data-modal]');
-    const onEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape' && modalElement) {
-        event.preventDefault();
-        event.stopPropagation();
-        modalElement.hidden = true;
-        this.input.mouse.enabled = true;
-        this.input.touch.enabled = true;
-        root.classList.remove('modal-open');
-        const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
-        window.requestAnimationFrame(() => pause?.focus());
-        if (status) status.dataset.modal = 'closed';
-      }
+    const onModalClose = (): void => {
+      this.input.mouse.enabled = true;
+      this.input.touch.enabled = true;
+      root.classList.remove('modal-open');
+      if (status) status.dataset.modal = 'closed';
     };
-    const onModalKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Tab' && modalElement && !modalElement.hidden) {
-        event.preventDefault();
-        root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
-      }
-    };
-    modalElement?.addEventListener('keydown', onModalKeyDown);
+    modalElement?.addEventListener('close', onModalClose);
     const copy = root.querySelector<HTMLElement>('[data-dialog-copy]');
     copy?.addEventListener('scroll', () => {
       if (status) status.dataset.scroll = String(copy.scrollTop);
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
-      if (modalElement) modalElement.hidden = false;
+      modalElement?.showModal();
       this.input.mouse.enabled = false;
       this.input.touch.enabled = false;
       root.classList.add('modal-open');
-      root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
       if (status) status.dataset.modal = 'open';
     });
     root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
-      if (modalElement) modalElement.hidden = true;
-      this.input.mouse.enabled = true;
-        this.input.touch.enabled = true;
-      root.classList.remove('modal-open');
-      const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
-      window.requestAnimationFrame(() => pause?.focus());
-      if (status) status.dataset.modal = 'closed';
+      modalElement?.close();
     });
-    window.addEventListener('keydown', onEscape);
 
     this.domRoot = this.add.dom(0, 0, root).setOrigin(0).setScrollFactor(0);
     this.layoutBoard();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
-      window.removeEventListener('keydown', onEscape);
-      modalElement?.removeEventListener('keydown', onModalKeyDown);
+      modalElement?.removeEventListener('close', onModalClose);
       this.domRoot?.destroy();
     });
   }
