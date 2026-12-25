@@ -235,11 +235,12 @@ export class WordMatchScene extends Phaser.Scene {
         color: textColor,
       }).setOrigin(0, 0.5)
 
-      const cardView = this.add.container(x + cardWidth / 2, y + cardHeight / 2, [art, tag, label])
+      const cardView = this.add.container(x, y, [art, tag, label])
       this.cardsLayer.add(cardView)
 
       if (!disabled) {
         const hit = this.add.rectangle(0, 0, cardWidth, cardHeight, 0xffffff, 0)
+          .setOrigin(0, 0)
           .setInteractive({ useHandCursor: true })
         cardView.add(hit)
         hit.on('pointerdown', () => {
