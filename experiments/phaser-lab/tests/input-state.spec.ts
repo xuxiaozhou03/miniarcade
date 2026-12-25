@@ -20,8 +20,9 @@ async function cellPoint(status: ReturnType<Page['locator']>, row: number, col: 
   };
 }
 
-test('tap, drag, invalid move and pointer cancellation have deterministic outcomes', async ({ page }) => {
+test('tap, drag, invalid move and pointer cancellation have deterministic outcomes', async ({ page }, testInfo) => {
   const status = await openInputLab(page);
+  await page.screenshot({ path: testInfo.outputPath('input-board-mobile.png'), fullPage: true });
 
   const selected = await cellPoint(status, 2, 2);
   const adjacent = await cellPoint(status, 2, 3);
@@ -54,9 +55,23 @@ test('tap, drag, invalid move and pointer cancellation have deterministic outcom
   await page.mouse.click(farB.x, farB.y);
   await expect(status).toHaveAttribute('data-invalid', '1');
   await expect(status).toHaveAttribute('data-selected', '4,4');
+
+  const outsideStart = await cellPoint(status, 3, 0);
+  await page.mouse.move(outsideStart.x, outsideStart.y);
+  await page.mouse.down();
+  await page.mouse.move(500, 900, { steps: 5 });
+  await page.mouse.up();
+  await expect(status).toHaveAttribute('data-cancels', '2');
+  await page.screenshot({ path: testInfo.outputPath('input-cancelled-mobile.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => Number(status.getAttribute('data-cell-size'))).toBeGreaterThan(0);
+  await page.screenshot({ path: testInfo.outputPath('input-compact-mobile.png'), fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.screenshot({ path: testInfo.outputPath('input-desktop.png'), fullPage: true });
 });
 
-test('rapid input is rejected during swap and stale async callbacks cannot leave pause', async ({ page }) => {
+test('rapid input is rejected during swap and stale async callbacks cannot leave pause', async ({ page }, testInfo) => {
   const status = await openInputLab(page);
   const a = await cellPoint(status, 3, 1);
   const b = await cellPoint(status, 3, 2);
@@ -79,6 +94,7 @@ test('rapid input is rejected during swap and stale async callbacks cannot leave
   await expect(status).toHaveAttribute('data-flow', 'swapping');
   await page.mouse.click(pauseX, pauseY);
   await expect(status).toHaveAttribute('data-flow', 'paused');
+  await page.screenshot({ path: testInfo.outputPath('input-paused-during-swap.png'), fullPage: true });
   await page.waitForTimeout(320);
   await expect(status).toHaveAttribute('data-flow', 'paused');
   await expect(status).toHaveAttribute('data-stale', '1');
@@ -92,7 +108,7 @@ test('rapid input is rejected during swap and stale async callbacks cannot leave
   await expect(status).toHaveAttribute('data-flow', 'ready');
 });
 
-test('keyboard arrows and Enter complete the same adjacent-swap task', async ({ page }) => {
+test('keyboard arrows and Enter complete the same adjacent-swap task', async ({ page }, testInfo) => {
   const status = await openInputLab(page);
   const selected = await cellPoint(status, 2, 2);
   await page.mouse.click(selected.x, selected.y);
@@ -101,9 +117,10 @@ test('keyboard arrows and Enter complete the same adjacent-swap task', async ({ 
   await page.keyboard.press('Enter');
   await expect(status).toHaveAttribute('data-swaps', '1');
   await expect(status).toHaveAttribute('data-flow', 'ready');
+  await page.screenshot({ path: testInfo.outputPath('input-keyboard-swap.png'), fullPage: true });
 });
 
-test('touch taps use the same selection and swap rules', async ({ browser }) => {
+test('touch taps use the same selection and swap rules', async ({ browser }, testInfo) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -118,6 +135,7 @@ test('touch taps use the same selection and swap rules', async ({ browser }) => 
     await page.touchscreen.tap(adjacent.x, adjacent.y);
     await expect(status).toHaveAttribute('data-swaps', '1');
     await expect(status).toHaveAttribute('data-flow', 'ready');
+    await page.screenshot({ path: testInfo.outputPath('input-touch-swap.png'), fullPage: true });
   } finally {
     await context.close();
   }
