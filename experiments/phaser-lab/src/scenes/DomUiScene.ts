@@ -62,6 +62,7 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const onEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && modalElement) {
         modalElement.hidden = true;
+        root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.focus();
         if (status) status.dataset.modal = 'closed';
       }
     };
@@ -71,10 +72,12 @@ This final paragraph exists to exercise scrolling. The content should continue b
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
       if (modalElement) modalElement.hidden = false;
+      root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
       if (status) status.dataset.modal = 'open';
     });
     root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
       if (modalElement) modalElement.hidden = true;
+      root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.focus();
       if (status) status.dataset.modal = 'closed';
     });
     window.addEventListener('keydown', onEscape);
