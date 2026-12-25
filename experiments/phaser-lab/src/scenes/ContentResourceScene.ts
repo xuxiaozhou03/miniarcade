@@ -9,6 +9,9 @@ export class ContentResourceScene extends Phaser.Scene {
   private readonly query = new URLSearchParams(window.location.search);
   private readonly onResize = (): void => this.layout();
   private loadingLevel = false;
+  private onLoadProgress?: (progress: number) => void;
+  private onLoadFileError?: (file: Phaser.Loader.File) => void;
+  private onLoadComplete?: () => void;
 
   constructor() {
     super('ContentResourceScene');
@@ -35,10 +38,15 @@ export class ContentResourceScene extends Phaser.Scene {
     this.makeButton(108, 'Save progress', () => this.save());
     this.makeButton(148, 'Load progress', () => this.restore());
     this.makeButton(188, 'Clear progress', () => this.clear());
+    this.makeButton(228, 'Restart scene', () => this.scene.restart());
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.cleanupLoadListeners();
+      if (this.status) {
+        this.status.dataset.sceneShutdownCount = String(Number(this.status.dataset.sceneShutdownCount ?? '0') + 1);
+      }
     });
     this.layout();
     this.loadLevel();
@@ -57,7 +65,7 @@ export class ContentResourceScene extends Phaser.Scene {
     const width = this.scale.width;
     const center = width / 2;
     const rows: Array<[string, number]> = [
-      ['load-level', 82], ['save-progress', 122], ['load-progress', 162], ['clear-progress', 202],
+      ['load-level', 82], ['save-progress', 122], ['load-progress', 162], ['clear-progress', 202], ['restart-scene', 242],
     ];
     rows.forEach(([key, y]) => {
       this.controls[key]?.setPosition(center, y);
@@ -74,6 +82,8 @@ export class ContentResourceScene extends Phaser.Scene {
       this.status.dataset.restoreY = '162';
       this.status.dataset.clearX = String(center);
       this.status.dataset.clearY = '202';
+      this.status.dataset.restartSceneX = String(center);
+      this.status.dataset.restartSceneY = '242';
     }
   }
 
@@ -85,19 +95,17 @@ export class ContentResourceScene extends Phaser.Scene {
     this.status && (this.status.dataset.resourceErrors = '0');
     const failFixture = this.query.get('resource') === 'missing';
     this.load.maxRetries = 0;
-    const onProgress = (progress: number): void => {
+    this.onLoadProgress = (progress: number): void => {
       if (this.status) this.status.dataset.progress = String(progress);
     };
-    const onFileError = (file: Phaser.Loader.File): void => {
+    this.onLoadFileError = (file: Phaser.Loader.File): void => {
       if (this.status) {
         this.status.dataset.resourceErrors = String(Number(this.status.dataset.resourceErrors) + 1);
         this.status.dataset.lastFailedKey = file.key;
       }
     };
-    const onComplete = (): void => {
-      this.loadingLevel = false;
-      this.load.off(Phaser.Loader.Events.PROGRESS, onProgress);
-      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
+    this.onLoadComplete = (): void => {
+      this.cleanupLoadListeners();
       if (this.status) {
         this.status.dataset.progress = '1';
         this.status.dataset.loadCompleteCount = String(Number(this.status.dataset.loadCompleteCount ?? '0') + 1);
@@ -126,13 +134,23 @@ export class ContentResourceScene extends Phaser.Scene {
       const failures = Number(this.status?.dataset.resourceErrors ?? '0');
       this.setResourceState(failures > 0 ? 'partial' : 'loaded');
     };
-    this.load.on(Phaser.Loader.Events.PROGRESS, onProgress);
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
-    this.load.once(Phaser.Loader.Events.COMPLETE, onComplete);
+    this.load.on(Phaser.Loader.Events.PROGRESS, this.onLoadProgress);
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadFileError);
+    this.load.once(Phaser.Loader.Events.COMPLETE, this.onLoadComplete);
     this.load.json('level-config', '/assets/levels/level-01.json');
     this.load.svg('gem-icon', '/assets/gem.svg', { width: 64, height: 64 });
     if (failFixture) this.load.image('missing-fixture', '/assets/does-not-exist.png');
     this.load.start();
+  }
+
+  private cleanupLoadListeners(): void {
+    if (this.onLoadProgress) this.load.off(Phaser.Loader.Events.PROGRESS, this.onLoadProgress);
+    if (this.onLoadFileError) this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, this.onLoadFileError);
+    if (this.onLoadComplete) this.load.off(Phaser.Loader.Events.COMPLETE, this.onLoadComplete);
+    this.onLoadProgress = undefined;
+    this.onLoadFileError = undefined;
+    this.onLoadComplete = undefined;
+    this.loadingLevel = false;
   }
 
   private renderBoard(level: LevelConfig): void {

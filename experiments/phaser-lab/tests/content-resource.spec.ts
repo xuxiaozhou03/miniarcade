@@ -153,3 +153,15 @@ test('a failed optional asset can be retried successfully', async ({ page }) => 
   await expect(status).toHaveAttribute('data-load-complete-count', '2');
   expect(attempts).toBe(2);
 });
+
+
+test('scene restart cleans up and reloads content resources', async ({ page }) => {
+  const status = await openContent(page);
+  await expect(status).toHaveAttribute('data-resource-state', 'loaded');
+  await expect(status).toHaveAttribute('data-load-complete-count', '1');
+  await clickAt(page, status, 'restart-scene');
+  await expect(status).toHaveAttribute('data-scene-shutdown-count', '1');
+  await expect(status).toHaveAttribute('data-load-complete-count', '2');
+  await expect(status).toHaveAttribute('data-resource-state', 'loaded');
+  await expect(status).toHaveAttribute('data-resource-errors', '0');
+});
