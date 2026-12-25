@@ -31,6 +31,11 @@ const LONG_COPY = [
 
 export class PixUiScene extends Phaser.Scene {
   private mount?: SceneMount;
+  private activeScroll?: ScrollArea;
+  private readonly onPostUpdate = (): void => {
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status && this.activeScroll) status.dataset.scroll = String(this.activeScroll.scrollY);
+  };
   private readonly onResize = (): void => this.rebuild();
 
   constructor() {
@@ -47,6 +52,8 @@ export class PixUiScene extends Phaser.Scene {
   }
 
   private rebuild(): void {
+    this.events.off('postupdate', this.onPostUpdate);
+    this.activeScroll = undefined;
     this.mount?.destroy();
     this.mount = new SceneMount(this, { viewport: () => ({ width: this.scale.width, height: this.scale.height }) });
     this.mount.node.layout.width = this.scale.width;
@@ -68,6 +75,8 @@ export class PixUiScene extends Phaser.Scene {
     modalPanel.add(Rectangle, { inset: 0, fillColor: 0x1d2b3e, zIndex: -1 });
     modalPanel.add(CanvasText, 'Paused', { width: panelWidth - 28, height: 30, fontSize: 22, color: '#f8fafc', textAlign: 'center' });
     const scroll = modalPanel.add(ScrollArea, { width: panelWidth - 28, height: 210, axis: 'y' });
+    this.activeScroll = scroll;
+    this.events.on('postupdate', this.onPostUpdate);
     scroll.content.add(CanvasText, LONG_COPY, { width: panelWidth - 28, fontSize: 14, color: '#d7e2f0' });
     const resume = modalPanel.add(Button, {
       width: 112, height: 40,
