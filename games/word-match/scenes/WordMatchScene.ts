@@ -16,6 +16,20 @@ declare global {
   }
 }
 
+const W = 480
+const H = 420
+const palette = {
+  ink: '#29365d',
+  muted: '#7b83a7',
+  cream: '#fff8e9',
+  board: '#fffdf7',
+  orange: '#ff9c55',
+  yellow: '#ffd36e',
+  blue: '#75b9ed',
+  pink: '#f49ab2',
+  mint: '#82d6b0',
+}
+
 export class WordMatchScene extends Phaser.Scene {
   private state!: WordMatchState
   private cardsLayer!: Phaser.GameObjects.Container
@@ -30,60 +44,11 @@ export class WordMatchScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#fff4e8')
-    const backdrop = this.add.graphics()
-    backdrop.fillStyle(0xfff4e8, 1).fillRect(0, 0, 480, 420)
-    backdrop.fillStyle(0xffdfb8, 0.48).fillCircle(22, 22, 54)
-    backdrop.fillStyle(0xd9eaff, 0.65).fillCircle(466, 388, 74)
-    backdrop.fillStyle(0xffd9e5, 0.6).fillCircle(450, 20, 38)
-    backdrop.fillStyle(0xe4f3c8, 0.7).fillCircle(24, 390, 34)
-
-    this.add.rectangle(240, 215, 466, 402, 0xffffff, 0.92)
-      .setStrokeStyle(2, 0xf5dfc9)
-      .setDepth(0)
-
-    this.cardsLayer = this.add.container(0, 0).setDepth(2)
+    this.drawBackdrop()
+    this.drawHeader()
+    this.cardsLayer = this.add.container(0, 0).setDepth(3)
     this.events.on('restart-game', this.restart, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this)
-
-    this.add.text(240, 13, '✨  WORD MATCH PARTY  ✨', {
-      fontFamily: 'Arial',
-      fontSize: '12px',
-      fontStyle: 'bold',
-      color: '#e58b43',
-      letterSpacing: 2,
-    }).setOrigin(0.5, 0)
-
-    this.add.text(240, 34, '单词配对派对', {
-      fontFamily: 'Arial',
-      fontSize: '25px',
-      fontStyle: 'bold',
-      color: '#4b3c52',
-    }).setOrigin(0.5, 0)
-
-    this.add.text(240, 66, '找到英文和中文的正确搭档！', {
-      fontFamily: 'Arial',
-      fontSize: '12px',
-      color: '#9b8790',
-    }).setOrigin(0.5, 0)
-
-    this.add.rectangle(112, 91, 174, 25, 0xffedcf).setOrigin(0.5)
-      .setStrokeStyle(1, 0xf8d9aa)
-    this.add.rectangle(368, 91, 174, 25, 0xe5efff).setOrigin(0.5)
-      .setStrokeStyle(1, 0xcbdcf8)
-
-    this.matchedText = this.add.text(112, 91, '', {
-      fontFamily: 'Arial',
-      fontSize: '12px',
-      fontStyle: 'bold',
-      color: '#b8782e',
-    }).setOrigin(0.5)
-    this.movesText = this.add.text(368, 91, '', {
-      fontFamily: 'Arial',
-      fontSize: '12px',
-      fontStyle: 'bold',
-      color: '#6384bd',
-    }).setOrigin(0.5)
 
     this.state = createWordMatchState(createWordDeck())
     if (new URLSearchParams(window.location.search).has('e2e')) {
@@ -104,6 +69,89 @@ export class WordMatchScene extends Phaser.Scene {
       }
     }
     this.drawBoard()
+  }
+
+  private drawBackdrop(): void {
+    this.cameras.main.setBackgroundColor('#29365d')
+    const bg = this.add.graphics()
+    bg.fillGradientStyle(0x354675, 0x29365d, 0x202b4e, 0x29365d, 1)
+    bg.fillRect(0, 0, W, H)
+    bg.fillStyle(0x52649a, 0.22)
+    for (let i = 0; i < 18; i += 1) {
+      const x = (i * 83 + 29) % W
+      const y = (i * 47 + 13) % H
+      bg.fillCircle(x, y, i % 3 === 0 ? 3 : 1.5)
+    }
+    bg.fillStyle(0xffd36e, 0.9).fillCircle(26, 52, 4)
+    bg.fillStyle(0xf49ab2, 0.9).fillCircle(452, 38, 5)
+    bg.fillStyle(0x75b9ed, 0.9).fillCircle(455, 378, 4)
+    bg.fillStyle(0x82d6b0, 0.9).fillCircle(24, 376, 5)
+
+    // The playfield is intentionally a single illustrated toy-board, not a web card.
+    this.add.graphics()
+      .fillStyle(0x111a37, 0.24)
+      .fillRoundedRect(10, 91, 460, 319, 24)
+    this.add.graphics()
+      .fillStyle(0xffe8bf, 1)
+      .fillRoundedRect(8, 84, 464, 324, 24)
+      .lineStyle(2, 0xffffff, 0.75)
+      .strokeRoundedRect(8, 84, 464, 324, 24)
+    this.add.graphics()
+      .fillStyle(0xfffdf7, 1)
+      .fillRoundedRect(15, 91, 450, 310, 19)
+  }
+
+  private drawHeader(): void {
+    this.add.text(240, 10, 'WORD MATCH CLUB', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '10px',
+      fontStyle: 'bold',
+      color: '#b9c8f2',
+      letterSpacing: 4,
+    }).setOrigin(0.5, 0)
+
+    this.add.text(240, 27, '单词配对派对', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '25px',
+      fontStyle: 'bold',
+      color: palette.cream,
+      stroke: '#202b4e',
+      strokeThickness: 3,
+      shadow: { offsetX: 0, offsetY: 2, color: '#17213f', blur: 0, fill: true },
+    }).setOrigin(0.5, 0)
+
+    this.add.text(240, 59, '找到英文和中文的好朋友！', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '11px',
+      color: '#d2dcf5',
+      letterSpacing: 1,
+    }).setOrigin(0.5, 0)
+
+    this.add.text(35, 103, '✦', {
+      fontFamily: 'Arial', fontSize: '18px', color: '#ffbd65',
+    }).setOrigin(0.5)
+    this.add.text(445, 103, '✦', {
+      fontFamily: 'Arial', fontSize: '18px', color: '#8ec9f3',
+    }).setOrigin(0.5)
+
+    const hud = this.add.graphics()
+    hud.fillStyle(0xffefd0, 1).fillRoundedRect(28, 105, 174, 26, 13)
+    hud.fillStyle(0xe5f1ff, 1).fillRoundedRect(278, 105, 174, 26, 13)
+    hud.lineStyle(1, 0xf4d6a5, 1).strokeRoundedRect(28, 105, 174, 26, 13)
+    hud.lineStyle(1, 0xc8def6, 1).strokeRoundedRect(278, 105, 174, 26, 13)
+
+    this.matchedText = this.add.text(115, 118, '', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '11px',
+      fontStyle: 'bold',
+      color: '#a86b2f',
+    }).setOrigin(0.5)
+    this.movesText = this.add.text(365, 118, '', {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '11px',
+      fontStyle: 'bold',
+      color: '#527cad',
+    }).setOrigin(0.5)
   }
 
   private cleanup(): void {
@@ -143,52 +191,60 @@ export class WordMatchScene extends Phaser.Scene {
 
   private drawBoard(): void {
     this.cardsLayer.removeAll(true)
-    this.matchedText.setText(`🏆 配对 ${this.state.matched.length} / ${wordPairs.length}`)
-    this.movesText.setText(`👣 尝试 ${this.state.moves} 次`)
+    this.matchedText.setText(`★ 配对 ${this.state.matched.length} / ${wordPairs.length}`)
+    this.movesText.setText(`✦ 挑战步数  ${this.state.moves}`)
 
     const cardWidth = 218
     const cardHeight = 54
-    const gapX = 12
-    const gapY = 10
 
     this.state.cards.forEach((card: WordCard, index) => {
       const column = index % 2
       const row = Math.floor(index / 2)
-      const x = 10 + column * (cardWidth + gapX)
-      const y = 108 + row * (cardHeight + gapY)
+      const x = 10 + column * 230
+      const y = 108 + row * 64
       const chosen = this.state.chosen.includes(card.id)
       const matched = this.state.matched.includes(card.pair)
+      const english = card.id.startsWith('e')
       const disabled = this.state.phase !== 'playing' || matched
+      const base = matched ? 0xe2f8ed : chosen ? 0xffe5a5 : english ? 0xeaf5ff : 0xffedf1
+      const edge = matched ? 0x72cda4 : chosen ? 0xf1aa43 : english ? 0x9bc9ec : 0xe8b2c0
+      const textColor = matched ? '#287c5d' : chosen ? '#87551d' : palette.ink
 
-      const fill = matched ? 0xdaf6e8 : chosen ? 0xffdf9e : 0xffffff
-      const stroke = matched ? 0x75cda4 : chosen ? 0xf2a83b : 0xf1dfcf
-      const shadow = this.add.rectangle(0, 3, cardWidth, cardHeight, 0x80604a, 0.12)
-        .setOrigin(0.5)
-      const background = this.add.rectangle(0, 0, cardWidth, cardHeight, fill)
-        .setOrigin(0.5)
-        .setStrokeStyle(chosen || matched ? 2.5 : 1.5, stroke)
+      const art = this.add.graphics()
+      art.fillStyle(0x34405e, 0.13).fillRoundedRect(1, 4, cardWidth, cardHeight, 15)
+      art.fillStyle(base, 1).fillRoundedRect(0, 0, cardWidth, cardHeight, 15)
+      art.lineStyle(chosen || matched ? 2.5 : 1.5, edge, 1)
+        .strokeRoundedRect(0, 0, cardWidth, cardHeight, 15)
+      art.fillStyle(0xffffff, 0.58).fillRoundedRect(7, 5, cardWidth - 14, 8, 4)
 
-      const label = this.add.text(0, 0, card.text, {
-        fontFamily: 'Arial',
-        fontSize: card.text.length > 7 ? '17px' : '20px',
+      const tagColor = english ? 0x68aee2 : 0xe68ca7
+      art.fillStyle(tagColor, 1).fillRoundedRect(11, 15, 35, 23, 8)
+      const tag = this.add.text(28.5, 26.5, english ? 'EN' : '中', {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: english ? '10px' : '12px',
         fontStyle: 'bold',
-        color: matched ? '#27845e' : chosen ? '#9b5c14' : '#4b3c52',
+        color: '#ffffff',
       }).setOrigin(0.5)
 
-      const cardView = this.add.container(x + cardWidth / 2, y + cardHeight / 2, [
-        shadow,
-        background,
-        label,
-      ])
+      const label = this.add.text(57, 27, card.text, {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: card.text.length > 7 ? '17px' : '19px',
+        fontStyle: 'bold',
+        color: textColor,
+      }).setOrigin(0, 0.5)
+
+      const cardView = this.add.container(x + cardWidth / 2, y + cardHeight / 2, [art, tag, label])
       this.cardsLayer.add(cardView)
 
       if (!disabled) {
-        background.setInteractive({ useHandCursor: true })
-        background.on('pointerdown', () => {
+        const hit = this.add.rectangle(0, 0, cardWidth, cardHeight, 0xffffff, 0)
+          .setInteractive({ useHandCursor: true })
+        cardView.add(hit)
+        hit.on('pointerdown', () => {
           this.tweens.add({
             targets: cardView,
-            scaleX: 0.96,
-            scaleY: 0.96,
+            scaleX: 0.965,
+            scaleY: 0.965,
             duration: 65,
             yoyo: true,
             onComplete: () => this.flip(card.id),
@@ -206,34 +262,46 @@ export class WordMatchScene extends Phaser.Scene {
     })
 
     if (this.state.phase === 'completed' && !this.completionText) {
-      const panel = this.add.rectangle(240, 245, 300, 116, 0xfff9ef, 0.98)
-        .setStrokeStyle(3, 0xf2c47f)
-        .setDepth(10)
-      this.completionText = this.add.text(240, 218, '🎉 太棒了！全部配对成功！', {
-        fontFamily: 'Arial',
-        fontSize: '16px',
+      const overlay = this.add.container(0, 0).setDepth(20)
+      const shade = this.add.rectangle(240, 245, 450, 310, 0x29365d, 0.38)
+      const panel = this.add.graphics()
+      panel.fillStyle(0x34436f, 0.22).fillRoundedRect(91, 188, 300, 126, 18)
+      panel.fillStyle(0xfff9eb, 1).fillRoundedRect(88, 183, 300, 126, 18)
+      panel.lineStyle(3, 0xffd36e, 1).strokeRoundedRect(88, 183, 300, 126, 18)
+      this.completionText = this.add.text(240, 218, '太棒了！全部配对成功！', {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '17px',
         fontStyle: 'bold',
-        color: '#27845e',
-      }).setOrigin(0.5).setDepth(11)
-      const replayBg = this.add.rectangle(240, 278, 148, 38, 0xf2a83b)
-        .setStrokeStyle(2, 0xd78c25)
+        color: '#287c5d',
+      }).setOrigin(0.5)
+      const replayBg = this.add.graphics()
+      replayBg.fillStyle(0xb86d28, 1).fillRoundedRect(168, 259, 144, 39, 15)
+      replayBg.fillStyle(0xffb94f, 1).fillRoundedRect(168, 255, 144, 39, 15)
+      replayBg.lineStyle(1.5, 0xffdf9a, 1).strokeRoundedRect(168, 255, 144, 39, 15)
+      const replayHit = this.add.rectangle(240, 275, 144, 39, 0xffffff, 0)
         .setInteractive({ useHandCursor: true })
-        .setDepth(11)
-      const replayLabel = this.add.text(240, 278, '再玩一次', {
-        fontFamily: 'Arial',
-        fontSize: '16px',
+      const replayLabel = this.add.text(240, 275, '再玩一次  ↻', {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '15px',
         fontStyle: 'bold',
         color: '#ffffff',
-      }).setOrigin(0.5).setDepth(12)
-      this.replayButton = this.add.container(0, 0, [panel, this.completionText, replayBg, replayLabel])
-        .setDepth(10)
-      replayBg.on('pointerdown', this.restart)
+      }).setOrigin(0.5)
+      overlay.add([shade, panel, this.completionText, replayBg, replayHit, replayLabel])
+      this.replayButton = overlay
+      replayHit.on('pointerdown', this.restart)
       this.tweens.add({
         targets: this.completionText,
-        scale: 1.08,
+        scale: 1.07,
         duration: 250,
         yoyo: true,
         repeat: 1,
+      })
+      this.tweens.add({
+        targets: panel,
+        y: -3,
+        duration: 420,
+        yoyo: true,
+        ease: 'Sine.InOut',
       })
     }
   }
