@@ -1,7 +1,7 @@
 name: Phaser Lab
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -25,17 +25,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - name: Commit generated dependency lockfile once
-        run: |
-          if ! git -C ../.. ls-files --error-unmatch experiments/phaser-lab/package-lock.json >/dev/null 2>&1; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C ../.. add experiments/phaser-lab/package-lock.json
-            git -C ../.. commit -m "chore: lock Phaser lab dependencies"
-            git -C ../.. pull --rebase origin main
-            git -C ../.. push
-          fi
+          cache: npm
+          cache-dependency-path: experiments/phaser-lab/package-lock.json
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
