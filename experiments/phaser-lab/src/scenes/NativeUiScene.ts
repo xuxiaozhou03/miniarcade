@@ -15,6 +15,26 @@ export class NativeUiScene extends Phaser.Scene {
   private modal!: Phaser.GameObjects.Container;
   private modalBody?: Phaser.GameObjects.Text;
   private modalMask?: Phaser.GameObjects.Graphics;
+  private dragging = false;
+  private dragStartY = 0;
+  private dragStartBodyY = 0;
+  private readonly onPointerDown = (pointer: Phaser.Input.Pointer): void => {
+    const { width, height } = this.scale;
+    if (!this.modal?.visible || !this.modalBody) return;
+    if (pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
+      && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 70) {
+      this.dragging = true;
+      this.dragStartY = pointer.y;
+      this.dragStartBodyY = this.modalBody.y;
+    }
+  };
+  private readonly onPointerMove = (pointer: Phaser.Input.Pointer): void => {
+    if (!this.dragging || !pointer.isDown || !this.modalBody) return;
+    const minY = -42 - Math.max(0, this.modalBody.height - 112);
+    this.modalBody.y = Phaser.Math.Clamp(this.dragStartBodyY + pointer.y - this.dragStartY, minY, -42);
+    this.setModalState('open', String(-42 - this.modalBody.y));
+  };
+  private readonly onPointerUp = (): void => { this.dragging = false; };
   private readonly onResize = (): void => this.layout();
   private readonly onWheel = (pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void => {
     if (!this.modal?.visible || !this.modalBody) return;
@@ -45,10 +65,16 @@ export class NativeUiScene extends Phaser.Scene {
     this.layout();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.input.on(Phaser.Input.Events.POINTER_WHEEL, this.onWheel);
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown);
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove);
+    this.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp);
     this.input.keyboard?.on('keydown-ESC', () => this.closeModal());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.input.off(Phaser.Input.Events.POINTER_WHEEL, this.onWheel);
+      this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown);
+      this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove);
+      this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp);
       this.modal.destroy(true);
       this.modalMask?.destroy();
     });
