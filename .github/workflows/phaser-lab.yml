@@ -33,6 +33,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git -C ../.. add experiments/phaser-lab/package-lock.json
             git -C ../.. commit -m "chore: lock Phaser lab dependencies"
+            git -C ../.. pull --rebase origin main
             git -C ../.. push
           fi
       - run: npx playwright install --with-deps chromium
