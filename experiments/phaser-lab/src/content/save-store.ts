@@ -42,7 +42,11 @@ export function loadProgress(storage: Storage = localStorage): ProgressResult {
         bestScore: Number(parsed.bestScore),
         unlockedLevels: [parsed.levelId],
       };
-      storage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      try {
+        storage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch {
+        return { status: 'unavailable', error: 'Storage is unavailable during migration' };
+      }
       return { status: 'loaded', progress, migrated: true };
     }
     if (

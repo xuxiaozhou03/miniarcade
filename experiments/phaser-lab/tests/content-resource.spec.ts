@@ -67,3 +67,55 @@ test('corrupt progress is reported and does not crash the scene', async ({ page 
   await expect(status).toHaveAttribute('data-load-state', 'corrupted');
   await expect(status).toHaveAttribute('data-load-error', 'Progress JSON is invalid');
 });
+
+test('storage write failure is reported as unavailable when saving', async ({ page }) => {
+  const status = await openContent(page);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = function () { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
+  });
+  await clickAt(page, status, 'save');
+  await expect(status).toHaveAttribute('data-save-state', 'unavailable');
+});
+
+test('storage read failure is reported as unavailable, not corrupted', async ({ page }) => {
+  const status = await openContent(page);
+  await page.evaluate(() => {
+    Storage.prototype.getItem = function () { throw new DOMException('Storage blocked', 'SecurityError'); };
+  });
+  await clickAt(page, status, 'restore');
+  await expect(status).toHaveAttribute('data-load-state', 'unavailable');
+  await expect(status).toHaveAttribute('data-load-error', 'Storage is unavailable');
+});
+
+test('failed v1 migration write is reported as unavailable', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('miniarcade.progress', JSON.stringify({
+    version: 1, levelId: 'legacy-level', bestScore: 900,
+  })));
+  const status = await openContent(page);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = function () { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
+  });
+  await clickAt(page, status, 'restore');
+  await expect(status).toHaveAttribute('data-load-state', 'unavailable');
+  await expect(status).toHaveAttribute('data-load-error', 'Storage is unavailable during migration');
+});
+
+test('unsupported progress schema is reported as corrupted', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('miniarcade.progress', JSON.stringify({
+    version: 2, levelId: 'broken-level', bestScore: 100, unlockedLevels: [1, 2],
+  })));
+  const status = await openContent(page);
+  await clickAt(page, status, 'restore');
+  await expect(status).toHaveAttribute('data-load-state', 'corrupted');
+  await expect(status).toHaveAttribute('data-load-error', 'Progress data does not match schema v2');
+});
+
+test('clearing progress removes the persisted save', async ({ page }) => {
+  const status = await openContent(page);
+  await clickAt(page, status, 'save');
+  await expect(status).toHaveAttribute('data-save-state', 'saved');
+  await clickAt(page, status, 'clear');
+  await expect(status).toHaveAttribute('data-save-state', 'cleared');
+  const stored = await page.evaluate(() => localStorage.getItem('miniarcade.progress'));
+  expect(stored).toBeNull();
+});
