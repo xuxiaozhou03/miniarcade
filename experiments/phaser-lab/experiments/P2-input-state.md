@@ -65,3 +65,30 @@ Keyboard alternative:
 - Run #117: build passed and 9 Playwright tests passed, including mouse tap, drag, invalid move, drag-outside cancellation, rapid-input rejection, pause during swap, stale callback guard, keyboard alternative, and touch taps.
 - Run #119 extends this with true pointer-up-outside coverage and visual screenshots; pending.
 - Required evidence: Playwright results, compact-mobile and desktop screenshots, status counters (flow, gesture, swaps, cancels, invalid, ignored, stale).
+
+
+## Run #122 — 自动化与视觉复核通过
+
+https://github.com/xuxiaozhou03/miniarcade/actions/runs/51801783875
+
+- npm ci、Phaser 4.3.0 构建、bundle footprint 报告：通过。
+- Playwright：9/9 通过。
+- 额外覆盖指针在棋盘外结束、指针离开游戏视口后释放；手势均回到 idle，不残留 pressed/dragging 状态。
+- 视口截图：390×844、320×568、1280×800；棋盘尺寸与可点击格子均在边界内。
+- 触控 tap 通过独立 hasTouch 浏览器上下文验证。
+- Artifact：phaser-lab-test-evidence（746,195 bytes），含输入/状态截图、P1 四方案截图、Playwright 报告和 bundle-size-report。
+
+### 视觉与行为审查
+
+- 5×5 棋盘在 320×568 仍保有约 51px 单格尺寸，满足本实验设定的触控目标尺寸；桌面端棋盘居中并扩大。
+- 选中格、键盘光标使用不同边框表现，避免只靠颜色区分。
+- 拖出棋盘或视口后，提示 Gesture cancelled，手势状态恢复 idle；没有幽灵拖拽。
+- Pause 可在 swapping 期间触发；旧延迟回调通过 roundToken 识别为过期，不会把 paused 状态错误改回 ready。
+- 动画期间快速点击被拒绝并计入 ignored；暂停期间棋盘输入同样被拒绝；Resume 后恢复 ready。
+- 鼠标 tap、鼠标 drag、键盘箭头+Enter、触控 tap 最终走同一套选择/相邻交换规则。
+
+## 尚未覆盖的边界
+
+- 当前已验证触控 tap，但还未完成真实 touch drag / 多指第二指介入的跨浏览器验证。
+- 尚未接入真实三消消除、连锁、计分或资源扣除；本实验只验证输入与状态架构。
+- 游戏手柄/控制器、按键重映射、浏览器后台恢复和 Scene 重启后的旧异步回调仍需后续实验。
