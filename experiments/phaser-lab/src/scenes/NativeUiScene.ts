@@ -14,6 +14,7 @@ export class NativeUiScene extends Phaser.Scene {
   private pauseButton!: Phaser.GameObjects.Container;
   private modal!: Phaser.GameObjects.Container;
   private modalContent?: Phaser.GameObjects.RenderTexture;
+  private fullContent?: Phaser.GameObjects.RenderTexture;
   private modalContentHeight = 0;
   private modalScrollOffset = 0;
   private dragging = false;
@@ -34,7 +35,7 @@ export class NativeUiScene extends Phaser.Scene {
     if (!this.dragging || !pointer.isDown || !this.modalContent) return;
     const maxOffset = Math.max(0, this.modalContentHeight - 90);
     this.modalScrollOffset = Phaser.Math.Clamp(this.dragStartOffset - (pointer.y - this.dragStartY), 0, maxOffset);
-    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 90).setDisplaySize(240, 90);
+    this.redrawModalContent();
     this.setModalState('open', String(this.modalScrollOffset));
   };
   private readonly onPointerUp = (): void => { this.dragging = false; };
@@ -46,7 +47,7 @@ export class NativeUiScene extends Phaser.Scene {
     if (!inside) return;
     const maxOffset = Math.max(0, this.modalContentHeight - 90);
     this.modalScrollOffset = Phaser.Math.Clamp(this.modalScrollOffset + dy, 0, maxOffset);
-    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 90);
+    this.redrawModalContent();
     this.setModalState('open', String(this.modalScrollOffset));
   };
 
@@ -79,6 +80,7 @@ export class NativeUiScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove);
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp);
       this.modal.destroy(true);
+      this.fullContent?.destroy();
     });
   }
 
@@ -133,15 +135,26 @@ export class NativeUiScene extends Phaser.Scene {
     }).setOrigin(0, 0);
     this.modalContentHeight = body.height;
     this.modalScrollOffset = 0;
-    const content = this.add.renderTexture(-120, -42, 240, Math.max(90, body.height)).setOrigin(0, 0);
-    content.draw(body, 0, 0);
-    content.render();
-    content.setCrop(0, 0, 240, 90).setDisplaySize(240, 90);
+    const fullContent = this.make.renderTexture({
+      x: 0, y: 0, width: 240, height: Math.max(90, body.height), add: false,
+    });
+    fullContent.draw(body, 0, 0);
+    fullContent.render();
+    this.fullContent = fullContent;
+    const content = this.add.renderTexture(-120, -42, 240, 90).setOrigin(0, 0);
     this.modalContent = content;
+    this.redrawModalContent();
     body.destroy();
     const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
     c.add([shade, panel, title, content, resume]);
     return c;
+  }
+
+  private redrawModalContent(): void {
+    if (!this.modalContent || !this.fullContent) return;
+    this.modalContent.clear();
+    this.modalContent.draw(this.fullContent, 0, -this.modalScrollOffset);
+    this.modalContent.render();
   }
 
   private openModal(): void {
