@@ -46,7 +46,7 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await expect(status).toHaveAttribute('data-modal', 'open');
     await page.screenshot({ path: testInfo.outputPath(`${variant}-modal-mobile.png`), fullPage: true });
 
-    if (variant === 'pixui') {
+    if (variant === 'pixui' || variant === 'native') {
       await page.mouse.move(195, 405);
       await page.mouse.down();
       await page.mouse.move(195, 330, { steps: 8 });
