@@ -109,8 +109,8 @@ export class RexUiScene extends Phaser.Scene {
       space: { left: 3, right: 3, top: 3, bottom: 3, item: 0, line: 8 },
     });
     const scroll = this.rexUI.add.scrollablePanel({
-      x: 0, y: 0, width: width - 32, height: 160, scrollMode: 0,
-      background: this.rexUI.add.roundRectangle(0, 0, width - 32, 160, 8, 0x142235),
+      x: 0, y: 0, width: width - 32, height: 140, scrollMode: 0,
+      background: this.rexUI.add.roundRectangle(0, 0, width - 32, 140, 8, 0x142235),
       panel: { child: content, mask: { padding: 2 } },
       slider: {
         track: this.rexUI.add.roundRectangle(0, 0, 8, 10, 4, 0x30445d),
