@@ -19,23 +19,51 @@ test('Phaser lab boots and resizes to mobile and desktop viewports', async ({ pa
 });
 
 for (const variant of ['native', 'rex', 'pixui', 'dom']) {
-  test(`UI candidate ${variant} boots and survives resize`, async ({ page }, testInfo) => {
+  test(`UI candidate ${variant} supports a modal, scrollable copy and dismissal`, async ({ page }, testInfo) => {
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/?ui=${variant}`);
-    await expect(page.locator('#lab-status')).toHaveText('Phaser 4.3.0 ready');
-    const canvas = page.locator('canvas');
-    await expect(canvas).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath(`${variant}-mobile.png`), fullPage: true });
+    const status = page.locator('#lab-status');
+    await expect(status).toHaveText('Phaser 4.3.0 ready');
+    await expect(page.locator('canvas')).toBeVisible();
+
     if (variant === 'dom') {
       await page.getByRole('button', { name: 'Pause' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
-      await page.getByRole('button', { name: 'Resume' }).click();
-      await expect(page.getByRole('dialog')).toBeHidden();
+      const copy = page.locator('[data-dialog-copy]');
+      await expect.poll(() => copy.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+      const bounds = await copy.boundingBox();
+      if (!bounds) throw new Error('DOM dialog copy has no visible bounds');
+      await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      await page.mouse.wheel(0, 500);
+      await expect.poll(() => copy.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    } else {
+      await page.mouse.click(330, 35);
     }
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.screenshot({ path: testInfo.outputPath(`${variant}-desktop.png`), fullPage: true });
+
+    await expect(status).toHaveAttribute('data-modal', 'open');
+    await page.screenshot({ path: testInfo.outputPath(`${variant}-modal-mobile.png`), fullPage: true });
+
+    if (variant === 'pixui') {
+      await page.mouse.move(195, 405);
+      await page.mouse.down();
+      await page.mouse.move(195, 330, { steps: 8 });
+      await page.mouse.up();
+    } else if (variant !== 'dom') {
+      await page.mouse.move(195, 420);
+      await page.mouse.wheel(0, 500);
+    }
+
+    if (variant !== 'dom') {
+      await expect.poll(async () => Number(await status.getAttribute('data-scroll') ?? '0')).toBeGreaterThan(0);
+    } else {
+      await expect.poll(async () => Number(await status.getAttribute('data-scroll') ?? '0')).toBeGreaterThan(0);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(status).toHaveAttribute('data-modal', 'closed');
+    if (variant === 'dom') await expect(page.getByRole('dialog')).toBeHidden();
     expect(pageErrors).toEqual([]);
   });
 }
