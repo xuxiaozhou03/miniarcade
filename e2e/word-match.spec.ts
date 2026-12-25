@@ -9,7 +9,7 @@ const viewports = [
 ]
 type Bridge = {
   snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
-  cards: () => Array<{ id: string; pair: string; x: number; y: number }>
+  cards: () => Array<{ id: string; pair: string; x: number; y: number; width: number; height: number }>
   replayPoint: () => { x: number; y: number }
   logicalSize: () => { width: number; height: number }
 }
@@ -106,6 +106,22 @@ for (const vp of viewports) {
     expect(bounds!.y).toBeGreaterThanOrEqual(-1)
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(vp.width + 1)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(vp.height + 1)
+    const diagnostics = await bridge(page)
+    const logical = diagnostics.logicalSize()
+    const cardRects = diagnostics.cards()
+    expect(cardRects).toHaveLength(10)
+    for (const card of cardRects) {
+      expect(card.x - card.width / 2).toBeGreaterThanOrEqual(0)
+      expect(card.y - card.height / 2).toBeGreaterThanOrEqual(0)
+      expect(card.x + card.width / 2).toBeLessThanOrEqual(logical.width)
+      expect(card.y + card.height / 2).toBeLessThanOrEqual(logical.height)
+    }
+    for (let i = 0; i < cardRects.length; i++) for (let j = i + 1; j < cardRects.length; j++) {
+      const a = cardRects[i], b = cardRects[j]
+      const overlapX = Math.abs(a.x - b.x) < (a.width + b.width) / 2
+      const overlapY = Math.abs(a.y - b.y) < (a.height + b.height) / 2
+      expect(overlapX && overlapY).toBe(false)
+    }
     await evidence(page, `${vp.width}x${vp.height}-viewport`)
     expect(errors).toEqual([])
   })
