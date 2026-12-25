@@ -66,6 +66,13 @@ This final paragraph exists to exercise scrolling. The content should continue b
         if (status) status.dataset.modal = 'closed';
       }
     };
+    const onModalKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Tab' && modalElement && !modalElement.hidden) {
+        event.preventDefault();
+        root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
+      }
+    };
+    modalElement?.addEventListener('keydown', onModalKeyDown);
     const copy = root.querySelector<HTMLElement>('[data-dialog-copy]');
     copy?.addEventListener('scroll', () => {
       if (status) status.dataset.scroll = String(copy.scrollTop);
@@ -88,6 +95,7 @@ This final paragraph exists to exercise scrolling. The content should continue b
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       window.removeEventListener('keydown', onEscape);
+      modalElement?.removeEventListener('keydown', onModalKeyDown);
       this.domRoot?.destroy();
     });
   }
