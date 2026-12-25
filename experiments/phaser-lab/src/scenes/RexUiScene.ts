@@ -121,7 +121,7 @@ export class RexUiScene extends Phaser.Scene {
       space: { left: 6, right: 6, top: 6, bottom: 6, panel: { top: 4, bottom: 4 } },
     });
     const contentSizer = scroll.getElement('panel') as typeof content;
-    LONG_COPY.split('\\n\\n').forEach((paragraph, paragraphIndex) => {
+    LONG_COPY.split('\n\n').forEach((paragraph, paragraphIndex) => {
       paragraph.split(' ').forEach((word) => {
         contentSizer.add(this.add.text(0, 0, `${word} `, {
           fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
