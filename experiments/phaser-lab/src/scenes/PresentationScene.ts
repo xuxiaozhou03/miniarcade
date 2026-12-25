@@ -228,7 +228,7 @@ export class PresentationScene extends Phaser.Scene {
 
   private finishCombo(): void {
     if (this.state !== 'animating') return;
-    this.tweens.killTweensOf(this.tiles);
+    this.tiles.forEach(tile => this.tweens.killTweensOf(tile));
     this.tiles.forEach(tile => tile.setScale(1).setAlpha(1));
     this.cameras.main.resetFX();
     this.state = 'idle';
