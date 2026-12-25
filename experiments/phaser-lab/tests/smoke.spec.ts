@@ -31,6 +31,7 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     if (variant === 'dom') {
       await page.getByRole('button', { name: 'Pause' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Resume' })).toBeFocused();
       const copy = page.locator('[data-dialog-copy]');
       await expect.poll(() => copy.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
       const bounds = await copy.boundingBox();
@@ -63,7 +64,10 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
 
     await page.keyboard.press('Escape');
     await expect(status).toHaveAttribute('data-modal', 'closed');
-    if (variant === 'dom') await expect(page.getByRole('dialog')).toBeHidden();
+    if (variant === 'dom') {
+      await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    }
     expect(pageErrors).toEqual([]);
   });
 }
