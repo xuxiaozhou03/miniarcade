@@ -42,9 +42,9 @@ export class NativeUiScene extends Phaser.Scene {
     if (!this.modal?.visible || !this.modalContent) return;
     const { width, height } = this.scale;
     const inside = pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
-      && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 70;
+      && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 48;
     if (!inside) return;
-    const maxOffset = Math.max(0, this.modalContentHeight - 112);
+    const maxOffset = Math.max(0, this.modalContentHeight - 90);
     this.modalScrollOffset = Phaser.Math.Clamp(this.modalScrollOffset + dy, 0, maxOffset);
     this.modalContent.setCrop(0, this.modalScrollOffset, 240, 90);
     this.setModalState('open', String(this.modalScrollOffset));
@@ -136,7 +136,7 @@ export class NativeUiScene extends Phaser.Scene {
     const content = this.add.renderTexture(-120, -42, 240, Math.max(90, body.height)).setOrigin(0, 0);
     content.draw(body, 0, 0);
     content.render();
-    content.setCrop(0, 0, 240, 112);
+    content.setCrop(0, 0, 240, 90).setDisplaySize(240, 90);
     this.modalContent = content;
     body.destroy();
     const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
