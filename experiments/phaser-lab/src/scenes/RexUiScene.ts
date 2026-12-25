@@ -109,8 +109,8 @@ export class RexUiScene extends Phaser.Scene {
       space: { left: 3, right: 3, top: 3, bottom: 3, item: 0, line: 8 },
     });
     const scroll = this.rexUI.add.scrollablePanel({
-      x: 0, y: 0, width: width - 32, height: 190, scrollMode: 0,
-      background: this.rexUI.add.roundRectangle(0, 0, width - 32, 190, 8, 0x142235),
+      x: 0, y: 0, width: width - 32, height: 180, scrollMode: 0,
+      background: this.rexUI.add.roundRectangle(0, 0, width - 32, 180, 8, 0x142235),
       panel: { child: content, mask: { padding: 2 } },
       slider: {
         track: this.rexUI.add.roundRectangle(0, 0, 8, 10, 4, 0x30445d),
@@ -132,7 +132,7 @@ export class RexUiScene extends Phaser.Scene {
     scroll.layout();
     this.scrollPanel = scroll;
     scroll.on('scroll', () => this.setModalState('open', String(scroll.t)));
-    panel.add(scroll, { proportion: 1, align: 'center', expand: true });
+    panel.add(scroll, { proportion: 0, align: 'center', expand: false });
 
     const resume = this.makeButton('Resume', 0, 0, () => this.closeModal());
     panel.add(resume, { proportion: 0, align: 'center', expand: false });
