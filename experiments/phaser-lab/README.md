@@ -33,3 +33,16 @@ This is only a P0 infrastructure smoke test. It does **not** prove that Phaser U
 - [Version-pinned Phaser 4.3.0 skills](https://phaser.io/skills/v4.3.0)
 
 The current scaffold is a deliberately small Vite baseline. The official Create Phaser Game CLI is interactive and supports several framework/bundler combinations; its generated templates will be inspected and compared before deciding whether to replace or retain this minimal setup.
+
+## P1 UI comparison
+
+The same minimal 8×8 board/HUD scene can be opened through query variants:
+
+- `/?ui=native` — Phaser Game Objects with hand-written positioning.
+- `/?ui=rex` — Rex UI Sizer for HUD layout, with Phaser Game Objects for board tiles.
+- `/?ui=pixui` — Phaser PixUI component tree and flex-style layout.
+- Default `/` remains the P0 baseline smoke scene.
+
+Playwright now boots each candidate at a narrow mobile viewport and a desktop viewport, capturing screenshots and checking for uncaught page errors. This is a first integration smoke test only; later P1 experiments must add geometry, text wrapping, modal/input blocking, scrolling, and keyboard/accessibility checks.
+
+PhaserJSX is intentionally not installed in this experiment workspace pending license review: its current repository/package metadata states GPL-3.0-only.
