@@ -79,10 +79,11 @@ async function tapLogicalPoint(page: Page, point: { x: number; y: number }, sett
   const canvas = page.locator('#game-root canvas')
   const bounds = await canvas.boundingBox()
   if (!bounds) throw new Error('Game canvas has no visible bounds')
+  const logicalSize = await page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.logicalSize())
   await canvas.click({
     position: {
-      x: (point.x / 480) * bounds.width,
-      y: (point.y / (await page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.logicalSize().height))) * bounds.height,
+      x: (point.x / logicalSize.width) * bounds.width,
+      y: (point.y / logicalSize.height) * bounds.height,
     },
   })
   if (settleMs > 0) await page.waitForTimeout(settleMs)
