@@ -63,7 +63,6 @@ This final paragraph exists to exercise scrolling. The content should continue b
     if (status) status.dataset.modal = 'closed';
     const modalElement = root.querySelector<HTMLDialogElement>('[data-modal]');
     const onModalClose = (): void => {
-      this.input.enabled = true;
       root.classList.remove('modal-open');
       if (status) status.dataset.modal = 'closed';
     };
@@ -74,7 +73,6 @@ This final paragraph exists to exercise scrolling. The content should continue b
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
       modalElement?.showModal();
-      this.input.enabled = false;
       root.classList.add('modal-open');
       if (status) status.dataset.modal = 'open';
     });
