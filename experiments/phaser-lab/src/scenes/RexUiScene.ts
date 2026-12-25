@@ -106,23 +106,28 @@ export class RexUiScene extends Phaser.Scene {
     panel.add(title, { proportion: 0, align: 'center', expand: false });
 
     const content = this.rexUI.add.fixWidthSizer({
-      space: { left: 0, right: 0, top: 0, bottom: 0, item: 0, line: 6 },
-    });
-    LONG_COPY.split('\n\n').forEach((paragraph, paragraphIndex) => {
-      paragraph.split(' ').forEach((word) => {
-        content.add(this.add.text(0, 0, `${word} `, {
-          fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
-        }));
-      });
-      if (paragraphIndex < LONG_COPY.split('\n\n').length - 1) content.addNewLine();
+      space: { left: 3, right: 3, top: 3, bottom: 3, item: 0, line: 8 },
     });
     const scroll = this.rexUI.add.scrollablePanel({
       x: 0, y: 0, width: width - 32, height: 190, scrollMode: 0,
       background: this.rexUI.add.roundRectangle(0, 0, width - 32, 190, 8, 0x142235),
       panel: { child: content, mask: { padding: 2 } },
+      slider: {
+        track: this.rexUI.add.roundRectangle(0, 0, 8, 10, 4, 0x30445d),
+        thumb: this.rexUI.add.roundRectangle(0, 0, 8, 24, 4, 0x7b9abd),
+      },
       scroller: { threshold: 10 },
-      mouseWheelScroller: { focus: true, speed: 0.35 },
-      space: { left: 6, right: 6, top: 6, bottom: 6 },
+      mouseWheelScroller: { focus: false, speed: 0.35 },
+      space: { left: 6, right: 6, top: 6, bottom: 6, panel: { top: 4, bottom: 4 } },
+    });
+    const contentSizer = scroll.getElement('panel') as typeof content;
+    LONG_COPY.split('\\n\\n').forEach((paragraph, paragraphIndex) => {
+      paragraph.split(' ').forEach((word) => {
+        contentSizer.add(this.add.text(0, 0, `${word} `, {
+          fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
+        }));
+      });
+      if (paragraphIndex < LONG_COPY.split('\\n\\n').length - 1) contentSizer.addNewLine();
     });
     scroll.layout();
     this.scrollPanel = scroll;
