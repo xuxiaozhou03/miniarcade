@@ -14,7 +14,6 @@ const game = new Phaser.Game({
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: 480,
     height: 800,
-    parent: root,
   },
   render: { antialias: true, roundPixels: false, transparent: false },
   input: { activePointers: 2 },
