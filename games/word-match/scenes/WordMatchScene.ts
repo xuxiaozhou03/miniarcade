@@ -19,28 +19,60 @@ export class WordMatchScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cardsLayer = this.add.container(0, 0)
+    this.cameras.main.setBackgroundColor('#fff4e8')
+    const backdrop = this.add.graphics()
+    backdrop.fillStyle(0xfff4e8, 1).fillRect(0, 0, 480, 420)
+    backdrop.fillStyle(0xffdfb8, 0.48).fillCircle(22, 22, 54)
+    backdrop.fillStyle(0xd9eaff, 0.65).fillCircle(466, 388, 74)
+    backdrop.fillStyle(0xffd9e5, 0.6).fillCircle(450, 20, 38)
+    backdrop.fillStyle(0xe4f3c8, 0.7).fillCircle(24, 390, 34)
+
+    this.add.rectangle(240, 215, 466, 402, 0xffffff, 0.92)
+      .setStrokeStyle(2, 0xf5dfc9)
+      .setDepth(0)
+
+    this.cardsLayer = this.add.container(0, 0).setDepth(2)
     this.events.on('restart-game', this.restart, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this)
 
-    this.add
-      .text(240, 14, '找到英文与中文的正确搭档', {
-        fontFamily: 'Arial',
-        fontSize: '13px',
-        color: '#85869a',
-      })
-      .setOrigin(0.5, 0)
+    this.add.text(240, 13, '✨  WORD MATCH PARTY  ✨', {
+      fontFamily: 'Arial',
+      fontSize: '12px',
+      fontStyle: 'bold',
+      color: '#e58b43',
+      letterSpacing: 2,
+    }).setOrigin(0.5, 0)
 
-    this.matchedText = this.add.text(18, 48, '', {
+    this.add.text(240, 34, '单词配对派对', {
+      fontFamily: 'Arial',
+      fontSize: '25px',
+      fontStyle: 'bold',
+      color: '#4b3c52',
+    }).setOrigin(0.5, 0)
+
+    this.add.text(240, 66, '找到英文和中文的正确搭档！', {
       fontFamily: 'Arial',
       fontSize: '12px',
-      color: '#7770df',
-    })
-    this.movesText = this.add.text(462, 48, '', {
+      color: '#9b8790',
+    }).setOrigin(0.5, 0)
+
+    this.add.rectangle(112, 91, 174, 25, 0xffedcf).setOrigin(0.5)
+      .setStrokeStyle(1, 0xf8d9aa)
+    this.add.rectangle(368, 91, 174, 25, 0xe5efff).setOrigin(0.5)
+      .setStrokeStyle(1, 0xcbdcf8)
+
+    this.matchedText = this.add.text(112, 91, '', {
       fontFamily: 'Arial',
       fontSize: '12px',
-      color: '#85869a',
-    }).setOrigin(1, 0)
+      fontStyle: 'bold',
+      color: '#b8782e',
+    }).setOrigin(0.5)
+    this.movesText = this.add.text(368, 91, '', {
+      fontFamily: 'Arial',
+      fontSize: '12px',
+      fontStyle: 'bold',
+      color: '#6384bd',
+    }).setOrigin(0.5)
 
     this.state = createWordMatchState(createWordDeck())
     this.drawBoard()
@@ -80,8 +112,8 @@ export class WordMatchScene extends Phaser.Scene {
 
   private drawBoard(): void {
     this.cardsLayer.removeAll(true)
-    this.matchedText.setText(`已配对 ${this.state.matched.length} / ${wordPairs.length}`)
-    this.movesText.setText(`尝试 ${this.state.moves} 次`)
+    this.matchedText.setText(`🏆 配对 ${this.state.matched.length} / ${wordPairs.length}`)
+    this.movesText.setText(`👣 尝试 ${this.state.moves} 次`)
 
     const cardWidth = 218
     const cardHeight = 54
@@ -92,25 +124,28 @@ export class WordMatchScene extends Phaser.Scene {
       const column = index % 2
       const row = Math.floor(index / 2)
       const x = 10 + column * (cardWidth + gapX)
-      const y = 78 + row * (cardHeight + gapY)
+      const y = 108 + row * (cardHeight + gapY)
       const chosen = this.state.chosen.includes(card.id)
       const matched = this.state.matched.includes(card.pair)
       const disabled = this.state.phase !== 'playing' || matched
 
-      const fill = matched ? 0xedfaf4 : chosen ? 0xf0efff : 0xfafaff
-      const stroke = matched ? 0xbce7d8 : chosen ? 0x8179e9 : 0xe9e9f2
-      const background = this.add
-        .rectangle(0, 0, cardWidth, cardHeight, fill)
-        .setStrokeStyle(1.5, stroke)
+      const fill = matched ? 0xdaf6e8 : chosen ? 0xffdf9e : 0xffffff
+      const stroke = matched ? 0x75cda4 : chosen ? 0xf2a83b : 0xf1dfcf
+      const shadow = this.add.rectangle(0, 3, cardWidth, cardHeight, 0x80604a, 0.12)
+        .setOrigin(0.5)
+      const background = this.add.rectangle(0, 0, cardWidth, cardHeight, fill)
+        .setOrigin(0.5)
+        .setStrokeStyle(chosen || matched ? 2.5 : 1.5, stroke)
 
       const label = this.add.text(0, 0, card.text, {
         fontFamily: 'Arial',
         fontSize: card.text.length > 7 ? '17px' : '20px',
         fontStyle: 'bold',
-        color: matched ? '#4caa88' : chosen ? '#655ce0' : '#41415c',
+        color: matched ? '#27845e' : chosen ? '#9b5c14' : '#4b3c52',
       }).setOrigin(0.5)
 
       const cardView = this.add.container(x + cardWidth / 2, y + cardHeight / 2, [
+        shadow,
         background,
         label,
       ])
@@ -118,19 +153,43 @@ export class WordMatchScene extends Phaser.Scene {
 
       if (!disabled) {
         background.setInteractive({ useHandCursor: true })
-        background.on('pointerdown', () => this.flip(card.id))
-        background.on('pointerover', () => background.setStrokeStyle(2, 0x8179e9))
-        background.on('pointerout', () => background.setStrokeStyle(1.5, stroke))
+        background.on('pointerdown', () => {
+          this.tweens.add({
+            targets: cardView,
+            scaleX: 0.96,
+            scaleY: 0.96,
+            duration: 65,
+            yoyo: true,
+            onComplete: () => this.flip(card.id),
+          })
+        })
+      } else if (matched) {
+        this.tweens.add({
+          targets: cardView,
+          scale: 1.035,
+          duration: 150,
+          yoyo: true,
+          ease: 'Back.Out',
+        })
       }
     })
 
     if (this.state.phase === 'completed' && !this.completionText) {
-      this.completionText = this.add.text(240, 405, '太棒了！全部配对成功 🎉', {
+      this.completionText = this.add.text(240, 409, '🎉 太棒了！全部配对成功！', {
         fontFamily: 'Arial',
         fontSize: '15px',
         fontStyle: 'bold',
-        color: '#4d9c7e',
+        color: '#27845e',
+        backgroundColor: '#e1f8ec',
+        padding: { x: 12, y: 5 },
       }).setOrigin(0.5)
+      this.tweens.add({
+        targets: this.completionText,
+        scale: 1.08,
+        duration: 250,
+        yoyo: true,
+        repeat: 1,
+      })
     }
   }
 }
