@@ -146,7 +146,8 @@
 - [x] P1：完成 UI/布局候选方案第一轮静态审查（Phaser 原生、官方 DOM/CSS、Rex UI、Phaser PixUI；PhaserJSX 因 GPL-3.0-only 暂不作为默认依赖），并设计统一对照任务。见 `docs/research/phaser/p1-ui-layout-candidate-review.md`。
 - [x] P1：Phaser 原生/Rex UI/PixUI/DOM-CSS 四种基础场景已集成，CI 浏览器冒烟和多视口截图通过；已人工审查第一轮截图。见 `experiments/phaser-lab/experiments/P1-ui-candidate-smoke.md`。
 - [x] P1：四种方案均已实现同一暂停弹窗/长文本滚动任务；Playwright 验证打开、滚动和 Escape 关闭，DOM 另验证语义化 dialog、焦点移入/返回与 Tab 焦点约束。Run #79 在 320×568、390×844、768×1024、1280×800 四种视口通过。见 `P1-ui-candidate-smoke.md`。
-- [ ] P1：继续验证输入阻断、触控拖动一致性、几何/溢出断言，并比较实现复杂度、依赖维护成本和分方案包体。
+- [x] P1：四方案弹窗/滚动、四视口和底层输入阻断均已通过自动化；DOM 原生 dialog 焦点与 Escape 行为通过。
+- [ ] P1：继续验证触控拖动边界、几何/溢出断言、实现复杂度和依赖维护风险，再形成架构推荐。
 - [ ] P2：输入与状态实验。
 - [ ] P3：动画、视觉表现与音频实验。
 - [ ] P4：内容、资源与进度实验。
