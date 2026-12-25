@@ -25,8 +25,4 @@ const game = new Phaser.Game({
   input: { activePointers: 2 },
 })
 
-document.querySelector<HTMLButtonElement>('#restart')?.addEventListener('click', () => {
-  game.scene.getScene('WordMatchScene').events.emit('restart-game')
-})
-
 window.addEventListener('pagehide', () => game.destroy(true), { once: true })
