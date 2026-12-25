@@ -205,3 +205,11 @@ Phaser 官方在 4.3.0 发布时同步推出 33 个 Phaser Agent Skills，覆盖
 - 已从 CI artifact 取回 mobile/desktop 两张截图并人工检查：Canvas 占满目标视口，中心内容位置正确，无明显裁切/错位。
 - 这只构成 Scale Manager RESIZE 模式与基础画布容器的烟雾证据，不可外推为复杂游戏 UI 布局能力；E01/E02 仍待实施。
 - 实验记录：`experiments/phaser-lab/experiments/P0-smoke.md`。
+
+
+### 依赖锁定收尾（2026-12-25）
+
+- 从成功的 CI 安装结果中生成并提交 `experiments/phaser-lab/package-lock.json`（lockfileVersion 3，约 46.7 KB）。
+- GitHub Actions 已从 `npm install` 切换为 `npm ci`，并启用基于该 lockfile 的 npm cache。
+- workflow 权限恢复为 `contents: read`，移除一次性自动提交步骤。
+- P0 工程基础设施现已具备版本固定、锁文件和可重复安装的路径；后续 CI 仍需持续通过。
