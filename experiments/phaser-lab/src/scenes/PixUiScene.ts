@@ -123,7 +123,7 @@ export class PixUiScene extends Phaser.Scene {
     const boardSize = Math.max(180, Math.min(this.scale.width - 40, this.scale.height - 250, 440));
     const boardTop = 132;
     if (status) {
-      status.dataset.boardX = String(this.scale.width / 2);
+      status.dataset.boardX = String((this.scale.width - boardSize) / 2 + 5);
       status.dataset.boardY = String(boardTop + boardSize / 2);
       status.dataset.boardClicks ??= '0';
     }
