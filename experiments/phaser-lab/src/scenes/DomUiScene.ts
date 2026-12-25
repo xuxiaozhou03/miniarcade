@@ -26,7 +26,7 @@ export class DomUiScene extends Phaser.Scene {
         .dom-ui-modal { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 65%); pointer-events: auto; }
         .dom-ui-panel { width: min(100%, 360px); max-height: min(80%, 520px); display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid #7799bd; border-radius: 12px; background: #1d2b3e; }
         .dom-ui-panel h2 { margin: 0; font-size: 22px; }
-        .dom-ui-copy { overflow: auto; max-height: 35vh; line-height: 1.5; color: #d7e2f0; }
+        .dom-ui-copy { overflow: auto; max-height: 18vh; line-height: 1.5; color: #d7e2f0; }
         .dom-ui-actions { display: flex; justify-content: flex-end; gap: 8px; }
         @media (max-width: 480px) { .dom-ui-header h1 { font-size: 18px; } .dom-ui-header { padding: 14px 12px; } .dom-ui-hud { margin: 0 12px; gap: 6px; } .dom-ui-card { padding: 10px 4px; font-size: 12px; } }
       </style>
@@ -43,7 +43,13 @@ export class DomUiScene extends Phaser.Scene {
         <section class="dom-ui-panel" role="dialog" aria-modal="true" aria-labelledby="dom-dialog-title">
           <h2 id="dom-dialog-title">Paused</h2>
           <div class="dom-ui-copy" data-dialog-copy>
-            Your current board is saved while this dialog is open. This is a deliberately long description to verify native HTML text wrapping and scrolling on narrow screens. The content should remain readable, scroll independently from the game board, and leave the action buttons reachable at the bottom of the dialog. You can also navigate the buttons using the keyboard and assistive technology because these are native semantic controls.
+            Your current board is saved while this dialog is open. The game pauses input so you can read these instructions without accidentally changing the board.
+
+Match three or more adjacent pieces to clear them. Larger matches create special pieces and can trigger chain reactions. Plan a move by looking at the target and the remaining move count.
+
+If you are unsure what to do next, use the highlighted target as a hint. You can change language and sound settings at any time. Reduced motion keeps important state changes visible while limiting decorative animation.
+
+This final paragraph exists to exercise scrolling. The content should continue beyond the visible viewport, wrap naturally at narrow widths, and keep the action buttons reachable without clipping. You can also navigate the buttons using the keyboard and assistive technology because these are native semantic controls.
           </div>
           <div class="dom-ui-actions"><button class="dom-ui-button" data-action="resume">Resume</button></div>
         </section>
