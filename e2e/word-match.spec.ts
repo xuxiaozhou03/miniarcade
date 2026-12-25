@@ -17,7 +17,7 @@ type TestBridge = {
 async function captureEvidence(page: Page, name: string) {
   const directory = 'test-results/word-match-evidence'
   await mkdir(directory, { recursive: true })
-  const diagnostics = await page.evaluate(() => {
+  const diagnostics = await page.evaluate((captureName) => {
     const root = document.querySelector<HTMLElement>('#game-root')
     const canvas = root?.querySelector('canvas')
     if (!root || !canvas) throw new Error('Game root or canvas missing during evidence capture')
@@ -34,7 +34,7 @@ async function captureEvidence(page: Page, name: string) {
       screenHeight: 48 * scaleY,
     })) ?? []
     return {
-      name: name,
+      name: captureName,
       capturedAt: new Date().toISOString(),
       url: location.href,
       userAgent: navigator.userAgent,
@@ -53,7 +53,7 @@ async function captureEvidence(page: Page, name: string) {
       game: bridge?.snapshot() ?? null,
       cards,
     }
-  })
+  }, name)
   const screenshotPath = `${directory}/${name}.png`
   await page.screenshot({ path: screenshotPath, fullPage: true })
   await writeFile(`${directory}/${name}.json`, JSON.stringify(diagnostics, null, 2))
@@ -162,6 +162,7 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
     completedPairs += 1
     await expect.poll(async () => (await getSnapshot(page)).matched).toHaveLength(completedPairs)
     await expect.poll(async () => (await getSnapshot(page)).phase).toMatch(/playing|completed/)
+    await captureEvidence(page, `390x844-match-${completedPairs}`)
   }
 
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('completed')
@@ -175,6 +176,7 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
     matched: [],
     chosen: [],
   })
+  await captureEvidence(page, '390x844-replay')
   expect(runtimeErrors, runtimeErrors.join('\n')).toEqual([])
 })
 
