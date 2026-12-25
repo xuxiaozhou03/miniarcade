@@ -50,20 +50,36 @@ export class DomUiScene extends Phaser.Scene {
       </div>
     `;
 
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) status.dataset.modal = 'closed';
+    const modalElement = root.querySelector<HTMLElement>('[data-modal]');
+    const onEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && modalElement) {
+        modalElement.hidden = true;
+        if (status) status.dataset.modal = 'closed';
+      }
+    };
+    const copy = root.querySelector<HTMLElement>('[data-dialog-copy]');
+    copy?.addEventListener('scroll', () => {
+      if (status) status.dataset.scroll = String(copy.scrollTop);
+    });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
-      const modal = root.querySelector<HTMLElement>('[data-modal]');
-      if (modal) modal.hidden = false;
+      if (modalElement) modalElement.hidden = false;
+      if (status) status.dataset.modal = 'open';
     });
     root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
       const modal = root.querySelector<HTMLElement>('[data-modal]');
-      if (modal) modal.hidden = true;
+      if (modalElement) modalElement.hidden = true;
+      if (status) status.dataset.modal = 'closed';
     });
+    window.addEventListener('keydown', onEscape);
 
     this.domRoot = this.add.dom(0, 0, root).setOrigin(0).setScrollFactor(0);
     this.layoutBoard();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      window.removeEventListener('keydown', onEscape);
       this.domRoot?.destroy();
     });
   }
