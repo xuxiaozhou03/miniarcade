@@ -7,6 +7,7 @@ export class WordMatchScene extends Phaser.Scene{
  private timer?:Phaser.Time.TimerEvent
  private matchedText!:Phaser.GameObjects.Text
  private movesText!:Phaser.GameObjects.Text
+ private completionText?:Phaser.GameObjects.Text
  constructor(){super('WordMatchScene')}
  create():void{
   this.events.on('restart-game',this.restart,this)
@@ -16,7 +17,7 @@ export class WordMatchScene extends Phaser.Scene{
   this.movesText=this.add.text(462,48,'尝试 0 次',{fontFamily:'Arial',fontSize:'12px',color:'#85869a'}).setOrigin(1,0)
   this.state=createWordMatchState(createWordDeck());this.drawBoard()
  }
- private restart=():void=>{this.timer?.remove();this.state=wordMatchReducer(this.state,{type:'RESET',cards:createWordDeck()});this.drawBoard()}
+ private restart=():void=>{this.timer?.remove();this.completionText?.destroy();this.completionText=undefined;this.state=wordMatchReducer(this.state,{type:'RESET',cards:createWordDeck()});this.drawBoard()}
  private flip(id:string):void{
   const next=wordMatchReducer(this.state,{type:'FLIP',id});if(next===this.state)return
   this.state=next;this.drawBoard()
@@ -36,6 +37,6 @@ export class WordMatchScene extends Phaser.Scene{
    const node=this.add.container(x+w/2,y+h/2,[bg,label]);this.nodes.set(card.id,node)
    if(!disabled){bg.setInteractive({useHandCursor:true});bg.on('pointerdown',()=>this.flip(card.id));bg.on('pointerover',()=>bg.setStrokeStyle(2,0x8179e9));bg.on('pointerout',()=>bg.setStrokeStyle(1.5,stroke))}
   })
-  if(this.state.phase==='completed')this.add.text(240,385,'太棒了！全部配对成功 🎉',{fontFamily:'Arial',fontSize:'17px',fontStyle:'bold',color:'#4d9c7e'}).setOrigin(.5)
+  if(this.state.phase==='completed'&&!this.completionText)this.completionText=this.add.text(240,385,'太棒了！全部配对成功 🎉',{fontFamily:'Arial',fontSize:'17px',fontStyle:'bold',color:'#4d9c7e'}).setOrigin(.5)
  }
 }
