@@ -24,6 +24,9 @@ async function boot(): Promise<void> {
     case 'dom':
       selectedScene = (await import('./scenes/DomUiScene')).DomUiScene;
       break;
+    case 'input':
+      selectedScene = (await import('./scenes/InputStateScene')).InputStateScene;
+      break;
   }
 
   const game = new Phaser.Game({
