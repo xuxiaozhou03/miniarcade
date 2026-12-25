@@ -127,7 +127,7 @@ export class RexUiScene extends Phaser.Scene {
           fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
         }));
       });
-      if (paragraphIndex < LONG_COPY.split('\\n\\n').length - 1) contentSizer.addNewLine();
+      if (paragraphIndex < LONG_COPY.split('\n\n').length - 1) contentSizer.addNewLine();
     });
     scroll.layout();
     this.scrollPanel = scroll;
