@@ -13,12 +13,16 @@ type TestBridge = {
   replayPoint: () => { x: number; y: number }
 }
 
-async function getBridge(page: Page): Promise<TestBridge> {
-  return page.evaluate(() => {
-    const bridge = (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__
-    if (!bridge) throw new Error('Word match test bridge was not initialized')
-    return bridge
-  })
+async function getSnapshot(page: Page) {
+  return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.snapshot())
+}
+
+async function getCards(page: Page) {
+  return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.cards())
+}
+
+async function getReplayPoint(page: Page) {
+  return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.replayPoint())
 }
 
 async function tapLogicalPoint(page: Page, point: { x: number; y: number }) {
@@ -49,9 +53,9 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
   const wrongPair = initialCards.filter((card) => card.pair !== initialCards[0].pair).slice(0, 1)
   await tapLogicalPoint(page, initialCards[0])
   await tapLogicalPoint(page, wrongPair[0])
-  await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('playing')
-  expect((await getBridge(page)).snapshot().moves).toBe(1)
-  expect((await getBridge(page)).snapshot().matched).toHaveLength(0)
+  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
+  expect((await getSnapshot(page)).moves).toBe(1)
+  expect((await getSnapshot(page)).matched).toHaveLength(0)
 
   const pairs = new Map<string, typeof initialCards>()
   for (const card of initialCards) {
@@ -61,14 +65,14 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
   for (const pairCards of pairs.values()) {
     await tapLogicalPoint(page, pairCards[0])
     await tapLogicalPoint(page, pairCards[1])
-    await expect.poll(async () => (await getBridge(page)).snapshot().phase).toMatch(/playing|completed/)
+    await expect.poll(async () => (await getSnapshot(page)).phase).toMatch(/playing|completed/)
   }
 
   await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('completed')
   expect((await getBridge(page)).snapshot().matched).toHaveLength(5)
   await page.screenshot({ path: 'test-results/word-match-complete.png' })
 
-  await tapLogicalPoint(page, (await getBridge(page)).replayPoint())
+  await tapLogicalPoint(page, await getReplayPoint(page))
   await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('playing')
   expect((await getBridge(page)).snapshot()).toMatchObject({
     moves: 0,
