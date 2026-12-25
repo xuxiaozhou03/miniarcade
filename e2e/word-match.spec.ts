@@ -23,6 +23,7 @@ async function tap(page: Page, point: { x: number; y: number }) {
   const size = (await bridge(page)).logicalSize()
   if (!bounds) throw new Error('Canvas bounds missing')
   await canvas.click({ position: { x: point.x / size.width * bounds.width, y: point.y / size.height * bounds.height } })
+  await page.waitForTimeout(260)
 }
 
 async function evidence(page: Page, name: string) {
