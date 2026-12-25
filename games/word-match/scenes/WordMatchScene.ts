@@ -17,7 +17,7 @@ declare global {
 }
 
 const W = 480
-const H = 420
+let H = 420
 const palette = {
   ink: '#29365d',
   muted: '#7b83a7',
@@ -45,6 +45,7 @@ export class WordMatchScene extends Phaser.Scene {
   }
 
   create(): void {
+    H = this.scale.gameSize.height
     this.drawBackdrop()
     this.drawHeader()
     this.cardsLayer = this.add.container(0, 0).setDepth(3)
@@ -64,13 +65,26 @@ export class WordMatchScene extends Phaser.Scene {
           id: card.id,
           pair: card.pair,
           x: 119 + (index % 2) * 230,
-          y: 161 + Math.floor(index / 2) * 53,
+          y: this.cardTop(index) + this.cardHeight() / 2,
         })),
-        replayPoint: () => ({ x: 240, y: 278 }),
+        logicalSize: () => ({ width: W, height: H }),
+        replayPoint: () => ({ x: 240, y: this.completionCenterY() + 30 }),
       }
     }
     this.drawBoard()
   }
+
+  private cardHeight(): number { return H > 600 ? 78 : 48 }
+
+  private cardTop(index: number): number {
+    const cardHeight = this.cardHeight()
+    const rowGap = H > 600 ? 24 : 5
+    const gridHeight = cardHeight * 5 + rowGap * 4
+    const startY = H > 600 ? Math.round(145 + (H - 165 - gridHeight) / 2) : 137
+    return startY + Math.floor(index / 2) * (cardHeight + rowGap)
+  }
+
+  private completionCenterY(): number { return H > 600 ? Math.round(H / 2) : 245 }
 
   private drawBackdrop(): void {
     this.cameras.main.setBackgroundColor('#29365d')
@@ -91,15 +105,15 @@ export class WordMatchScene extends Phaser.Scene {
     // The playfield is intentionally a single illustrated toy-board, not a web card.
     this.add.graphics()
       .fillStyle(0x111a37, 0.24)
-      .fillRoundedRect(10, 91, 460, 319, 24)
+      .fillRoundedRect(10, H > 600 ? 150 : 91, 460, H > 600 ? H - 175 : 319, 24)
     this.add.graphics()
       .fillStyle(0xffe8bf, 1)
-      .fillRoundedRect(8, 84, 464, 324, 24)
+      .fillRoundedRect(8, H > 600 ? 143 : 84, 464, H > 600 ? H - 166 : 324, 24)
       .lineStyle(2, 0xffffff, 0.75)
-      .strokeRoundedRect(8, 84, 464, 324, 24)
+      .strokeRoundedRect(8, H > 600 ? 143 : 84, 464, H > 600 ? H - 166 : 324, 24)
     this.add.graphics()
       .fillStyle(0xfffdf7, 1)
-      .fillRoundedRect(15, 91, 450, 310, 19)
+      .fillRoundedRect(15, H > 600 ? 150 : 91, 450, H > 600 ? H - 181 : 310, 19)
   }
 
   private drawHeader(): void {
@@ -197,13 +211,13 @@ export class WordMatchScene extends Phaser.Scene {
     this.movesText.setText(`✦ 挑战步数  ${this.state.moves}`)
 
     const cardWidth = 218
-    const cardHeight = 48
+    const cardHeight = this.cardHeight()
+    const rowGap = H > 600 ? 24 : 5
 
     this.state.cards.forEach((card: WordCard, index) => {
       const column = index % 2
-      const row = Math.floor(index / 2)
       const x = 10 + column * 230
-      const y = 137 + row * 53
+      const y = this.cardTop(index)
       const chosen = this.state.chosen.includes(card.id)
       const matched = this.state.matched.includes(card.pair)
       const english = card.id.startsWith('e')
@@ -220,17 +234,17 @@ export class WordMatchScene extends Phaser.Scene {
       art.fillStyle(0xffffff, 0.58).fillRoundedRect(7, 4, cardWidth - 14, 7, 3.5)
 
       const tagColor = english ? 0x68aee2 : 0xe68ca7
-      art.fillStyle(tagColor, 1).fillRoundedRect(11, 13, 35, 22, 8)
-      const tag = this.add.text(28.5, 24, english ? 'EN' : '中', {
+      art.fillStyle(tagColor, 1).fillRoundedRect(11, cardHeight / 2 - 11, 35, 22, 8)
+      const tag = this.add.text(28.5, cardHeight / 2, english ? 'EN' : '中', {
         fontFamily: 'Arial, sans-serif',
-        fontSize: english ? '10px' : '12px',
+        fontSize: english ? (H > 600 ? '12px' : '10px') : (H > 600 ? '14px' : '12px'),
         fontStyle: 'bold',
         color: '#ffffff',
       }).setOrigin(0.5)
 
-      const label = this.add.text(57, 24, card.text, {
+      const label = this.add.text(57, cardHeight / 2, card.text, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: card.text.length > 7 ? '17px' : '19px',
+        fontSize: H > 600 ? (card.text.length > 7 ? '20px' : '23px') : (card.text.length > 7 ? '17px' : '19px'),
         fontStyle: 'bold',
         color: textColor,
       }).setOrigin(0, 0.5)
@@ -271,24 +285,25 @@ export class WordMatchScene extends Phaser.Scene {
 
     if (this.state.phase === 'completed' && !this.completionText) {
       const overlay = this.add.container(0, 0).setDepth(20)
-      const shade = this.add.rectangle(240, 245, 450, 310, 0x29365d, 0.38)
+      const centerY = this.completionCenterY()
+      const shade = this.add.rectangle(240, centerY, 450, 310, 0x29365d, 0.38)
       const panel = this.add.graphics()
-      panel.fillStyle(0x34436f, 0.22).fillRoundedRect(91, 188, 300, 126, 18)
-      panel.fillStyle(0xfff9eb, 1).fillRoundedRect(88, 183, 300, 126, 18)
-      panel.lineStyle(3, 0xffd36e, 1).strokeRoundedRect(88, 183, 300, 126, 18)
-      this.completionText = this.add.text(240, 218, '太棒了！全部配对成功！', {
+      panel.fillStyle(0x34436f, 0.22).fillRoundedRect(91, centerY - 57, 300, 126, 18)
+      panel.fillStyle(0xfff9eb, 1).fillRoundedRect(88, centerY - 62, 300, 126, 18)
+      panel.lineStyle(3, 0xffd36e, 1).strokeRoundedRect(88, centerY - 62, 300, 126, 18)
+      this.completionText = this.add.text(240, centerY - 27, '太棒了！全部配对成功！', {
         fontFamily: 'Arial, sans-serif',
         fontSize: '17px',
         fontStyle: 'bold',
         color: '#287c5d',
       }).setOrigin(0.5)
       const replayBg = this.add.graphics()
-      replayBg.fillStyle(0xb86d28, 1).fillRoundedRect(168, 259, 144, 39, 15)
-      replayBg.fillStyle(0xffb94f, 1).fillRoundedRect(168, 255, 144, 39, 15)
-      replayBg.lineStyle(1.5, 0xffdf9a, 1).strokeRoundedRect(168, 255, 144, 39, 15)
-      const replayHit = this.add.rectangle(240, 275, 144, 39, 0xffffff, 0)
+      replayBg.fillStyle(0xb86d28, 1).fillRoundedRect(168, centerY + 13, 144, 39, 15)
+      replayBg.fillStyle(0xffb94f, 1).fillRoundedRect(168, centerY + 9, 144, 39, 15)
+      replayBg.lineStyle(1.5, 0xffdf9a, 1).strokeRoundedRect(168, centerY + 9, 144, 39, 15)
+      const replayHit = this.add.rectangle(240, centerY + 29, 144, 39, 0xffffff, 0)
         .setInteractive({ useHandCursor: true })
-      const replayLabel = this.add.text(240, 275, '再玩一次  ↻', {
+      const replayLabel = this.add.text(240, centerY + 29, '再玩一次  ↻', {
         fontFamily: 'Arial, sans-serif',
         fontSize: '15px',
         fontStyle: 'bold',
