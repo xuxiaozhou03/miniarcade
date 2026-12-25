@@ -33,6 +33,9 @@ async function boot(): Promise<void> {
     case 'presentation':
       selectedScene = (await import('./scenes/PresentationScene')).PresentationScene;
       break;
+    case 'content-resource':
+      selectedScene = (await import('./scenes/ContentResourceScene')).ContentResourceScene;
+      break;
   }
 
   const game = new Phaser.Game({

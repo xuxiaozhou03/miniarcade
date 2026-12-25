@@ -1,0 +1,69 @@
+import { test, expect, type Page } from '@playwright/test';
+
+async function openContent(page: Page, query = '') {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/?ui=content-resource${query}`);
+  const status = page.locator('#lab-status');
+  await expect(status).toHaveText('Phaser 4.3.0 ready');
+  return status;
+}
+
+async function clickAt(page: Page, status: ReturnType<Page['locator']>, name: string) {
+  const x = Number(await status.getAttribute(`data-${name}-x`));
+  const y = Number(await status.getAttribute(`data-${name}-y`));
+  await page.mouse.click(x, y);
+}
+
+test('dynamic level JSON and SVG resources load, validate and render', async ({ page }, testInfo) => {
+  const status = await openContent(page);
+  await expect(status).toHaveAttribute('data-resource-state', 'loaded');
+  await expect(status).toHaveAttribute('data-level-id', 'match3-intro');
+  await expect(status).toHaveAttribute('data-level-width', '4');
+  await expect(status).toHaveAttribute('data-level-height', '4');
+  await expect(status).toHaveAttribute('data-icon-loaded', 'true');
+  await expect(status).toHaveAttribute('data-progress', '1');
+  await page.screenshot({ path: testInfo.outputPath('content-resource-mobile.png'), fullPage: true });
+});
+
+test('a missing optional asset is reported without discarding valid level data', async ({ page }) => {
+  const status = await openContent(page, '&resource=missing');
+  await expect(status).toHaveAttribute('data-resource-state', 'partial');
+  await expect(status).toHaveAttribute('data-resource-errors', '1');
+  await expect(status).toHaveAttribute('data-last-failed-key', 'missing-fixture');
+  await expect(status).toHaveAttribute('data-level-id', 'match3-intro');
+});
+
+test('progress saves as version 2 and restores after reload', async ({ page }) => {
+  const status = await openContent(page);
+  await expect(status).toHaveAttribute('data-resource-state', 'loaded');
+  await clickAt(page, status, 'save');
+  await expect(status).toHaveAttribute('data-save-state', 'saved');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('miniarcade.progress') ?? 'null'));
+  expect(stored).toMatchObject({ version: 2, levelId: 'match3-intro', bestScore: 480 });
+  await page.reload();
+  const reloaded = page.locator('#lab-status');
+  await expect(reloaded).toHaveText('Phaser 4.3.0 ready');
+  await clickAt(page, reloaded, 'restore');
+  await expect(reloaded).toHaveAttribute('data-load-state', 'loaded');
+  await expect(reloaded).toHaveAttribute('data-restored-level', 'match3-intro');
+  await expect(reloaded).toHaveAttribute('data-migrated', 'false');
+});
+
+test('version 1 progress migrates to version 2', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('miniarcade.progress', JSON.stringify({
+    version: 1, levelId: 'legacy-level', bestScore: 900,
+  })));
+  const status = await openContent(page);
+  await clickAt(page, status, 'restore');
+  await expect(status).toHaveAttribute('data-load-state', 'loaded');
+  await expect(status).toHaveAttribute('data-migrated', 'true');
+  await expect(status).toHaveAttribute('data-save-version', '2');
+});
+
+test('corrupt progress is reported and does not crash the scene', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('miniarcade.progress', '{broken json'));
+  const status = await openContent(page);
+  await clickAt(page, status, 'restore');
+  await expect(status).toHaveAttribute('data-load-state', 'corrupted');
+  await expect(status).toHaveAttribute('data-load-error', 'Progress JSON is invalid');
+});

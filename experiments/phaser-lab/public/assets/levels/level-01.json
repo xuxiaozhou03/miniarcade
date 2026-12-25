@@ -1,0 +1,8 @@
+{
+  "id": "match3-intro",
+  "version": 1,
+  "width": 4,
+  "height": 4,
+  "targetScore": 1200,
+  "tiles": ["blue", "red", "green", "yellow", "red", "green", "yellow", "blue", "green", "yellow", "blue", "red", "yellow", "blue", "red", "green"]
+}
