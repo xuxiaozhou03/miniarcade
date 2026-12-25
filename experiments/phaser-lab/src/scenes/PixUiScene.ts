@@ -42,6 +42,10 @@ export class PixUiScene extends Phaser.Scene {
   private rebuild(): void {
     this.mount?.destroy();
     this.mount = new SceneMount(this, { viewport: () => ({ width: this.scale.width, height: this.scale.height }) });
+    // SceneMount listens for future resize events; seed the initial viewport explicitly.
+    this.mount.node.layout.width = this.scale.width;
+    this.mount.node.layout.height = this.scale.height;
+    this.mount.resolveLayout();
     const root = this.mount.add(Container, {
       inset: 16, direction: 'column', gap: 12, alignItems: 'center',
     });
