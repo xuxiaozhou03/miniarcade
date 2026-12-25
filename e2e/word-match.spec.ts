@@ -28,8 +28,10 @@ async function captureEvidence(page: Page, name: string) {
     const scaleY = rect.height / 420
     const cards = bridge?.cards().map((card) => ({
       ...card,
-      screenX: rect.left + card.x * scaleX,
-      screenY: rect.top + card.y * scaleY,
+      screenX: rect.left + (card.x - 109) * scaleX,
+      screenY: rect.top + (card.y - 24) * scaleY,
+      screenCenterX: rect.left + card.x * scaleX,
+      screenCenterY: rect.top + card.y * scaleY,
       screenWidth: 218 * scaleX,
       screenHeight: 48 * scaleY,
     })) ?? []
