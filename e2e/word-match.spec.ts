@@ -106,13 +106,13 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
     pairs.set(card.pair, [...(pairs.get(card.pair) ?? []), card])
   }
 
+  let completedPairs = 0
   for (const pairCards of pairs.values()) {
     await tapLogicalPoint(page, pairCards[0])
     await expect.poll(async () => (await getSnapshot(page)).chosen).toHaveLength(1)
     await tapLogicalPoint(page, pairCards[1])
-    await expect.poll(async () => (await getSnapshot(page)).matched.length).toBeGreaterThanOrEqual(
-      [...pairs.entries()].filter(([pair]) => pairCards[0].pair === pair).length,
-    )
+    completedPairs += 1
+    await expect.poll(async () => (await getSnapshot(page)).matched).toHaveLength(completedPairs)
     await expect.poll(async () => (await getSnapshot(page)).phase).toMatch(/playing|completed/)
   }
 
