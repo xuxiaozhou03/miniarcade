@@ -30,6 +30,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run build
+      - run: npm run report:bundle
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
@@ -37,5 +38,6 @@ jobs:
           name: phaser-lab-test-evidence
           path: |
             experiments/phaser-lab/package-lock.json
+            experiments/phaser-lab/dist/bundle-size-report.json
             experiments/phaser-lab/playwright-report/
             experiments/phaser-lab/test-results/
