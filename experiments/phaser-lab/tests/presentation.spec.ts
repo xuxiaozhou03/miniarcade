@@ -27,11 +27,10 @@ test('combo animation locks input, supports skip and honors reduced motion', asy
   await expect(status).toHaveAttribute('data-animation', 'animating');
   await expect(status).toHaveAttribute('data-particle-bursts', '1');
   await expect(status).toHaveAttribute('data-camera-effects', '1');
-  await page.waitForTimeout(80);
-  await page.screenshot({ path: testInfo.outputPath('presentation-combo-active.png'), fullPage: true });
-
   await page.mouse.click(combo.x, combo.y);
   await expect(status).toHaveAttribute('data-ignored', '1');
+  await page.waitForTimeout(80);
+  await page.screenshot({ path: testInfo.outputPath('presentation-combo-active.png'), fullPage: true });
   await page.mouse.click(skip.x, skip.y);
   await expect(status).toHaveAttribute('data-animation', 'idle');
   await expect(status).toHaveAttribute('data-combos', '1');
