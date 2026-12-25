@@ -1,0 +1,9 @@
+import { useState } from 'react'
+import { RefreshCw } from 'lucide-react'
+type Board=number[]
+function fresh():Board{const b=Array(16).fill(0);[2,7].forEach(i=>b[i]=2);return b}
+function spawn(b:Board){const empty=b.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(empty.length)b[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;return b}
+export default function TileStack(){const [board,setBoard]=useState<Board>(fresh);const [score,setScore]=useState(0)
+ function move(dir:string){const next=[...board];let gained=0;for(let line=0;line<4;line++){let ids=Array.from({length:4},(_,j)=>dir==='left'?line*4+j:dir==='right'?line*4+3-j:dir==='up'?j*4+line:(3-j)*4+line);let vals=ids.map(i=>next[i]).filter(Boolean);for(let j=0;j<vals.length-1;j++)if(vals[j]===vals[j+1]){vals[j]*=2;gained+=vals[j];vals.splice(j+1,1)}while(vals.length<4)vals.push(0);ids.forEach((id,j)=>next[id]=vals[j])}if(next.some((v,i)=>v!==board[i])){setBoard(spawn(next));setScore(s=>s+gained)}}
+ return <div className="mini-game"><div className="game-status"><span>当前得分 <b>{score}</b></span><span>目标数字 <b>2048</b></span><button className="icon-button" onClick={()=>{setBoard(fresh());setScore(0)}} aria-label="重新开始"><RefreshCw size={16}/></button></div><p className="instruction">选择方向移动方块，相同数字会合并。试试下面的方向键！</p><div className="tile-board">{board.map((v,i)=><div key={i} className={`tile ${v?'v'+Math.min(v,2048):'empty'}`}>{v||''}</div>)}</div><div className="direction-pad"><button onClick={()=>move('up')}>↑</button><div><button onClick={()=>move('left')}>←</button><button onClick={()=>move('down')}>↓</button><button onClick={()=>move('right')}>→</button></div></div><p className="tiny-hint">小提示：合并数字，看看能不能得到更大的方块。</p></div>
+}
