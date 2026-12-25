@@ -74,7 +74,6 @@ This final paragraph exists to exercise scrolling. The content should continue b
       if (status) status.dataset.modal = 'open';
     });
     root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
-      const modal = root.querySelector<HTMLElement>('[data-modal]');
       if (modalElement) modalElement.hidden = true;
       if (status) status.dataset.modal = 'closed';
     });
