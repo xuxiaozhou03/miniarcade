@@ -119,6 +119,7 @@ export class RexUiScene extends Phaser.Scene {
       mouseWheelScroller: { focus: true, speed: 0.35 },
       space: { left: 6, right: 6, top: 6, bottom: 6 },
     });
+    scroll.layout();
     this.scrollPanel = scroll;
     scroll.on('scroll', () => this.setModalState('open', String(scroll.t)));
     panel.add(scroll, { proportion: 1, align: 'center', expand: true });
