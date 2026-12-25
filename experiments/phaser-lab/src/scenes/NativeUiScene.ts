@@ -14,7 +14,7 @@ export class NativeUiScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.scale;
-    this.title = this.add.text(0, 0, 'Miniarcade · Native Phaser', {
+    this.title = this.add.text(0, 0, 'Native Phaser UI', {
       fontFamily: 'Arial, sans-serif', fontSize: '24px', color: '#f8fafc',
     });
     this.hud = this.add.container(0, 0);
