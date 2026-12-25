@@ -25,7 +25,7 @@ async function getReplayPoint(page: Page) {
   return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.replayPoint())
 }
 
-async function tapLogicalPoint(page: Page, point: { x: number; y: number }) {
+async function tapLogicalPoint(page: Page, point: { x: number; y: number }, settleMs = 90) {
   const canvas = page.locator('#game-root canvas')
   const bounds = await canvas.boundingBox()
   if (!bounds) throw new Error('Game canvas has no visible bounds')
@@ -35,6 +35,7 @@ async function tapLogicalPoint(page: Page, point: { x: number; y: number }) {
       y: (point.y / 420) * bounds.height,
     },
   })
+  if (settleMs > 0) await page.waitForTimeout(settleMs)
 }
 
 
@@ -60,8 +61,8 @@ test('rapid taps are serialized and input stays locked while a mismatch resolves
   const third = cards.find((card) => card.id !== first.id && card.id !== second.id)!
 
   // Two different cards tapped inside the press animation must not both flip.
-  await tapLogicalPoint(page, first)
-  await tapLogicalPoint(page, second)
+  await tapLogicalPoint(page, first, 0)
+  await tapLogicalPoint(page, second, 0)
   await expect.poll(async () => (await getSnapshot(page)).chosen).toHaveLength(1)
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
 
@@ -72,7 +73,7 @@ test('rapid taps are serialized and input stays locked while a mismatch resolves
   const resolvingState = await getSnapshot(page)
 
   // A third tap during the resolve window must be ignored.
-  await tapLogicalPoint(page, third)
+  await tapLogicalPoint(page, third, 0)
   expect(await getSnapshot(page)).toEqual(resolvingState)
 
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
