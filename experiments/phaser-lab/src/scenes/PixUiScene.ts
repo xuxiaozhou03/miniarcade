@@ -99,11 +99,11 @@ export class PixUiScene extends Phaser.Scene {
 
     const header = root.add(Container, {
       width: this.scale.width - 32, height: 40, direction: 'row',
-      justifyContent: 'space-between', alignItems: 'center',
+      alignItems: 'center',
     });
     header.add(CanvasText, 'PixUI · Phaser 4', { height: 36, fontSize: 24, color: '#f8fafc' });
     const pause = header.add(Button, {
-      width: 80, height: 36,
+      width: 80, height: 36, marginLeft: 'auto',
       onClick: () => {
         modal.visible = true;
         if (status) status.dataset.modal = 'open';
