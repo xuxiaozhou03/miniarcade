@@ -66,6 +66,7 @@ test('real pointer completes a round and replay resets state', async ({ page }) 
   await expect.poll(async () => (await snapshot(page)).phase).toBe('resolving')
   await evidence(page, '390x844-mismatch')
   await expect.poll(async () => (await snapshot(page)).phase).toBe('playing')
+  await page.waitForTimeout(260)
   expect((await snapshot(page)).matched).toHaveLength(0)
 
   const pairs = new Map<string, typeof initial>()
