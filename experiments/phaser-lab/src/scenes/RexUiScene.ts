@@ -48,7 +48,7 @@ export class RexUiScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale;
     this.title?.setPosition(20, 18);
-    this.pauseButton?.setPosition(width - 100, 18);
+    this.pauseButton?.setPosition(width - 60, 38);
     this.hud?.destroy();
     const cardWidth = Math.max(88, Math.min(150, (width - 72) / 3));
     const hud = this.rexUI.add.sizer({
