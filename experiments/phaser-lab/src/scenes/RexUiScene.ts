@@ -105,16 +105,14 @@ export class RexUiScene extends Phaser.Scene {
     const title = this.add.text(0, 0, 'Paused', { fontFamily: 'Arial', fontSize: '22px', color: '#f8fafc' }).setOrigin(0.5);
     panel.add(title, { proportion: 0, align: 'center', expand: false });
 
-    const content = this.rexUI.add.sizer({ width: width - 40, orientation: 1, space: { item: 10 } });
     const body = this.add.text(0, 0, LONG_COPY, {
       fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
       wordWrap: { width: width - 48 }, lineSpacing: 5,
-    });
-    content.add(body, { proportion: 0, align: 'left', expand: true });
+    }).setOrigin(0, 0);
     const scroll = this.rexUI.add.scrollablePanel({
       x: 0, y: 0, width: width - 32, height: 190, scrollMode: 0,
       background: this.rexUI.add.roundRectangle(0, 0, width - 32, 190, 8, 0x142235),
-      panel: { child: content, mask: { padding: 2 } },
+      panel: { child: body, mask: { padding: 2 } },
       scroller: { threshold: 10 },
       mouseWheelScroller: { focus: true, speed: 0.35 },
       space: { left: 6, right: 6, top: 6, bottom: 6 },
