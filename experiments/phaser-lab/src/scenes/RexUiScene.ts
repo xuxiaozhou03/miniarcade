@@ -134,10 +134,9 @@ export class RexUiScene extends Phaser.Scene {
     scroll.on('scroll', () => this.setModalState('open', String(scroll.t)));
     panel.add(scroll, { proportion: 0, align: 'center', expand: false });
 
-    const resume = this.makeButton('Resume', 0, 0, () => this.closeModal());
-    panel.add(resume, { proportion: 0, align: 'center', expand: false });
+    const resume = this.makeButton('Resume', 0, 135, () => this.closeModal());
     panel.layout();
-    modal.add([shade, panel]);
+    modal.add([shade, panel, resume]);
     return modal;
   }
 
