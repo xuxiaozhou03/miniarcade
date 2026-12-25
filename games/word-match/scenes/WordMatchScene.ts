@@ -44,7 +44,7 @@ export class WordMatchScene extends Phaser.Scene {
  private installBridge():void{
   window.__WORD_MATCH_TEST__={
    snapshot:()=>({phase:this.state.phase,moves:this.state.moves,matched:[...this.state.matched],chosen:[...this.state.chosen]}),
-   cards:()=>this.state.cards.map((c,i)=>{const r=this.layout.card[i];return{id:c.id,pair:c.pair,x:r.x+r.width/2,y:r.y+r.height/2}}),
+   cards:()=>this.state.cards.map((c,i)=>{const r=this.layout.card[i];return{id:c.id,pair:c.pair,x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,height:r.height}}),
    logicalSize:()=>({width:this.layout.width,height:this.layout.height}),
    replayPoint:()=>({x:this.layout.width/2,y:this.layout.height/2+55})
   }
@@ -167,6 +167,7 @@ export class WordMatchScene extends Phaser.Scene {
  private relayout(w:number,h:number):void{
   const old=this.layout;this.layout=calculateLayout(w,h)
   if(!old||old.width===this.layout.width&&old.height===this.layout.height)return
+  this.overlay?.destroy(true);this.overlay=undefined
   this.drawBackground()
   this.cards.forEach(v=>v.destroy(true));this.cards.clear();this.faces.clear();this.buildCards()
   this.hud.removeAll(true);this.buildHud();this.updateHud()
