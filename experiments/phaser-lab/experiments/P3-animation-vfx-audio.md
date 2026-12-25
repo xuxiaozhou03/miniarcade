@@ -61,3 +61,38 @@ Scene: src/scenes/PresentationScene.ts
 ## Evidence limitations
 
 Automated state/events and screenshots cannot prove subjective sound quality or physical speaker output. Web Audio and HTML5 Audio must be reported separately. Canvas/WebGL parity requires actual browser runs in both modes.
+
+
+## Run #142 — first complete technical verification
+
+- Workflow: https://github.com/xuxiaozhou03/miniarcade/actions/runs/51805934165
+- Commit: `13518e21d3549390cb9b7eb61da4bd9eef1d2984`
+- Environment: GitHub Actions Ubuntu 26.04, Node 22.24.0, npm 10.9.9, Chromium / Playwright.
+- `npm ci`: passed.
+- Chromium installation: passed.
+- TypeScript (`tsc -b`): passed.
+- Vite production build: passed.
+- Bundle report: generated.
+- Playwright: **13/13 passed** (input/state, animation/reduced motion, Web Audio, HTML5 Audio, Canvas, viewport smoke, four UI candidates).
+- Evidence artifact: [phaser-lab-test-evidence](https://github.com/xuxiaozhou03/miniarcade/actions/runs/51805934165/artifacts/17856601307).
+
+### Screenshot review
+
+Reviewed the Run #142 mobile screenshots for WebGL combo animation, reduced-motion state, Canvas particle/camera feedback, and input board. No clipping or missing controls was apparent in these captured states. Canvas visibly renders the particle burst; WebGL visibly renders the tweened board and particle points. This is a limited manual review of the supplied Chromium mobile captures, not a full visual acceptance across desktop, physical devices, or all UI states.
+
+### Verified scope versus remaining scope
+
+**First-round verified:** staggered tile tween, input lock during animation, skip, reduced-motion path, particle burst, camera flash/shake state, WebGL selection, Canvas rendering, audio unlock, three concurrent loops, global mute, pause/resume/stop, HTML5 Audio fallback and mute.
+
+**Not yet verified:** subjective/physical audio quality, actual background/foreground suspension on mobile devices, Scene shutdown/restart with active sounds, audio loading failure/retry, sound priority/group mixing, audio/animation sync tolerances, dense particle stress, frame-time/memory profiling, Firefox/WebKit and physical iOS/Android. Scene shutdown cleanup is implemented but still needs a dedicated runtime assertion.
+
+### Bundle-size warning
+
+Vite emitted a chunk-size warning:
+- main chunk: 1,577,771 bytes raw / 432,147 bytes gzip.
+- UI plugin chunk: 925,541 bytes raw / 228,523 bytes gzip.
+This is acceptable for the isolated lab's current build gate but is a material production optimization issue. The experiment imports multiple UI candidates into one lab entry; before shipping a game, split experiments/candidates with dynamic imports and measure the actual production game's reachable bundle. Do not treat package installation directory size as shipped bundle size.
+
+### P3 conclusion
+
+**First-round technical verification: PASS. Overall capability domain: CONDITIONAL / PARTIAL.** The tested Phaser 4.3.0 paths work in Chromium CI. The remaining scope above is deliberately not counted as passed. Proceed to P4 while carrying lifecycle, device, performance and visual-coverage gaps into P5/final audit.

@@ -142,7 +142,7 @@
 - [x] P1：Phaser 原生、Rex UI、PixUI、DOM/CSS 四种方案完成第一轮共同任务对照和多视口自动化；复杂布局压力与最终选型仍未完成。
 - [x] P2：Run #122 构建和 9/9 Playwright 测试通过，覆盖鼠标、键盘、触控 tap、取消、快速输入和异步状态竞态。
 - [ ] P2：真实触控拖动、多指冲突、手柄、后台恢复和 Scene 重启边界。
-- [ ] P3：**阻塞/未验证**。Run #128–#135 连续在 `npm run build` 失败；依赖安装和 Chromium 安装成功，bundle 报告与 Playwright 测试被跳过。记录见 `experiments/phaser-lab/experiments/P3-animation-vfx-audio.md`。
+- [x] P3：Run #142 首轮技术验收通过：依赖/浏览器安装、TypeScript、Vite、bundle report 均成功，Playwright 13/13 通过；WebGL 与 Canvas、Web Audio 与 HTML5 Audio 均有测试证据。仍属**有条件通过**：Scene shutdown 专项、物理设备、音频质量、压力/性能和更广视觉覆盖未验证。记录见 `experiments/phaser-lab/experiments/P3-animation-vfx-audio.md`。
 - [ ] P4：内容配置、资源生命周期、存档/恢复和异常写入实验。
 - [ ] P5：完整视觉回归、性能/内存/启动指标及 CI 证据链验收。
 - [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
@@ -150,10 +150,10 @@
 
 ## 下一步执行顺序
 
-1. 为 CI 增加构建日志 artifact，重新运行以取得真实 TypeScript/Vite 错误，而不是猜测根因。
-2. 根据错误修复 P3，确保完整构建通过后再运行全部 Playwright 测试。
-3. 审查 Web Audio/HTML5 Audio、Canvas/WebGL 两组截图和边界；记录实际限制。
-4. 更新实验矩阵的运行/技术/视觉状态，然后推进 P4。
-5. 持续完成 P5、P6，并在最终能力地图中区分原生、生态补充、自研、重大缺口和未验证项。
+1. P3 Run #142 已完成首轮 CI 与 Chromium 自动化验证；后续补齐 Scene shutdown、设备、压力/性能和更广视觉边界。
+2. 推进 P4：内容配置、资源生命周期、进度/存档和异常恢复。
+3. 并行补齐 P5：性能/内存/启动指标、视觉回归与浏览器/设备边界。
+4. 完成 P6：Skills 有/无对照、依赖维护和许可证评估。
+5. 最终能力地图区分原生、生态补充、自研、重大缺口和未验证项。
 
 第二阶段尚未达到完成门槛，不进入第三阶段。
