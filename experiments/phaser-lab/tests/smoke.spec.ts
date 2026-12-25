@@ -24,7 +24,7 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/?ui=${variant}`);
-    await expect(page.getByRole('status')).toHaveText('Phaser 4.3.0 ready');
+    await expect(page.locator('#lab-status')).toHaveText('Phaser 4.3.0 ready');
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`${variant}-mobile.png`), fullPage: true });
