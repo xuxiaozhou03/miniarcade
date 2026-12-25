@@ -8,6 +8,7 @@ export class ContentResourceScene extends Phaser.Scene {
   private controls: Record<string, Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text> = {};
   private readonly query = new URLSearchParams(window.location.search);
   private readonly onResize = (): void => this.layout();
+  private loadingLevel = false;
 
   constructor() {
     super('ContentResourceScene');
@@ -77,22 +78,30 @@ export class ContentResourceScene extends Phaser.Scene {
   }
 
   private loadLevel(): void {
+    if (this.loadingLevel || this.load.isLoading()) return;
+    this.loadingLevel = true;
     this.setResourceState('loading');
     this.status && (this.status.dataset.progress = '0');
     this.status && (this.status.dataset.resourceErrors = '0');
     const failFixture = this.query.get('resource') === 'missing';
     this.load.maxRetries = 0;
-    this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
+    const onProgress = (progress: number): void => {
       if (this.status) this.status.dataset.progress = String(progress);
-    });
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
+    };
+    const onFileError = (file: Phaser.Loader.File): void => {
       if (this.status) {
         this.status.dataset.resourceErrors = String(Number(this.status.dataset.resourceErrors) + 1);
         this.status.dataset.lastFailedKey = file.key;
       }
-    });
-    this.load.once(Phaser.Loader.Events.COMPLETE, () => {
-      if (this.status) this.status.dataset.progress = '1';
+    };
+    const onComplete = (): void => {
+      this.loadingLevel = false;
+      this.load.off(Phaser.Loader.Events.PROGRESS, onProgress);
+      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
+      if (this.status) {
+        this.status.dataset.progress = '1';
+        this.status.dataset.loadCompleteCount = String(Number(this.status.dataset.loadCompleteCount ?? '0') + 1);
+      }
       // Verify the optional texture cache as well as the loader error event.
       if (failFixture && !this.textures.exists('missing-fixture') && Number(this.status?.dataset.resourceErrors ?? '0') === 0) {
         if (this.status) {
@@ -100,7 +109,6 @@ export class ContentResourceScene extends Phaser.Scene {
           this.status.dataset.lastFailedKey = 'missing-fixture';
         }
       }
-      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR);
       const result = validateLevelConfig(this.cache.json.get('level-config'));
       if (!result.valid || !result.level) {
         this.setResourceState('invalid');
@@ -117,7 +125,10 @@ export class ContentResourceScene extends Phaser.Scene {
       this.renderBoard(result.level);
       const failures = Number(this.status?.dataset.resourceErrors ?? '0');
       this.setResourceState(failures > 0 ? 'partial' : 'loaded');
-    });
+    };
+    this.load.on(Phaser.Loader.Events.PROGRESS, onProgress);
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
+    this.load.once(Phaser.Loader.Events.COMPLETE, onComplete);
     this.load.json('level-config', '/assets/levels/level-01.json');
     this.load.svg('gem-icon', '/assets/gem.svg', { width: 64, height: 64 });
     if (failFixture) this.load.image('missing-fixture', '/assets/does-not-exist.png');

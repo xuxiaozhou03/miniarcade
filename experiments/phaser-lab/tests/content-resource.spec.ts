@@ -119,3 +119,37 @@ test('clearing progress removes the persisted save', async ({ page }) => {
   const stored = await page.evaluate(() => localStorage.getItem('miniarcade.progress'));
   expect(stored).toBeNull();
 });
+
+
+test('repeated level loading completes cleanly without accumulating loader listeners', async ({ page }) => {
+  const status = await openContent(page);
+  await expect(status).toHaveAttribute('data-load-complete-count', '1');
+  await clickAt(page, status, 'load-level');
+  await expect(status).toHaveAttribute('data-load-complete-count', '2');
+  await expect(status).toHaveAttribute('data-resource-state', 'loaded');
+  await expect(status).toHaveAttribute('data-resource-errors', '0');
+});
+
+test('a failed optional asset can be retried successfully', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/assets/does-not-exist.png', async route => {
+    attempts += 1;
+    if (attempts === 1) {
+      await route.abort('failed');
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=', 'base64'),
+    });
+  });
+  const status = await openContent(page, '&resource=missing');
+  await expect(status).toHaveAttribute('data-resource-state', 'partial');
+  await expect(status).toHaveAttribute('data-resource-errors', '1');
+  await clickAt(page, status, 'load-level');
+  await expect(status).toHaveAttribute('data-resource-state', 'loaded');
+  await expect(status).toHaveAttribute('data-resource-errors', '0');
+  await expect(status).toHaveAttribute('data-load-complete-count', '2');
+  expect(attempts).toBe(2);
+});
