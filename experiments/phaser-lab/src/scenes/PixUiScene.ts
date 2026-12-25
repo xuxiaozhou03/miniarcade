@@ -32,6 +32,12 @@ const LONG_COPY = [
 export class PixUiScene extends Phaser.Scene {
   private mount?: SceneMount;
   private activeScroll?: ScrollArea;
+  private activeModal?: Modal;
+  private readonly onEscape = (): void => {
+    if (this.activeModal) this.activeModal.visible = false;
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) status.dataset.modal = 'closed';
+  };
   private readonly onPostUpdate = (): void => {
     const status = document.querySelector<HTMLElement>('#lab-status');
     if (status && this.activeScroll) status.dataset.scroll = String(this.activeScroll.scrollY);
@@ -44,9 +50,11 @@ export class PixUiScene extends Phaser.Scene {
 
   create(): void {
     this.rebuild();
+    this.input.keyboard?.on('keydown-ESC', this.onEscape);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.input.keyboard?.off('keydown-ESC', this.onEscape);
       this.mount?.destroy();
     });
   }
@@ -69,6 +77,7 @@ export class PixUiScene extends Phaser.Scene {
 
     const panelWidth = Math.min(320, this.scale.width - 40);
     const modal = root.add(Modal, { backdropAlpha: 0.68, visible: false });
+    this.activeModal = modal;
     const modalPanel = modal.content.add(Container, {
       width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14,
     });
