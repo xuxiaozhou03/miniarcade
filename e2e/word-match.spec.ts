@@ -38,6 +38,17 @@ async function tapLogicalPoint(page: Page, point: { x: number; y: number }) {
 }
 
 
+test('game interface is rendered entirely inside one canvas', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/miniarcade/games/word-match/')
+  const root = page.locator('#game-root')
+  const canvas = root.locator(':scope > canvas')
+  await expect(canvas).toBeVisible()
+  await expect(root.locator(':scope > *')).toHaveCount(1)
+  await expect(root.locator('button, input, select, textarea, [role="button"]')).toHaveCount(0)
+  expect(await canvas.evaluate((node) => node.tagName)).toBe('CANVAS')
+})
+
 test('rapid taps are serialized and input stays locked while a mismatch resolves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/miniarcade/games/word-match/?e2e=1')
