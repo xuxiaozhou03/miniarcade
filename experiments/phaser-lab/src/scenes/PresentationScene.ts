@@ -70,7 +70,6 @@ export class PresentationScene extends Phaser.Scene {
       maxParticles: 500,
     }).setDepth(20);
 
-    this.loopSounds = Array.from({ length: 3 }, () => this.sound.add('tone', { loop: true, volume: 0.06 }));
     this.sound.once(Phaser.Sound.Events.UNLOCKED, this.onUnlocked, this);
     this.sound.pauseOnBlur = true;
 
@@ -255,6 +254,9 @@ export class PresentationScene extends Phaser.Scene {
   }
 
   private playConcurrent(): void {
+    if (this.loopSounds.length === 0) {
+      this.loopSounds = Array.from({ length: 3 }, () => this.sound.add('tone', { loop: true, volume: 0.06 }));
+    }
     this.loopSounds.forEach((sound, index) => {
       sound.setRate(0.85 + index * 0.15);
       if (!sound.isPlaying) sound.play();
