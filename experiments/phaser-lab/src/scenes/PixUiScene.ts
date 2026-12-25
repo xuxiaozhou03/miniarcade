@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { Component, Container, PhaserObject, Rectangle, SceneMount } from 'phaser-pixui';
+import { Button, Component, Container, Modal, PhaserObject, Rectangle, SceneMount, ScrollArea } from 'phaser-pixui';
 import type { ComponentConfig } from 'phaser-pixui';
 
 type LabelConfig = ComponentConfig & { fontSize?: number; color?: string; textAlign?: 'left' | 'center' | 'right' };
@@ -22,6 +22,13 @@ class CanvasText extends PhaserObject<Phaser.GameObjects.Text> {
   }
 }
 
+const LONG_COPY = [
+  'Your current board is saved while this dialog is open. The game pauses input so you can read these instructions without accidentally changing the board.',
+  'Match three or more adjacent pieces to clear them. Larger matches create special pieces and can trigger chain reactions. Plan a move by looking at the target and the remaining move count.',
+  'If you are unsure what to do next, use the highlighted target as a hint. You can change language and sound settings at any time. Reduced motion keeps important state changes visible while limiting decorative animation.',
+  'This final paragraph exists to exercise scrolling. The content should continue beyond the visible viewport, wrap naturally at narrow widths, and keep the action button reachable without clipping.',
+].join('\n\n');
+
 export class PixUiScene extends Phaser.Scene {
   private mount?: SceneMount;
   private readonly onResize = (): void => this.rebuild();
@@ -42,14 +49,50 @@ export class PixUiScene extends Phaser.Scene {
   private rebuild(): void {
     this.mount?.destroy();
     this.mount = new SceneMount(this, { viewport: () => ({ width: this.scale.width, height: this.scale.height }) });
-    // SceneMount listens for future resize events; seed the initial viewport explicitly.
     this.mount.node.layout.width = this.scale.width;
     this.mount.node.layout.height = this.scale.height;
     this.mount.resolveLayout();
+
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) status.dataset.modal = 'closed';
+
     const root = this.mount.add(Container, {
       inset: 16, direction: 'column', gap: 12, alignItems: 'center',
     });
-    root.add(CanvasText, 'PixUI · Phaser 4', { height: 36, fontSize: 24, color: '#f8fafc' });
+
+    const panelWidth = Math.min(320, this.scale.width - 40);
+    const modal = root.add(Modal, { backdropAlpha: 0.68, visible: false });
+    const modalPanel = modal.content.add(Container, {
+      width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14,
+    });
+    modalPanel.add(Rectangle, { inset: 0, fillColor: 0x1d2b3e, zIndex: -1 });
+    modalPanel.add(CanvasText, 'Paused', { width: panelWidth - 28, height: 30, fontSize: 22, color: '#f8fafc', textAlign: 'center' });
+    const scroll = modalPanel.add(ScrollArea, { width: panelWidth - 28, height: 210, axis: 'y' });
+    scroll.content.add(CanvasText, LONG_COPY, { width: panelWidth - 28, fontSize: 14, color: '#d7e2f0' });
+    const resume = modalPanel.add(Button, {
+      width: 112, height: 40,
+      onClick: () => {
+        modal.visible = false;
+        if (status) status.dataset.modal = 'closed';
+      },
+    });
+    resume.add(Rectangle, { inset: 0, fillColor: 0x3d6da8 });
+    resume.add(CanvasText, 'Resume', { width: 112, height: 40, textAlign: 'center', color: '#ffffff' });
+
+    const header = root.add(Container, {
+      width: this.scale.width - 32, height: 40, direction: 'row',
+      justifyContent: 'space-between', alignItems: 'center',
+    });
+    header.add(CanvasText, 'PixUI · Phaser 4', { height: 36, fontSize: 24, color: '#f8fafc' });
+    const pause = header.add(Button, {
+      width: 80, height: 36,
+      onClick: () => {
+        modal.visible = true;
+        if (status) status.dataset.modal = 'open';
+      },
+    });
+    pause.add(Rectangle, { inset: 0, fillColor: 0x3d6da8 });
+    pause.add(CanvasText, 'Pause', { width: 80, height: 36, textAlign: 'center', color: '#ffffff' });
 
     const hud = root.add(Container, { width: this.scale.width - 32, height: 52, direction: 'row', gap: 8 });
     ['Score 120', 'Moves 18', 'Target 4/8'].forEach((label, index) => {
@@ -69,7 +112,7 @@ export class PixUiScene extends Phaser.Scene {
       }
     }
 
-    root.add(CanvasText, 'Layout by PixUI flex containers · board tiles are nested components', {
+    root.add(CanvasText, 'Layout by PixUI flex containers · scrollable modal content', {
       width: this.scale.width - 32, fontSize: 12, color: '#a8b6ca', textAlign: 'center',
     });
   }
