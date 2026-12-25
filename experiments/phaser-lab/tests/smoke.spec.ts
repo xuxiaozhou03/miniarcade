@@ -22,11 +22,18 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
   test(`UI candidate ${variant} supports a modal, scrollable copy and dismissal`, async ({ page }, testInfo) => {
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(`/?ui=${variant}`);
     const status = page.locator('#lab-status');
+    const canvas = page.locator('canvas');
     await expect(status).toHaveText('Phaser 4.3.0 ready');
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(canvas).toBeVisible();
+    await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([320, 568]);
+    await page.screenshot({ path: testInfo.outputPath(`${variant}-compact-mobile.png`), fullPage: true });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([390, 844]);
+    await page.screenshot({ path: testInfo.outputPath(`${variant}-mobile.png`), fullPage: true });
 
     if (variant === 'dom') {
       await page.getByRole('button', { name: 'Pause' }).click();
@@ -63,6 +70,12 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
 
     await page.keyboard.press('Escape');
     await expect(status).toHaveAttribute('data-modal', 'closed');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([768, 1024]);
+    await page.screenshot({ path: testInfo.outputPath(`${variant}-tablet-portrait.png`), fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([1280, 800]);
+    await page.screenshot({ path: testInfo.outputPath(`${variant}-desktop.png`), fullPage: true });
     if (variant === 'dom') {
       await expect(page.getByRole('dialog')).toBeHidden();
       await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
