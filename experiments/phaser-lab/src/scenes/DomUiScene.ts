@@ -17,6 +17,7 @@ export class DomUiScene extends Phaser.Scene {
       <style>
         .dom-ui-root { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: #f8fafc; font: 14px Arial, sans-serif; }
         .dom-ui-root * { box-sizing: border-box; }
+        .dom-ui-root.modal-open { pointer-events: auto; }
         .dom-ui-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
         .dom-ui-header h1 { margin: 0; font-size: 24px; font-weight: 600; }
         .dom-ui-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 20px; }
@@ -62,6 +63,7 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const onEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && modalElement) {
         modalElement.hidden = true;
+        root.classList.remove('modal-open');
         root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.focus();
         if (status) status.dataset.modal = 'closed';
       }
@@ -79,11 +81,13 @@ This final paragraph exists to exercise scrolling. The content should continue b
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
       if (modalElement) modalElement.hidden = false;
+      root.classList.add('modal-open');
       root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
       if (status) status.dataset.modal = 'open';
     });
     root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
       if (modalElement) modalElement.hidden = true;
+      root.classList.remove('modal-open');
       root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.focus();
       if (status) status.dataset.modal = 'closed';
     });
