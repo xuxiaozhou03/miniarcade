@@ -258,7 +258,7 @@ export class PresentationScene extends Phaser.Scene {
       this.loopSounds = Array.from({ length: 3 }, () => this.sound.add('tone', { loop: true, volume: 0.06 }));
     }
     this.loopSounds.forEach((sound, index) => {
-      sound.setRate(0.85 + index * 0.15);
+      sound.rate = 0.85 + index * 0.15;
       if (!sound.isPlaying) sound.play();
     });
     this.writeAudioStatus();
