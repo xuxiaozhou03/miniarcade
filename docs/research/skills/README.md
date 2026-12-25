@@ -48,3 +48,10 @@
 ## 当前状态
 
 进行中（与 Phaser 专题并行）。第一阶段已于 2026-12-25 经用户确认通过。先建立候选来源与评估方法，再围绕 P0-P5 的真实任务评估 Skills、库和工具；不以收集数量作为成果。
+
+
+## Official Phaser Skills
+
+- [Phaser 4.3.0 official Agent Skills adoption record](./phaser-official-skills-v4.3.0.md)
+- The pinned 33-skill set is vendored under [/.agents/skills](../../../.agents/skills/).
+- [Repository agent guidance](../../../AGENTS.md) requires Phaser tasks to read the core skill and task-specific skills first.
