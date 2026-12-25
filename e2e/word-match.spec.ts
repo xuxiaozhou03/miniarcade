@@ -95,9 +95,10 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
   const wrongCard = initialCards.find((card) => card.pair !== initialCards[0].pair)
   if (!wrongCard) throw new Error('Could not find a mismatched card')
   await tapLogicalPoint(page, initialCards[0])
+  await expect.poll(async () => (await getSnapshot(page)).chosen).toHaveLength(1)
   await tapLogicalPoint(page, wrongCard)
+  await expect.poll(async () => (await getSnapshot(page)).moves).toBe(1)
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
-  expect((await getSnapshot(page)).moves).toBe(1)
   expect((await getSnapshot(page)).matched).toHaveLength(0)
 
   const pairs = new Map<string, typeof initialCards>()
