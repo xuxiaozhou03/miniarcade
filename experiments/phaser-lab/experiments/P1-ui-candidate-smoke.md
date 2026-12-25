@@ -117,3 +117,15 @@ https://github.com/xuxiaozhou03/miniarcade/actions/runs/51798280305
 目录大小包含包内示例、模板、文档和其他资源，不等同于实际下载到玩家设备的运行时代码。Rex UI 实际新增的 gzip 插件 chunk 约 223.2 KiB；PixUI 场景 chunk 约 8.6 KiB；DOM 场景约 2.1 KiB。公共 Phaser 主包约 422 KiB gzip。
 
 **初步成本判断**：Rex UI 的控件能力丰富，但插件运行时增量显著，包目录也很大；PixUI 增量很小，但仍需承担 0.x 稳定性和自定义文本适配成本；DOM/CSS 的运行时代码最轻且有原生语义；Native Phaser 依赖最少，但布局和滚动组件需自行维护。该结果是本实验当前依赖组合和 Vite 构建下的测量值，不代表所有项目配置下的固定数值。
+
+
+## 输入阻断与焦点回归（Run #112）
+
+https://github.com/xuxiaozhou03/miniarcade/actions/runs/51800635205
+
+- 四种方案全部通过：弹窗打开后点击底层棋盘探针，点击计数保持 0；关闭弹窗后再次点击，计数变为 1。
+- DOM/CSS 使用原生 HTML dialog、autofocus、显式 Tab 焦点约束和关闭后的焦点返回；Playwright 验证 Resume 获得焦点、Tab 不离开弹窗、Escape 关闭后焦点返回 Pause。
+- DOM/CSS 还需要在弹窗打开期间暂停 Phaser Scene Input，避免 DOM 与 Canvas 输入穿透；恢复时重新启用。
+- Run #112：5 个 Playwright 测试全部通过；CI 构建与 bundle 报告通过。Artifact：phaser-lab-test-evidence（667,752 bytes）。
+
+这轮回归也暴露出 DOM/Canvas 混合输入不是“盖一层 HTML 就自动安全”：必须明确规定 DOM 弹窗打开时的 Phaser 输入锁和关闭时的恢复时机。原生 dialog 负责语义和浏览器焦点行为，Phaser Input 锁负责游戏画布输入隔离。
