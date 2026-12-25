@@ -69,7 +69,7 @@ export class RexUiScene extends Phaser.Scene {
     const top = Math.max(150, (height - boardSize) / 2 + 20);
     const status = document.querySelector<HTMLElement>('#lab-status');
     if (status) {
-      status.dataset.boardX = String(width / 2);
+      status.dataset.boardX = String(left + 5);
       status.dataset.boardY = String(top + boardSize / 2);
       status.dataset.boardClicks ??= '0';
     }
