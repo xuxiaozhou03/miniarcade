@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  background: #fff4e8;
+  background: #29365d;
 }
 
 html,
@@ -19,10 +19,7 @@ body {
 
 body {
   min-height: 100svh;
-  background:
-    radial-gradient(circle at 8% 12%, rgba(255, 215, 170, .65), transparent 25%),
-    radial-gradient(circle at 92% 84%, rgba(194, 221, 255, .65), transparent 28%),
-    #fff4e8;
+  background: #29365d;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
