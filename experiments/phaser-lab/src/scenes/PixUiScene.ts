@@ -76,7 +76,7 @@ export class PixUiScene extends Phaser.Scene {
     });
 
     const panelWidth = Math.min(320, this.scale.width - 40);
-    const modal = root.add(Modal, { backdropAlpha: 0.68, visible: false });
+    const modal = this.mount.add(Modal, { backdropAlpha: 0.68, visible: false });
     this.activeModal = modal;
     const modalPanel = modal.content.add(Container, {
       width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14,
