@@ -20,7 +20,8 @@ const game = new Phaser.Game({
     width: 480,
     height: 420,
   },
-  render: { antialias: true },
+  render: { antialias: true, roundPixels: false },
+  resolution: Math.min(window.devicePixelRatio || 1, 3),
   input: { activePointers: 2 },
 })
 
