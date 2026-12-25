@@ -6,13 +6,24 @@ import {
   type WordMatchState,
 } from '../logic/reducer'
 
+declare global {
+  interface Window {
+    __WORD_MATCH_TEST__?: {
+      snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
+      cards: () => Array<{ id: string; pair: string; x: number; y: number }>
+      replayPoint: () => { x: number; y: number }
+    }
+  }
+}
+
 export class WordMatchScene extends Phaser.Scene {
   private state!: WordMatchState
   private cardsLayer!: Phaser.GameObjects.Container
   private timer?: Phaser.Time.TimerEvent
   private matchedText!: Phaser.GameObjects.Text
   private movesText!: Phaser.GameObjects.Text
-  private completionText?: Phaser.GameObjects.Text\n  private replayButton?: Phaser.GameObjects.Container
+  private completionText?: Phaser.GameObjects.Text
+  private replayButton?: Phaser.GameObjects.Container
 
   constructor() {
     super('WordMatchScene')
@@ -75,18 +86,38 @@ export class WordMatchScene extends Phaser.Scene {
     }).setOrigin(0.5)
 
     this.state = createWordMatchState(createWordDeck())
+    if (new URLSearchParams(window.location.search).has('e2e')) {
+      window.__WORD_MATCH_TEST__ = {
+        snapshot: () => ({
+          phase: this.state.phase,
+          moves: this.state.moves,
+          matched: [...this.state.matched],
+          chosen: [...this.state.chosen],
+        }),
+        cards: () => this.state.cards.map((card, index) => ({
+          id: card.id,
+          pair: card.pair,
+          x: 119 + (index % 2) * 230,
+          y: 135 + Math.floor(index / 2) * 64,
+        })),
+        replayPoint: () => ({ x: 240, y: 278 }),
+      }
+    }
     this.drawBoard()
   }
 
   private cleanup(): void {
     this.timer?.remove()
-    this.events.off('restart-game', this.restart, this)\n    delete window.__WORD_MATCH_TEST__
+    this.events.off('restart-game', this.restart, this)
+    delete window.__WORD_MATCH_TEST__
   }
 
   private restart = (): void => {
     this.timer?.remove()
     this.completionText?.destroy()
     this.completionText = undefined
+    this.replayButton?.destroy(true)
+    this.replayButton = undefined
     this.state = wordMatchReducer(this.state, {
       type: 'RESET',
       cards: createWordDeck(),
@@ -175,14 +206,28 @@ export class WordMatchScene extends Phaser.Scene {
     })
 
     if (this.state.phase === 'completed' && !this.completionText) {
-      this.completionText = this.add.text(240, 409, '🎉 太棒了！全部配对成功！', {
+      const panel = this.add.rectangle(240, 245, 300, 116, 0xfff9ef, 0.98)
+        .setStrokeStyle(3, 0xf2c47f)
+        .setDepth(10)
+      this.completionText = this.add.text(240, 218, '🎉 太棒了！全部配对成功！', {
         fontFamily: 'Arial',
-        fontSize: '15px',
+        fontSize: '16px',
         fontStyle: 'bold',
         color: '#27845e',
-        backgroundColor: '#e1f8ec',
-        padding: { x: 12, y: 5 },
-      }).setOrigin(0.5)
+      }).setOrigin(0.5).setDepth(11)
+      const replayBg = this.add.rectangle(240, 278, 148, 38, 0xf2a83b)
+        .setStrokeStyle(2, 0xd78c25)
+        .setInteractive({ useHandCursor: true })
+        .setDepth(11)
+      const replayLabel = this.add.text(240, 278, '再玩一次', {
+        fontFamily: 'Arial',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+      }).setOrigin(0.5).setDepth(12)
+      this.replayButton = this.add.container(0, 0, [panel, this.completionText, replayBg, replayLabel])
+        .setDepth(10)
+      replayBg.on('pointerdown', this.restart)
       this.tweens.add({
         targets: this.completionText,
         scale: 1.08,
