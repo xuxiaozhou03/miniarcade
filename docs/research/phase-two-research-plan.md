@@ -140,7 +140,7 @@
 - [x] P0：Phaser 版本与官方资料初查（见 `p0-phaser-version-and-official-baseline.md`）。
 - [x] 建立 T01–T16 实验覆盖矩阵与 P01–P21/体验指南映射（见 `experiment-coverage-matrix.md`）；此项仅代表规划完成。
 - [x] P0：复核仓库结构并建立隔离 Phaser 实验工程骨架（见 `experiments/phaser-lab/`）。\n- [x] P0：基础 Phaser 工程已在 GitHub Actions 完成依赖安装、构建和 Playwright 浏览器冒烟（Run #3/#4）；实验记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。\n- [ ] P0：增强版 resize/viewport 自动化验证待 CI 完成；补交 lockfile 并切换 `npm ci`。
-- [ ] P1：UI、布局与响应式实验。
+- [x] P1：完成 UI/布局候选方案第一轮静态审查（Phaser 原生、官方 DOM/CSS、Rex UI、Phaser PixUI；PhaserJSX 因 GPL-3.0-only 暂不作为默认依赖），并设计统一对照任务。见 `docs/research/phaser/p1-ui-layout-candidate-review.md`。\n- [ ] P1：运行 Phaser 原生/Rex UI/PixUI 三组相同界面场景；DOM/CSS 对照随后加入，完成多视口截图、几何和输入验收。
 - [ ] P2：输入与状态实验。
 - [ ] P3：动画、视觉表现与音频实验。
 - [ ] P4：内容、资源与进度实验。
