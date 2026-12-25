@@ -139,10 +139,17 @@
 - [x] 第一阶段技术需求清单、设计模式与体验指南已作为第二阶段输入。
 - [x] P0：Phaser 版本与官方资料初查（见 `p0-phaser-version-and-official-baseline.md`）。
 - [x] 建立 T01–T16 实验覆盖矩阵与 P01–P21/体验指南映射（见 `experiment-coverage-matrix.md`）；此项仅代表规划完成。
-- [x] P0：复核仓库结构并建立隔离 Phaser 实验工程骨架（见 `experiments/phaser-lab/`）。\n- [x] P0：基础 Phaser 工程已在 GitHub Actions 完成依赖安装、构建和 Playwright 浏览器冒烟（Run #3/#4）；实验记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。\n- [x] P0：增强版 resize/viewport 自动化验证已通过 Run #8，截图已人工复核。\n- [x] P0：package-lock.json 已提交，CI 已切换 `npm ci` 并启用 npm cache；依赖树锁定完成。
-- [x] P1：完成 UI/布局候选方案第一轮静态审查（Phaser 原生、官方 DOM/CSS、Rex UI、Phaser PixUI；PhaserJSX 因 GPL-3.0-only 暂不作为默认依赖），并设计统一对照任务。见 `docs/research/phaser/p1-ui-layout-candidate-review.md`。\n- [x] P1：Phaser 原生/Rex UI/PixUI/DOM-CSS 四种基础场景已集成，CI 浏览器冒烟和多视口截图通过；已人工审查第一轮截图。见 `experiments/phaser-lab/experiments/P1-ui-candidate-smoke.md`。\n- [x] P1：四种方案均已实现同一暂停弹窗/长文本滚动任务；Playwright 验证打开、滚动和 Escape 关闭，DOM 另验证语义化 dialog、焦点移入/返回与 Tab 焦点约束。Run #79 在 320×568、390×844、768×1024、1280×800 四种视口通过。见 `P1-ui-candidate-smoke.md`。\n- [ ] P1：继续验证输入阻断、触控拖动一致性、几何/溢出断言，并比较实现复杂度、依赖维护成本和分方案包体。
+- [x] P0：复核仓库结构并建立隔离 Phaser 实验工程骨架（见 `experiments/phaser-lab/`）。
+- [x] P0：基础 Phaser 工程已在 GitHub Actions 完成依赖安装、构建和 Playwright 浏览器冒烟（Run #3/#4）；实验记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。
+- [x] P0：增强版 resize/viewport 自动化验证已通过 Run #8，截图已人工复核。
+- [x] P0：package-lock.json 已提交，CI 已切换 `npm ci` 并启用 npm cache；依赖树锁定完成。
+- [x] P1：完成 UI/布局候选方案第一轮静态审查（Phaser 原生、官方 DOM/CSS、Rex UI、Phaser PixUI；PhaserJSX 因 GPL-3.0-only 暂不作为默认依赖），并设计统一对照任务。见 `docs/research/phaser/p1-ui-layout-candidate-review.md`。
+- [x] P1：Phaser 原生/Rex UI/PixUI/DOM-CSS 四种基础场景已集成，CI 浏览器冒烟和多视口截图通过；已人工审查第一轮截图。见 `experiments/phaser-lab/experiments/P1-ui-candidate-smoke.md`。
+- [x] P1：四种方案均已实现同一暂停弹窗/长文本滚动任务；Playwright 验证打开、滚动和 Escape 关闭，DOM 另验证语义化 dialog、焦点移入/返回与 Tab 焦点约束。Run #79 在 320×568、390×844、768×1024、1280×800 四种视口通过。见 `P1-ui-candidate-smoke.md`。
+- [ ] P1：继续验证输入阻断、触控拖动一致性、几何/溢出断言，并比较实现复杂度、依赖维护成本和分方案包体。
 - [ ] P2：输入与状态实验。
 - [ ] P3：动画、视觉表现与音频实验。
 - [ ] P4：内容、资源与进度实验。
 - [ ] P5：测试、自动化、视觉验收与性能实验。
-- [x] P6：Phaser 官方 v4.3.0 的 33 个 Agent Skills 已按版本固定并安装到 `.agents/skills/`；增加 `AGENTS.md` 约束先读 core 和任务技能，初步指导 P1 实现。\n- [ ] P6：用同一真实任务开展有/无 Skill 的受控对照，量化质量、耗时和返工差异；再评估其他生态库与项目工作流。
+- [x] P6：Phaser 官方 v4.3.0 的 33 个 Agent Skills 已按版本固定并安装到 `.agents/skills/`；增加 `AGENTS.md` 约束先读 core 和任务技能，初步指导 P1 实现。
+- [ ] P6：用同一真实任务开展有/无 Skill 的受控对照，量化质量、耗时和返工差异；再评估其他生态库与项目工作流。
