@@ -65,7 +65,8 @@ This final paragraph exists to exercise scrolling. The content should continue b
         event.preventDefault();
         event.stopPropagation();
         modalElement.hidden = true;
-        this.input.enabled = true;
+        this.input.mouse.enabled = true;
+        this.input.touch.enabled = true;
         root.classList.remove('modal-open');
         const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
         window.requestAnimationFrame(() => pause?.focus());
@@ -85,14 +86,16 @@ This final paragraph exists to exercise scrolling. The content should continue b
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
       if (modalElement) modalElement.hidden = false;
-      this.input.enabled = false;
+      this.input.mouse.enabled = false;
+      this.input.touch.enabled = false;
       root.classList.add('modal-open');
       root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
       if (status) status.dataset.modal = 'open';
     });
     root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.addEventListener('click', () => {
       if (modalElement) modalElement.hidden = true;
-      this.input.enabled = true;
+      this.input.mouse.enabled = true;
+        this.input.touch.enabled = true;
       root.classList.remove('modal-open');
       const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
       window.requestAnimationFrame(() => pause?.focus());
