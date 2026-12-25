@@ -36,7 +36,7 @@ async function boot(): Promise<void> {
   }
 
   const game = new Phaser.Game({
-    type: rendererMode === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
+    type: rendererMode === 'canvas' ? Phaser.CANVAS : rendererMode === 'webgl' ? Phaser.WEBGL : Phaser.AUTO,
     parent: 'game',
     backgroundColor: '#101827',
     scale: {
