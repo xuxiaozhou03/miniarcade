@@ -41,6 +41,7 @@ The same minimal 8×8 board/HUD scene can be opened through query variants:
 - `/?ui=native` — Phaser Game Objects with hand-written positioning.
 - `/?ui=rex` — Rex UI Sizer for HUD layout, with Phaser Game Objects for board tiles.
 - `/?ui=pixui` — Phaser PixUI component tree and flex-style layout.
+- `/?ui=dom` — official Phaser DOM Element overlay with HTML/CSS HUD and semantic modal; Canvas continues to render the board.
 - Default `/` remains the P0 baseline smoke scene.
 
 Playwright now boots each candidate at a narrow mobile viewport and a desktop viewport, capturing screenshots and checking for uncaught page errors. This is a first integration smoke test only; later P1 experiments must add geometry, text wrapping, modal/input blocking, scrolling, and keyboard/accessibility checks.
