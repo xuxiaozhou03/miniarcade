@@ -133,3 +133,42 @@ Rex 项目名称仍保留 phaser3-rex-notes，但当前 package 已切换到 `ph
 - 尚不能说 Rex UI 或 PixUI 在本项目中稳定兼容。
 - 尚未比较各方案的真实开发效率、截图质量、运行性能和生命周期可靠性。
 - P1 必须通过统一任务的运行测试和视觉审查后才能给出推荐。
+
+
+## P1 实验结果更新（2026-12-25）
+
+首轮可运行对照已覆盖四种方案：Native Phaser、Rex UI、Phaser PixUI、DOM/CSS。实现代码位于 experiments/phaser-lab/src/scenes/。
+
+### 已验证能力
+
+- 四方案都完成基础 HUD、棋盘布局、暂停弹窗、长文本滚动和关闭流程。
+- 320×568、390×844、768×1024、1280×800 四种视口均通过启动与 Canvas 尺寸同步测试；截图已归档在 CI artifacts。
+- 弹窗打开时点击底层棋盘探针不触发；关闭后点击可触发，验证了输入阻断和恢复。
+- DOM/CSS 使用原生 HTML dialog、滚动容器和显式 Tab 焦点约束；Resume 获得焦点，Escape 关闭后焦点返回 Pause。
+- 详细实验和截图审查：experiments/phaser-lab/experiments/P1-ui-candidate-smoke.md
+- 自动化验证：Run #112 https://github.com/xuxiaozhou03/miniarcade/actions/runs/51800635205
+
+### 当前对照矩阵
+
+| 维度 | Native Phaser | Rex UI | Phaser PixUI | DOM/CSS |
+|---|---|---|---|---|
+| 布局方式 | 手动坐标与 Container | Sizer / FixWidthSizer | 组件树与布局容器 | CSS Flex/Grid |
+| 长文本滚动 | Text.getWrappedText 行窗口，需自研滚动逻辑 | ScrollablePanel、slider、wheel | ScrollArea | overflow:auto |
+| 弹窗 | 自建 Container + 遮罩 | Sizer + 遮罩 | Modal | 原生 dialog |
+| 输入阻断 | Phaser 遮罩交互 | Phaser 遮罩交互 | PixUI Modal 交互层 | Phaser Scene Input 锁 + dialog top layer |
+| DOM 语义/焦点 | 无自动语义 | 无自动语义 | 无自动语义 | 原生语义与焦点管理 |
+| 额外 gzip chunk | 约 2.1 KB | 插件约 223.2 KiB + 场景约 2.1 KB | 约 8.6 KB | 约 2.1 KB |
+
+包体测量详情见 Run #88 和实验记录。node_modules 目录占用包含文档、示例和模板，不等于玩家下载体积；Rex UI 包目录约 163.7 MB，但运行时新增 gzip chunk 约 223.2 KiB。Phaser PixUI 包目录约 0.5 MB，场景 chunk gzip 约 8.6 KiB。
+
+### 阶段性判断（非最终架构决定）
+
+- Native Phaser 足以实现当前基础 UI，但布局、滚动、控件状态和可访问性都需要项目自己长期维护。
+- Rex UI 提供更完整的控件和滚动机制，适合需要大量 Canvas 内 UI 的项目；应按需导入模块，避免整包无差别使用。
+- PixUI 的运行时增量很小，布局表达较清晰，但当前版本仍需自定义 Phaser Text 适配，并继续验证 API 稳定性和长期维护情况。
+- DOM/CSS 在文字、滚动、语义和键盘焦点方面最直接；但必须显式协调 DOM 与 Phaser 输入，不能假设覆盖层会自动阻断 Canvas 输入。
+- 更可能的方向是按职责混合：游戏棋盘、粒子和空间表现留在 Phaser；菜单、设置、帮助、长文本等 UI 优先评估 DOM/CSS；只有确实需要 Canvas 内 UI 且能证明收益时，再引入 UI 插件。
+
+### 尚未完成
+
+触控拖动和取消边界、不同交互控件的几何/溢出断言、更多布局压力场景、无障碍专项、依赖维护活跃度和代码维护成本仍需继续验证。当前结果只能证明基础能力可实现，不能据此宣布某个方案对所有小游戏都最优。
