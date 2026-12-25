@@ -1,8 +1,21 @@
 import Phaser from 'phaser';
+import RexUIPlugin from 'phaser4-rex-plugins/templates/ui/ui-plugin.js';
 import './style.css';
 import { LabScene } from './scenes/LabScene';
+import { NativeUiScene } from './scenes/NativeUiScene';
+import { PixUiScene } from './scenes/PixUiScene';
+import { RexUiScene } from './scenes/RexUiScene';
 
 const status = document.querySelector<HTMLElement>('#lab-status');
+const variant = new URLSearchParams(window.location.search).get('ui');
+const scenes = {
+  native: NativeUiScene,
+  rex: RexUiScene,
+  pixui: PixUiScene,
+} as const;
+const selectedScene = variant && variant in scenes
+  ? scenes[variant as keyof typeof scenes]
+  : LabScene;
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -13,7 +26,12 @@ const game = new Phaser.Game({
     width: 960,
     height: 640,
   },
-  scene: [LabScene],
+  ...(variant === 'rex' ? {
+    plugins: {
+      scene: [{ key: 'rexUI', plugin: RexUIPlugin, mapping: 'rexUI' }],
+    },
+  } : {}),
+  scene: [selectedScene],
 });
 
 game.events.once(Phaser.Core.Events.READY, () => {
