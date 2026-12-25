@@ -2,13 +2,13 @@ import Phaser from 'phaser';
 import { Component, Container, PhaserObject, Rectangle, SceneMount } from 'phaser-pixui';
 import type { ComponentConfig } from 'phaser-pixui';
 
-type LabelConfig = ComponentConfig & { fontSize?: number; color?: string };
+type LabelConfig = ComponentConfig & { fontSize?: number; color?: string; textAlign?: 'left' | 'center' | 'right' };
 
 class CanvasText extends PhaserObject<Phaser.GameObjects.Text> {
   constructor(parent: Component, value: string, cfg: LabelConfig = {}) {
-    const { fontSize = 15, color = '#e5edf8', ...layout } = cfg;
+    const { fontSize = 15, color = '#e5edf8', textAlign = 'left', ...layout } = cfg;
     super(parent, scene => scene.add.text(0, 0, value, {
-      fontFamily: 'Arial, sans-serif', fontSize, color, wordWrap: { width: 240 },
+      fontFamily: 'Arial, sans-serif', fontSize, color, align: textAlign, wordWrap: { width: 240 },
     }), layout);
   }
 
@@ -42,7 +42,7 @@ export class PixUiScene extends Phaser.Scene {
     });
     root.add(CanvasText, 'Miniarcade · Phaser PixUI', { height: 36, fontSize: 24, color: '#f8fafc' });
 
-    const hud = root.add(Container, { width: '100%', height: 52, direction: 'row', gap: 8 });
+    const hud = root.add(Container, { width: this.scale.width - 32, height: 52, direction: 'row', gap: 8 });
     ['Score 120', 'Moves 18', 'Target 4/8'].forEach((label, index) => {
       const card = hud.add(Rectangle, { grow: 1, fillColor: [0x24364d, 0x2b415a, 0x314a63][index] });
       card.add(CanvasText, label, { inset: 8, fontSize: 14 });
@@ -61,7 +61,7 @@ export class PixUiScene extends Phaser.Scene {
     }
 
     root.add(CanvasText, 'Layout by PixUI flex containers · board tiles are nested components', {
-      width: '100%', fontSize: 12, color: '#a8b6ca', align: 'center',
+      width: this.scale.width - 32, fontSize: 12, color: '#a8b6ca', textAlign: 'center',
     });
   }
 }
