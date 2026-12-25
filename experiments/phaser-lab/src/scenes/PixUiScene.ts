@@ -45,7 +45,7 @@ export class PixUiScene extends Phaser.Scene {
     const root = this.mount.add(Container, {
       inset: 16, direction: 'column', gap: 12, alignItems: 'center',
     });
-    root.add(CanvasText, 'Miniarcade · Phaser PixUI', { height: 36, fontSize: 24, color: '#f8fafc' });
+    root.add(CanvasText, 'PixUI · Phaser 4', { height: 36, fontSize: 24, color: '#f8fafc' });
 
     const hud = root.add(Container, { width: this.scale.width - 32, height: 52, direction: 'row', gap: 8 });
     ['Score 120', 'Moves 18', 'Target 4/8'].forEach((label, index) => {
