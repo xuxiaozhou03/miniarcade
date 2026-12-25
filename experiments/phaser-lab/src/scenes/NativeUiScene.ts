@@ -7,15 +7,16 @@ const LONG_COPY = [
   'This final paragraph exists to exercise scrolling. The content should continue beyond the visible viewport, wrap naturally at narrow widths, and keep the action button reachable without clipping.',
 ].join('\n\n');
 
+const VISIBLE_LINES = 4;
+
 export class NativeUiScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private hud!: Phaser.GameObjects.Container;
   private board!: Phaser.GameObjects.Container;
   private pauseButton!: Phaser.GameObjects.Container;
   private modal!: Phaser.GameObjects.Container;
-  private modalContent?: Phaser.GameObjects.RenderTexture;
-  private fullContent?: Phaser.GameObjects.RenderTexture;
-  private modalContentHeight = 0;
+  private modalBody?: Phaser.GameObjects.Text;
+  private modalLines: string[] = [];
   private modalScrollOffset = 0;
   private dragging = false;
   private dragStartY = 0;
@@ -23,7 +24,7 @@ export class NativeUiScene extends Phaser.Scene {
   private readonly onResize = (): void => this.layout();
   private readonly onPointerDown = (pointer: Phaser.Input.Pointer): void => {
     const { width, height } = this.scale;
-    if (!this.modal?.visible || !this.modalContent) return;
+    if (!this.modal?.visible || !this.modalBody) return;
     if (pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
       && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 48) {
       this.dragging = true;
@@ -32,23 +33,29 @@ export class NativeUiScene extends Phaser.Scene {
     }
   };
   private readonly onPointerMove = (pointer: Phaser.Input.Pointer): void => {
-    if (!this.dragging || !pointer.isDown || !this.modalContent) return;
-    const maxOffset = Math.max(0, this.modalContentHeight - 90);
-    this.modalScrollOffset = Phaser.Math.Clamp(this.dragStartOffset - (pointer.y - this.dragStartY), 0, maxOffset);
-    this.redrawModalContent();
-    this.setModalState('open', String(this.modalScrollOffset));
+    if (!this.dragging || !pointer.isDown || !this.modalBody) return;
+    const deltaLines = Math.round((pointer.y - this.dragStartY) / 20);
+    this.modalScrollOffset = Phaser.Math.Clamp(
+      this.dragStartOffset - deltaLines,
+      0,
+      Math.max(0, this.modalLines.length - VISIBLE_LINES),
+    );
+    this.updateModalBody();
   };
   private readonly onPointerUp = (): void => { this.dragging = false; };
   private readonly onWheel = (pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void => {
-    if (!this.modal?.visible || !this.modalContent) return;
+    if (!this.modal?.visible || !this.modalBody) return;
     const { width, height } = this.scale;
     const inside = pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
       && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 48;
     if (!inside) return;
-    const maxOffset = Math.max(0, this.modalContentHeight - 90);
-    this.modalScrollOffset = Phaser.Math.Clamp(this.modalScrollOffset + dy, 0, maxOffset);
-    this.redrawModalContent();
-    this.setModalState('open', String(this.modalScrollOffset));
+    const deltaLines = Math.max(1, Math.round(Math.abs(dy) / 80)) * Math.sign(dy);
+    this.modalScrollOffset = Phaser.Math.Clamp(
+      this.modalScrollOffset + deltaLines,
+      0,
+      Math.max(0, this.modalLines.length - VISIBLE_LINES),
+    );
+    this.updateModalBody();
   };
 
   constructor() {
@@ -80,7 +87,6 @@ export class NativeUiScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove);
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp);
       this.modal.destroy(true);
-      this.fullContent?.destroy();
     });
   }
 
@@ -126,38 +132,27 @@ export class NativeUiScene extends Phaser.Scene {
     const shade = this.add.rectangle(0, 0, 2000, 1400, 0x000000, 0.65).setInteractive();
     const panel = this.add.rectangle(0, 0, 300, 250, 0x1d2b3e).setStrokeStyle(2, 0x7799bd);
     const title = this.add.text(0, -82, 'Paused', { fontFamily: 'Arial', fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const body = this.make.text({
-      x: 0, y: 0, text: LONG_COPY, add: false,
-      style: {
-        fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
-        wordWrap: { width: 236 }, lineSpacing: 5,
-      },
+    const body = this.add.text(-118, -42, LONG_COPY, {
+      fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
+      wordWrap: { width: 236 }, lineSpacing: 5,
     }).setOrigin(0, 0);
-    this.modalContentHeight = body.height;
+    this.modalLines = body.runWordWrap(LONG_COPY).split('\n');
+    this.modalBody = body;
     this.modalScrollOffset = 0;
-    const fullContent = this.make.renderTexture({
-      x: 0, y: 0, width: 240, height: Math.max(90, body.height), add: false,
-    });
-    fullContent.draw(body, 0, 0);
-    fullContent.render();
-    this.fullContent = fullContent;
-    const content = this.add.renderTexture(-120, -42, 240, 90).setOrigin(0, 0);
-    this.modalContent = content;
-    this.redrawModalContent();
-    body.destroy();
+    this.updateModalBody();
     const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
-    c.add([shade, panel, title, content, resume]);
+    c.add([shade, panel, title, body, resume]);
     return c;
   }
 
-  private redrawModalContent(): void {
-    if (!this.modalContent || !this.fullContent) return;
-    this.modalContent.clear();
-    this.modalContent.draw(this.fullContent, 0, -this.modalScrollOffset);
-    this.modalContent.render();
+  private updateModalBody(): void {
+    this.modalBody?.setText(this.modalLines.slice(this.modalScrollOffset, this.modalScrollOffset + VISIBLE_LINES).join('\n'));
+    this.setModalState('open', String(this.modalScrollOffset));
   }
 
   private openModal(): void {
+    this.modalScrollOffset = 0;
+    this.updateModalBody();
     this.modal.setVisible(true);
     this.setModalState('open', '0');
   }
