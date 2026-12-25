@@ -8,7 +8,7 @@ if (!parent) {
 }
 
 const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: Phaser.CANVAS,
   parent,
   width: 480,
   height: 420,
