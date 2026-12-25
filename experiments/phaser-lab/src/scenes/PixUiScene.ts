@@ -10,6 +10,11 @@ class CanvasText extends PhaserObject<Phaser.GameObjects.Text> {
     super(parent, scene => scene.add.text(0, 0, value, {
       fontFamily: 'Arial, sans-serif', fontSize, color, align: textAlign, wordWrap: { width: 240 },
     }), layout);
+    this.node.setIntrinsicSize((availableWidth?: number) => {
+      this.internal.setWordWrapWidth(availableWidth ?? 0);
+      const bounds = this.internal.getBounds();
+      return { width: bounds.width, height: bounds.height };
+    });
   }
 
   protected setSizeX(width: number): void {
