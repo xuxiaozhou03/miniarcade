@@ -88,7 +88,7 @@ export class PixUiScene extends Phaser.Scene {
     this.events.on('postupdate', this.onPostUpdate);
     scroll.content.add(CanvasText, LONG_COPY, { width: panelWidth - 28, fontSize: 14, color: '#d7e2f0' });
     const resume = modalPanel.add(Button, {
-      width: 112, height: 40,
+      width: 112, height: 40, alignItems: 'center', justifyContent: 'center',
       onClick: () => {
         modal.visible = false;
         if (status) status.dataset.modal = 'closed';
@@ -103,7 +103,7 @@ export class PixUiScene extends Phaser.Scene {
     });
     header.add(CanvasText, 'PixUI · Phaser 4', { height: 36, fontSize: 24, color: '#f8fafc' });
     const pause = header.add(Button, {
-      width: 80, height: 36, marginLeft: 'auto',
+      width: 80, height: 36, marginLeft: 'auto', alignItems: 'center', justifyContent: 'center',
       onClick: () => {
         modal.visible = true;
         if (status) status.dataset.modal = 'open';
