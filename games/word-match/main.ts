@@ -12,7 +12,9 @@ const logicalHeight = window.innerHeight > window.innerWidth
   : 420
 
 const game = new Phaser.Game({
-  type: Phaser.CANVAS,
+  // AUTO still renders the entire game into one canvas element. It prefers
+  // WebGL where available; Canvas-only UI does not require Phaser.CANVAS.
+  type: Phaser.AUTO,
   parent,
   width: 480,
   height: logicalHeight,
