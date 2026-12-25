@@ -16,11 +16,11 @@ export function calculateLayout(width: number, height: number): Layout {
   const availableWidth = w - margin * 2
   const cardWidth = Math.floor((availableWidth - gapX * (columns - 1)) / columns)
   const gapY = landscape ? 12 : Math.max(8, Math.min(14, h * 0.014))
-  const top = landscape ? Math.max(104, h * 0.27) : Math.max(178, h * 0.235)
+  const top = landscape ? Math.max(128, h * 0.34) : Math.max(178, h * 0.235)
   const bottom = landscape ? 30 : 42
   const cardHeight = Math.max(76, Math.min(landscape ? 136 : 112, (h - top - bottom - gapY * (rows - 1)) / rows))
   const gridHeight = cardHeight * rows + gapY * (rows - 1)
-  const gridY = Math.max(landscape ? 104 : 168, Math.round((h - gridHeight) / 2 + (landscape ? 20 : 30)))
+  const gridY = Math.max(landscape ? 128 : 168, Math.round((h - gridHeight) / 2 + (landscape ? 20 : 30)))
   const cards = Array.from({ length: 10 }, (_, i) => ({
     x: Math.round((w - (cardWidth * columns + gapX * (columns - 1))) / 2 + (i % columns) * (cardWidth + gapX)),
     y: Math.round(gridY + Math.floor(i / columns) * (cardHeight + gapY)),
