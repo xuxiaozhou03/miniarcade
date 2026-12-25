@@ -76,6 +76,7 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
 
     await page.keyboard.press('Escape');
     await expect(status).toHaveAttribute('data-modal', 'closed');
+    if (variant === 'dom') await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
     await page.mouse.click(boardX, boardY);
     await expect(status).toHaveAttribute('data-board-clicks', '1');
     await page.setViewportSize({ width: 768, height: 1024 });
@@ -84,10 +85,7 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([1280, 800]);
     await page.screenshot({ path: testInfo.outputPath(`${variant}-desktop.png`), fullPage: true });
-    if (variant === 'dom') {
-      await expect(page.getByRole('dialog')).toBeHidden();
-      await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
-    }
+    if (variant === 'dom') await expect(page.getByRole('dialog')).toBeHidden();
     expect(pageErrors).toEqual([]);
   });
 }
