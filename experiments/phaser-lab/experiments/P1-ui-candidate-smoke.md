@@ -87,3 +87,33 @@ https://github.com/xuxiaozhou03/miniarcade/actions/runs/51797066533
 ## 当前结论边界
 
 目前可以确认四种方案都能在 Phaser 4.3.0 工程中实现基础 HUD、棋盘示意、暂停弹窗和长文本滚动，并在四种视口下启动。但它们的交互/无障碍能力并不等价：DOM 有原生语义和焦点系统；Canvas 方案需要额外实现键盘可达性、读屏替代和控件语义。下一步仍需验证输入阻断、触控拖动边界、几何/溢出断言，并测量代码复杂度、依赖体积与最终构建包体，之后才能推荐架构。
+
+
+## 分方案包体与依赖占用（Run #88）
+
+https://github.com/xuxiaozhou03/miniarcade/actions/runs/51798280305
+
+为避免把四种候选一起静态打进主包，入口已改为按 URL 参数动态导入场景，CI 记录了各 chunk 原始/gzip 大小，并统计 node_modules 包目录占用。
+
+### 运行时代码体积
+
+| 部分 | 原始大小 | gzip 大小 |
+|---|---:|---:|
+| Phaser + 应用公共入口 | 1,577,234 B | 431,985 B |
+| Rex UI 插件 chunk | 925,541 B | 228,525 B |
+| PixUI 场景 chunk | 29,443 B | 8,825 B |
+| DOM/CSS 场景 chunk | 5,246 B | 2,181 B |
+| Native Phaser 场景 chunk | 5,176 B | 2,100 B |
+| CSS | 325 B | 243 B |
+
+### node_modules 包目录占用
+
+| 包 | 目录大小 |
+|---|---:|
+| phaser | 121,629,314 B |
+| phaser4-rex-plugins | 163,713,980 B |
+| phaser-pixui | 523,028 B |
+
+目录大小包含包内示例、模板、文档和其他资源，不等同于实际下载到玩家设备的运行时代码。Rex UI 实际新增的 gzip 插件 chunk 约 223.2 KiB；PixUI 场景 chunk 约 8.6 KiB；DOM 场景约 2.1 KiB。公共 Phaser 主包约 422 KiB gzip。
+
+**初步成本判断**：Rex UI 的控件能力丰富，但插件运行时增量显著，包目录也很大；PixUI 增量很小，但仍需承担 0.x 稳定性和自定义文本适配成本；DOM/CSS 的运行时代码最轻且有原生语义；Native Phaser 依赖最少，但布局和滚动组件需自行维护。该结果是本实验当前依赖组合和 Vite 构建下的测量值，不代表所有项目配置下的固定数值。
