@@ -221,7 +221,7 @@ export class WordMatchScene extends Phaser.Scene {
 
       const tagColor = english ? 0x68aee2 : 0xe68ca7
       art.fillStyle(tagColor, 1).fillRoundedRect(11, 13, 35, 22, 8)
-      const tag = this.add.text(28.5, 24), english ? 'EN' : '中', {
+      const tag = this.add.text(28.5, 24, english ? 'EN' : '中', {
         fontFamily: 'Arial, sans-serif',
         fontSize: english ? '10px' : '12px',
         fontStyle: 'bold',
