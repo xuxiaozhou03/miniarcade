@@ -136,22 +136,24 @@
 ## 当前进度
 
 - [x] 第一阶段经用户确认通过。
-- [x] 第一阶段技术需求清单、设计模式与体验指南已作为第二阶段输入。
-- [x] P0：Phaser 版本与官方资料初查（见 `p0-phaser-version-and-official-baseline.md`）。
-- [x] 建立 T01–T16 实验覆盖矩阵与 P01–P21/体验指南映射（见 `experiment-coverage-matrix.md`）；此项仅代表规划完成。
-- [x] P0：复核仓库结构并建立隔离 Phaser 实验工程骨架（见 `experiments/phaser-lab/`）。
-- [x] P0：基础 Phaser 工程已在 GitHub Actions 完成依赖安装、构建和 Playwright 浏览器冒烟（Run #3/#4）；实验记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。
-- [x] P0：增强版 resize/viewport 自动化验证已通过 Run #8，截图已人工复核。
-- [x] P0：package-lock.json 已提交，CI 已切换 `npm ci` 并启用 npm cache；依赖树锁定完成。
-- [x] P1：完成 UI/布局候选方案第一轮静态审查（Phaser 原生、官方 DOM/CSS、Rex UI、Phaser PixUI；PhaserJSX 因 GPL-3.0-only 暂不作为默认依赖），并设计统一对照任务。见 `docs/research/phaser/p1-ui-layout-candidate-review.md`。
-- [x] P1：Phaser 原生/Rex UI/PixUI/DOM-CSS 四种基础场景已集成，CI 浏览器冒烟和多视口截图通过；已人工审查第一轮截图。见 `experiments/phaser-lab/experiments/P1-ui-candidate-smoke.md`。
-- [x] P1：四种方案均已实现同一暂停弹窗/长文本滚动任务；Playwright 验证打开、滚动和 Escape 关闭，DOM 另验证语义化 dialog、焦点移入/返回与 Tab 焦点约束。Run #79 在 320×568、390×844、768×1024、1280×800 四种视口通过。见 `P1-ui-candidate-smoke.md`。
-- [x] P1：四方案弹窗/滚动、四视口和底层输入阻断均已通过自动化；DOM 原生 dialog 焦点与 Escape 行为通过。
-- [ ] P1：继续验证触控拖动边界、几何/溢出断言、实现复杂度和依赖维护风险，再形成架构推荐。
-- [x] P2：首个 5×5 输入/状态实验已实现；Run #122 构建和 9/9 Playwright 测试通过，覆盖鼠标 tap/drag、键盘、触控 tap、视口外释放、快速输入拒绝和异步状态竞态。
-- [ ] P2：继续验证真实触控拖动、多指冲突、手柄输入和 Scene 重启/后台恢复边界。
-- [ ] P3：动画、视觉表现与音频实验。
-- [ ] P4：内容、资源与进度实验。
-- [ ] P5：测试、自动化、视觉验收与性能实验。
-- [x] P6：Phaser 官方 v4.3.0 的 33 个 Agent Skills 已按版本固定并安装到 `.agents/skills/`；增加 `AGENTS.md` 约束先读 core 和任务技能，初步指导 P1 实现。
-- [ ] P6：用同一真实任务开展有/无 Skill 的受控对照，量化质量、耗时和返工差异；再评估其他生态库与项目工作流。
+- [x] 第一阶段技术需求、设计模式与体验指南已作为第二阶段输入。
+- [x] P0：Phaser 官方基线初查与隔离实验工程建立。
+- [x] P0：基础构建、浏览器冒烟和 resize/viewport 验证曾通过；历史记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。
+- [x] P1：Phaser 原生、Rex UI、PixUI、DOM/CSS 四种方案完成第一轮共同任务对照和多视口自动化；复杂布局压力与最终选型仍未完成。
+- [x] P2：Run #122 构建和 9/9 Playwright 测试通过，覆盖鼠标、键盘、触控 tap、取消、快速输入和异步状态竞态。
+- [ ] P2：真实触控拖动、多指冲突、手柄、后台恢复和 Scene 重启边界。
+- [ ] P3：**阻塞/未验证**。Run #128–#135 连续在 `npm run build` 失败；依赖安装和 Chromium 安装成功，bundle 报告与 Playwright 测试被跳过。记录见 `experiments/phaser-lab/experiments/P3-animation-vfx-audio.md`。
+- [ ] P4：内容配置、资源生命周期、存档/恢复和异常写入实验。
+- [ ] P5：完整视觉回归、性能/内存/启动指标及 CI 证据链验收。
+- [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
+- [ ] P6：Skills 有/无对照、依赖维护与许可证风险评估。
+
+## 下一步执行顺序
+
+1. 为 CI 增加构建日志 artifact，重新运行以取得真实 TypeScript/Vite 错误，而不是猜测根因。
+2. 根据错误修复 P3，确保完整构建通过后再运行全部 Playwright 测试。
+3. 审查 Web Audio/HTML5 Audio、Canvas/WebGL 两组截图和边界；记录实际限制。
+4. 更新实验矩阵的运行/技术/视觉状态，然后推进 P4。
+5. 持续完成 P5、P6，并在最终能力地图中区分原生、生态补充、自研、重大缺口和未验证项。
+
+第二阶段尚未达到完成门槛，不进入第三阶段。
