@@ -134,3 +134,37 @@ Phaser 官方在 4.3.0 发布时同步推出 33 个 Phaser Agent Skills，覆盖
 3. 运行官方 CLI 模板，记录依赖树、脚本、构建与启动结果。
 4. 读取并评估官方 Phaser 4.3.0 Skills，特别是 phaser4-core、scenes、display-list、cameras、scale-manager、game-objects、text 等相关 Skill。
 5. 进入 P1：通过具体界面任务比较 Phaser 原生、UI 库、DOM/CSS 与混合方案。
+
+
+## 9. 仓库结构复核与实验工程启动（2026-12-25 补充）
+
+### 仓库结构
+
+通过 GitHub 仓库根目录 API 复核，根目录目前只有 `README.md` 与 `docs/`，没有根目录 `package.json` 或现有游戏工程。由此确定在 `experiments/phaser-lab/` 建立隔离实验工程，不触碰既有项目入口。
+
+### 官方 CLI 与 Skills 资料复核
+
+进一步核实官方资料后，补充确认：
+- Create Phaser Game 是交互式 CLI，可选择官方模板和 Demo；支持多种框架/构建器组合，并提供 JavaScript/TypeScript 选项。官方建议初学者优先选择 Web Bundler + Vite。
+- 官方 Phaser 4.3.0 Skills 共 33 项，版本元数据与 Phaser 4.3.0 对齐；从 `phaser4-core` 开始，再由其路由到相关专项 Skill。
+- 与本阶段相关的官方 Skills 至少包括：`game-setup-and-config`、`scale-and-responsive`、`scenes`、`loading-assets`、`text-and-bitmaptext`、`groups-and-containers`、`tweens`、`time-and-timers`、`cameras`、`input-keyboard-mouse-touch`、`audio-and-sound`、`data-manager`、`events-system`。
+- 官方仓库还声明其 Skill 测试会检查 frontmatter、链接，以及引用的工厂、Loader 方法和事件名称是否存在于 Phaser 源码。这是有价值的质量机制，但不代表 Skill 已在本项目代理工作流中实证有效。
+
+### 已提交的实验工程骨架
+
+新增 `experiments/phaser-lab/`，包含：
+- Phaser 4.3.0 精确版本依赖；
+- TypeScript + Vite 最小启动场景；
+- Playwright 浏览器冒烟测试，覆盖窄屏和桌面视口；
+- GitHub Actions 构建/测试工作流，并上传测试报告与截图证据；
+- 独立 README，明确当前仅为 P0 工程冒烟测试，不等同于 E01/E02 通过。
+
+本次通过 GitHub 文件 API 提交，未在当前执行环境本地运行 Node 安装或浏览器测试。当前容器无法解析 GitHub 主机名，无法从本地克隆仓库或下载 npm 依赖；因此不能把工程骨架描述为本地构建通过。GitHub Actions 已被触发，等待 CI 给出真实构建和浏览器测试结果。
+
+### 状态修正
+
+- 仓库结构检查：已完成。
+- 隔离工程骨架：已提交。
+- 本地安装/构建/浏览器运行：未执行（当前环境网络限制）。
+- CI 构建/浏览器运行：已触发，待结果。
+- Phaser UI/布局能力：未验证；进入 P1 后按 E01/E02 做任务驱动对照。
