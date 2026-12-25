@@ -139,7 +139,7 @@ export class NativeUiScene extends Phaser.Scene {
     this.modalLines = body.runWordWrap(LONG_COPY).split('\n');
     this.modalBody = body;
     this.modalScrollOffset = 0;
-    this.updateModalBody();
+    body.setText(this.modalLines.slice(0, VISIBLE_LINES).join('\n'));
     const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
     c.add([shade, panel, title, body, resume]);
     return c;
