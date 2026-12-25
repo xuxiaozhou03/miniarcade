@@ -28,12 +28,12 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Commit generated dependency lockfile once
         run: |
-          if ! git ls-files --error-unmatch experiments/phaser-lab/package-lock.json >/dev/null 2>&1; then
+          if ! git -C ../.. ls-files --error-unmatch experiments/phaser-lab/package-lock.json >/dev/null 2>&1; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add experiments/phaser-lab/package-lock.json
-            git commit -m "chore: lock Phaser lab dependencies"
-            git push
+            git -C ../.. add experiments/phaser-lab/package-lock.json
+            git -C ../.. commit -m "chore: lock Phaser lab dependencies"
+            git -C ../.. push
           fi
       - run: npx playwright install --with-deps chromium
       - run: npm run build
