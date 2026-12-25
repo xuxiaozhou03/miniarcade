@@ -62,10 +62,13 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const modalElement = root.querySelector<HTMLElement>('[data-modal]');
     const onEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && modalElement) {
+        event.preventDefault();
+        event.stopPropagation();
         modalElement.hidden = true;
         this.input.enabled = true;
         root.classList.remove('modal-open');
-        root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.focus();
+        const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
+        window.requestAnimationFrame(() => pause?.focus());
         if (status) status.dataset.modal = 'closed';
       }
     };
@@ -91,7 +94,8 @@ This final paragraph exists to exercise scrolling. The content should continue b
       if (modalElement) modalElement.hidden = true;
       this.input.enabled = true;
       root.classList.remove('modal-open');
-      root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.focus();
+      const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
+      window.requestAnimationFrame(() => pause?.focus());
       if (status) status.dataset.modal = 'closed';
     });
     window.addEventListener('keydown', onEscape);
