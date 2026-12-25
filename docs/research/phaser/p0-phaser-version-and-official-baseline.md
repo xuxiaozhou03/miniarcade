@@ -168,3 +168,22 @@ Phaser 官方在 4.3.0 发布时同步推出 33 个 Phaser Agent Skills，覆盖
 - 本地安装/构建/浏览器运行：未执行（当前环境网络限制）。
 - CI 构建/浏览器运行：已触发，待结果。
 - Phaser UI/布局能力：未验证；进入 P1 后按 E01/E02 做任务驱动对照。
+
+
+### 对官方 Skills 的第一轮静态审查
+
+已直接阅读 Phaser 4.3.0 的 `phaser4-core`、`scale-and-responsive` 与 `scenes` 三项官方 Skill（版本元数据均为 4.3.0），发现这些内容不只是 API 目录，还包含会直接影响工程正确性的版本陷阱和生命周期约束：
+
+- Phaser 4 已移除/替换多项 Phaser 3 API；例如 v3 Pipeline/FX/BitmapMask 等不能照搬。必须以 v4 API 为准。
+- `Phaser.AUTO` 在 v4.3.0 可能回退到 Canvas；部分滤镜、光照、Stencil、Shader、World3D 等能力只在 WebGL 下有效，不能把 WebGL 专属能力当成无条件可用。
+- Scale Manager 的 `FIT`、`RESIZE`、`EXPAND` 等模式行为不同；`FIT` 保持逻辑游戏尺寸并缩放画布，`RESIZE` 改变游戏尺寸，`EXPAND` 扩展一侧逻辑尺寸。它们不是可互换的“响应式布局方案”。
+- Scale Manager 属于 Game 级对象；Scene 注册的 resize listener 不会因 Scene 自动停止而自动移除，必须在 `SHUTDOWN` 清理，否则 Scene 重启会累积监听器。
+- Scene 的 `SHUTDOWN` 与 `DESTROY` 不同；会在 Scene 停止/重启时发生的清理应挂在 SHUTDOWN。启动、暂停、恢复、唤醒和传参也有明确语义，不能靠猜测。
+- 官方 Skill 的核心价值之一，是把版本陷阱和生命周期陷阱前置到编码过程；但目前只有静态审查，尚未完成“有 Skill/无 Skill”的受控任务对比。
+
+因此已调整实验骨架中的 resize 监听器：在 Scene 的 SHUTDOWN 时显式移除监听并清理引用。该改动是对官方 Skill 规则的直接应用，不是 Phaser UI 能力已通过的证据。
+
+参考：
+- https://github.com/phaserjs/phaser/blob/master/skills/phaser4-core/SKILL.md
+- https://github.com/phaserjs/phaser/blob/master/skills/scale-and-responsive/SKILL.md
+- https://github.com/phaserjs/phaser/blob/master/skills/scenes/SKILL.md
