@@ -14,6 +14,7 @@ export class NativeUiScene extends Phaser.Scene {
   private pauseButton!: Phaser.GameObjects.Container;
   private modal!: Phaser.GameObjects.Container;
   private modalBody?: Phaser.GameObjects.Text;
+  private modalMask?: Phaser.GameObjects.Graphics;
   private readonly onResize = (): void => this.layout();
   private readonly onWheel = (pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void => {
     if (!this.modal?.visible || !this.modalBody) return;
@@ -49,6 +50,7 @@ export class NativeUiScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.input.off(Phaser.Input.Events.POINTER_WHEEL, this.onWheel);
       this.modal.destroy(true);
+      this.modalMask?.destroy();
     });
   }
 
@@ -78,6 +80,7 @@ export class NativeUiScene extends Phaser.Scene {
     }
     this.pauseButton?.setPosition(width - 60, 38);
     this.modal?.setPosition(width / 2, height / 2);
+    this.modalMask?.clear().fillStyle(0xffffff, 1).fillRect(width / 2 - 120, height / 2 - 42, 240, 112);
   }
 
   private makeButton(label: string, x: number, y: number, onClick: () => void): Phaser.GameObjects.Container {
@@ -94,9 +97,9 @@ export class NativeUiScene extends Phaser.Scene {
     const shade = this.add.rectangle(0, 0, 2000, 1400, 0x000000, 0.65).setInteractive();
     const panel = this.add.rectangle(0, 0, 300, 250, 0x1d2b3e).setStrokeStyle(2, 0x7799bd);
     const title = this.add.text(0, -82, 'Paused', { fontFamily: 'Arial', fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const clip = this.add.graphics();
-    clip.fillStyle(0xffffff, 1).fillRect(-120, -42, 240, 112);
-    clip.setAlpha(0);
+    const clip = this.make.graphics({ x: 0, y: 0, add: false });
+    clip.fillStyle(0xffffff, 1).fillRect(this.scale.width / 2 - 120, this.scale.height / 2 - 42, 240, 112);
+    this.modalMask = clip;
     const body = this.add.text(-118, -42, LONG_COPY, {
       fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
       wordWrap: { width: 236 }, lineSpacing: 5,
@@ -104,7 +107,7 @@ export class NativeUiScene extends Phaser.Scene {
     body.setMask(clip.createGeometryMask());
     this.modalBody = body;
     const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
-    c.add([shade, panel, title, clip, body, resume]);
+    c.add([shade, panel, title, body, resume]);
     return c;
   }
 
