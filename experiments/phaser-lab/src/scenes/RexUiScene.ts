@@ -41,9 +41,7 @@ export class RexUiScene extends Phaser.Scene {
     ['Score 120', 'Moves 18', 'Target 4/8'].forEach((label) => {
       const card = this.add.rectangle(0, 0, cardWidth, 44, 0x24364d);
       const text = this.add.text(0, 0, label, { fontFamily: 'Arial', fontSize: '14px', color: '#e5edf8' }).setOrigin(0.5);
-      const item = this.rexUI.add.sizer({ width: cardWidth, height: 44, orientation: 0 });
-      item.add([card, text]);
-      item.layout();
+      const item = this.add.container(0, 0, [card, text]);
       hud.add(item, { proportion: 1, align: 'center', expand: true });
     });
     hud.layout();
