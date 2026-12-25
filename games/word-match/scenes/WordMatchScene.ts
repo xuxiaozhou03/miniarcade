@@ -38,6 +38,7 @@ export class WordMatchScene extends Phaser.Scene {
   private movesText!: Phaser.GameObjects.Text
   private completionText?: Phaser.GameObjects.Text
   private replayButton?: Phaser.GameObjects.Container
+  private pressInFlight = false
 
   constructor() {
     super('WordMatchScene')
@@ -63,7 +64,7 @@ export class WordMatchScene extends Phaser.Scene {
           id: card.id,
           pair: card.pair,
           x: 119 + (index % 2) * 230,
-          y: 135 + Math.floor(index / 2) * 64,
+          y: 161 + Math.floor(index / 2) * 53,
         })),
         replayPoint: () => ({ x: 240, y: 278 }),
       }
@@ -162,6 +163,7 @@ export class WordMatchScene extends Phaser.Scene {
 
   private restart = (): void => {
     this.timer?.remove()
+    this.pressInFlight = false
     this.completionText?.destroy()
     this.completionText = undefined
     this.replayButton?.destroy(true)
@@ -195,13 +197,13 @@ export class WordMatchScene extends Phaser.Scene {
     this.movesText.setText(`✦ 挑战步数  ${this.state.moves}`)
 
     const cardWidth = 218
-    const cardHeight = 54
+    const cardHeight = 48
 
     this.state.cards.forEach((card: WordCard, index) => {
       const column = index % 2
       const row = Math.floor(index / 2)
       const x = 10 + column * 230
-      const y = 108 + row * 64
+      const y = 137 + row * 53
       const chosen = this.state.chosen.includes(card.id)
       const matched = this.state.matched.includes(card.pair)
       const english = card.id.startsWith('e')
@@ -215,18 +217,18 @@ export class WordMatchScene extends Phaser.Scene {
       art.fillStyle(base, 1).fillRoundedRect(0, 0, cardWidth, cardHeight, 15)
       art.lineStyle(chosen || matched ? 2.5 : 1.5, edge, 1)
         .strokeRoundedRect(0, 0, cardWidth, cardHeight, 15)
-      art.fillStyle(0xffffff, 0.58).fillRoundedRect(7, 5, cardWidth - 14, 8, 4)
+      art.fillStyle(0xffffff, 0.58).fillRoundedRect(7, 4, cardWidth - 14, 7, 3.5)
 
       const tagColor = english ? 0x68aee2 : 0xe68ca7
-      art.fillStyle(tagColor, 1).fillRoundedRect(11, 15, 35, 23, 8)
-      const tag = this.add.text(28.5, 26.5, english ? 'EN' : '中', {
+      art.fillStyle(tagColor, 1).fillRoundedRect(11, 13, 35, 22, 8)
+      const tag = this.add.text(28.5, 24), english ? 'EN' : '中', {
         fontFamily: 'Arial, sans-serif',
         fontSize: english ? '10px' : '12px',
         fontStyle: 'bold',
         color: '#ffffff',
       }).setOrigin(0.5)
 
-      const label = this.add.text(57, 27, card.text, {
+      const label = this.add.text(57, 24, card.text, {
         fontFamily: 'Arial, sans-serif',
         fontSize: card.text.length > 7 ? '17px' : '19px',
         fontStyle: 'bold',
@@ -241,13 +243,18 @@ export class WordMatchScene extends Phaser.Scene {
           .setInteractive({ useHandCursor: true })
         cardView.add(hit)
         hit.on('pointerdown', () => {
+          if (this.pressInFlight || this.state.phase !== 'playing') return
+          this.pressInFlight = true
           this.tweens.add({
             targets: cardView,
             scaleX: 0.965,
             scaleY: 0.965,
             duration: 65,
             yoyo: true,
-            onComplete: () => this.flip(card.id),
+            onComplete: () => {
+              this.flip(card.id)
+              this.pressInFlight = false
+            },
           })
         })
       } else if (matched) {
