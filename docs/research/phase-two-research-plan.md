@@ -139,7 +139,7 @@
 - [x] 第一阶段技术需求清单、设计模式与体验指南已作为第二阶段输入。
 - [x] P0：Phaser 版本与官方资料初查（见 `p0-phaser-version-and-official-baseline.md`）。
 - [x] 建立 T01–T16 实验覆盖矩阵与 P01–P21/体验指南映射（见 `experiment-coverage-matrix.md`）；此项仅代表规划完成。
-- [ ] P0 后续：检查仓库结构，建立并运行 Phaser 实验工程。
+- [x] P0：复核仓库结构并建立隔离 Phaser 实验工程骨架（见 `experiments/phaser-lab/`）。\n- [ ] P0：等待并审查 GitHub Actions 构建/浏览器冒烟测试；本地执行受当前网络限制。
 - [ ] P1：UI、布局与响应式实验。
 - [ ] P2：输入与状态实验。
 - [ ] P3：动画、视觉表现与音频实验。
