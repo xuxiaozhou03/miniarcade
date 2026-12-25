@@ -27,7 +27,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: experiments/phaser-lab/package-lock.json
-            experiments/phaser-lab/build.log
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Build with captured diagnostics
@@ -43,6 +42,7 @@ jobs:
           name: phaser-lab-test-evidence
           path: |
             experiments/phaser-lab/package-lock.json
+            experiments/phaser-lab/build.log
             experiments/phaser-lab/dist/bundle-size-report.json
             experiments/phaser-lab/playwright-report/
             experiments/phaser-lab/test-results/
