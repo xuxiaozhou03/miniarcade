@@ -119,13 +119,14 @@ export class NativeUiScene extends Phaser.Scene {
   }
 
   private makeModal(): Phaser.GameObjects.Container {
+    const clip = this.add.graphics();
+    clip.fillStyle(0xffffff, 1).fillRect(this.scale.width / 2 - 120, this.scale.height / 2 - 42, 240, 112);
+    clip.setDepth(-1);
+    this.modalMask = clip;
     const c = this.add.container(0, 0);
     const shade = this.add.rectangle(0, 0, 2000, 1400, 0x000000, 0.65).setInteractive();
     const panel = this.add.rectangle(0, 0, 300, 250, 0x1d2b3e).setStrokeStyle(2, 0x7799bd);
     const title = this.add.text(0, -82, 'Paused', { fontFamily: 'Arial', fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const clip = this.make.graphics({ x: 0, y: 0, add: false });
-    clip.fillStyle(0xffffff, 1).fillRect(this.scale.width / 2 - 120, this.scale.height / 2 - 42, 240, 112);
-    this.modalMask = clip;
     const body = this.add.text(-118, -42, LONG_COPY, {
       fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
       wordWrap: { width: 236 }, lineSpacing: 5,
