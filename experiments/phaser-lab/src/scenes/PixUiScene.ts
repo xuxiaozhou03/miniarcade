@@ -121,8 +121,18 @@ export class PixUiScene extends Phaser.Scene {
     });
 
     const boardSize = Math.max(180, Math.min(this.scale.width - 40, this.scale.height - 250, 440));
-    const board = root.add(Container, {
+    const boardTop = 132;
+    if (status) {
+      status.dataset.boardX = String(this.scale.width / 2);
+      status.dataset.boardY = String(boardTop + boardSize / 2);
+      status.dataset.boardClicks ??= '0';
+    }
+    const board = root.add(Button, {
       width: boardSize, height: boardSize, direction: 'column', gap: 5,
+      onClick: () => {
+        const current = Number(status?.dataset.boardClicks ?? '0');
+        if (status) status.dataset.boardClicks = String(current + 1);
+      },
     });
     const colors = [0x5d86c7, 0xd47a73, 0x6eb39b, 0xe0b96b];
     for (let row = 0; row < 8; row++) {
