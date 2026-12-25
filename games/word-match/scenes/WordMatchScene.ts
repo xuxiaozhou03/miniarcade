@@ -12,6 +12,7 @@ declare global {
       snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
       cards: () => Array<{ id: string; pair: string; x: number; y: number }>
       replayPoint: () => { x: number; y: number }
+      logicalSize: () => { width: number; height: number }
     }
   }
 }
@@ -212,7 +213,6 @@ export class WordMatchScene extends Phaser.Scene {
 
     const cardWidth = 218
     const cardHeight = this.cardHeight()
-    const rowGap = H > 600 ? 24 : 5
 
     this.state.cards.forEach((card: WordCard, index) => {
       const column = index % 2
