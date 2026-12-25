@@ -196,3 +196,12 @@ Phaser 官方在 4.3.0 发布时同步推出 33 个 Phaser Agent Skills，覆盖
 - 这只证明最小 Phaser 工程能在 CI 环境安装、构建和启动；不代表 UI/布局能力已经通过。
 - 随后补充了显式全视口 CSS、Canvas 尺寸随视口变化断言，以及 Scene SHUTDOWN 时移除 Scale Manager resize listener。上述增强版本的 CI 运行仍在排队/执行中，需以最新 run 的最终结果为准。
 - 工程尚未提交 npm lockfile；当前 `npm install` 成功不能替代依赖树锁定。进入持续实验前应取得并提交 lockfile，再切换为 `npm ci`。
+
+
+### 增强版 viewport 自动化与人工截图审查（Run #8）
+
+- Run #8 已完成并成功：https://github.com/xuxiaozhou03/miniarcade/actions/runs/51793945670
+- 自动化在 390×844 与 1280×800 视口下检查 Canvas 实际尺寸，验证 resize 行为和无未处理页面异常。
+- 已从 CI artifact 取回 mobile/desktop 两张截图并人工检查：Canvas 占满目标视口，中心内容位置正确，无明显裁切/错位。
+- 这只构成 Scale Manager RESIZE 模式与基础画布容器的烟雾证据，不可外推为复杂游戏 UI 布局能力；E01/E02 仍待实施。
+- 实验记录：`experiments/phaser-lab/experiments/P0-smoke.md`。
