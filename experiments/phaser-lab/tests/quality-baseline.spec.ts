@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 type ViewportMetric = {
@@ -16,11 +17,17 @@ test('P5 representative viewport geometry and runtime metrics baseline', async (
   page.on('pageerror', error => pageErrors.push(error.message));
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
-    await page.goto('/');
-    await expect(page.locator('#lab-status')).toHaveText('Phaser 4.3.0 ready');
+    await page.goto('/?ui=presentation');
+    const status = page.locator('#lab-status');
+    await expect(status).toHaveText('Phaser 4.3.0 ready');
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([viewport.width, viewport.height]);
+    const comboX = Number(await status.getAttribute('data-combo-x'));
+    const comboY = Number(await status.getAttribute('data-combo-y'));
+    await page.mouse.click(comboX, comboY);
+    await expect(status).toHaveAttribute('data-animation', 'animating');
+    await page.waitForTimeout(80);
     const metric = await page.evaluate(async (): Promise<ViewportMetric> => {
       const canvasElement = document.querySelector('canvas');
       if (!canvasElement) throw new Error('Phaser canvas was not found');
@@ -60,8 +67,8 @@ test('P5 representative viewport geometry and runtime metrics baseline', async (
     await page.screenshot({ path: testInfo.outputPath(`p5-${viewport.width}x${viewport.height}.png`), fullPage: true });
   }
   expect(pageErrors).toEqual([]);
-  await testInfo.attach('p5-runtime-metrics.json', {
-    body: Buffer.from(JSON.stringify({ note: 'CI Chromium baseline only. Timing and heap values are observational, not pass/fail performance budgets.', browser: testInfo.project.name, metrics }, null, 2)),
-    contentType: 'application/json',
-  });
+  const report = { note: 'CI Chromium baseline only. Timing and heap values are observational, not pass/fail performance budgets.', browser: testInfo.project.name, metrics };
+  const metricsPath = testInfo.outputPath('p5-runtime-metrics.json');
+  writeFileSync(metricsPath, JSON.stringify(report, null, 2));
+  await testInfo.attach('p5-runtime-metrics.json', { path: metricsPath, contentType: 'application/json' });
 });
