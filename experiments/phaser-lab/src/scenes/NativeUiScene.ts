@@ -13,38 +13,41 @@ export class NativeUiScene extends Phaser.Scene {
   private board!: Phaser.GameObjects.Container;
   private pauseButton!: Phaser.GameObjects.Container;
   private modal!: Phaser.GameObjects.Container;
-  private modalBody?: Phaser.GameObjects.Text;
-  private modalMask?: Phaser.GameObjects.Graphics;
+  private modalContent?: Phaser.GameObjects.RenderTexture;
+  private modalContentHeight = 0;
+  private modalScrollOffset = 0;
   private dragging = false;
   private dragStartY = 0;
-  private dragStartBodyY = 0;
+  private dragStartOffset = 0;
+  private readonly onResize = (): void => this.layout();
   private readonly onPointerDown = (pointer: Phaser.Input.Pointer): void => {
     const { width, height } = this.scale;
-    if (!this.modal?.visible || !this.modalBody) return;
+    if (!this.modal?.visible || !this.modalContent) return;
     if (pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
       && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 70) {
       this.dragging = true;
       this.dragStartY = pointer.y;
-      this.dragStartBodyY = this.modalBody.y;
+      this.dragStartOffset = this.modalScrollOffset;
     }
   };
   private readonly onPointerMove = (pointer: Phaser.Input.Pointer): void => {
-    if (!this.dragging || !pointer.isDown || !this.modalBody) return;
-    const minY = -42 - Math.max(0, this.modalBody.height - 112);
-    this.modalBody.y = Phaser.Math.Clamp(this.dragStartBodyY + pointer.y - this.dragStartY, minY, -42);
-    this.setModalState('open', String(-42 - this.modalBody.y));
+    if (!this.dragging || !pointer.isDown || !this.modalContent) return;
+    const maxOffset = Math.max(0, this.modalContentHeight - 112);
+    this.modalScrollOffset = Phaser.Math.Clamp(this.dragStartOffset - (pointer.y - this.dragStartY), 0, maxOffset);
+    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 112);
+    this.setModalState('open', String(this.modalScrollOffset));
   };
   private readonly onPointerUp = (): void => { this.dragging = false; };
-  private readonly onResize = (): void => this.layout();
   private readonly onWheel = (pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _dx: number, dy: number): void => {
-    if (!this.modal?.visible || !this.modalBody) return;
+    if (!this.modal?.visible || !this.modalContent) return;
     const { width, height } = this.scale;
     const inside = pointer.x >= width / 2 - 120 && pointer.x <= width / 2 + 120
       && pointer.y >= height / 2 - 42 && pointer.y <= height / 2 + 70;
     if (!inside) return;
-    const minY = -42 - Math.max(0, this.modalBody.height - 112);
-    this.modalBody.y = Phaser.Math.Clamp(this.modalBody.y - dy, minY, -42);
-    this.setModalState('open', String(-42 - this.modalBody.y));
+    const maxOffset = Math.max(0, this.modalContentHeight - 112);
+    this.modalScrollOffset = Phaser.Math.Clamp(this.modalScrollOffset + dy, 0, maxOffset);
+    this.modalContent.setCrop(0, this.modalScrollOffset, 240, 112);
+    this.setModalState('open', String(this.modalScrollOffset));
   };
 
   constructor() {
@@ -76,7 +79,6 @@ export class NativeUiScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove);
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp);
       this.modal.destroy(true);
-      this.modalMask?.destroy();
     });
   }
 
@@ -106,7 +108,6 @@ export class NativeUiScene extends Phaser.Scene {
     }
     this.pauseButton?.setPosition(width - 60, 38);
     this.modal?.setPosition(width / 2, height / 2);
-    this.modalMask?.clear().fillStyle(0xffffff, 1).fillRect(width / 2 - 120, height / 2 - 42, 240, 112);
   }
 
   private makeButton(label: string, x: number, y: number, onClick: () => void): Phaser.GameObjects.Container {
@@ -119,22 +120,27 @@ export class NativeUiScene extends Phaser.Scene {
   }
 
   private makeModal(): Phaser.GameObjects.Container {
-    const clip = this.add.graphics();
-    clip.fillStyle(0xffffff, 1).fillRect(this.scale.width / 2 - 120, this.scale.height / 2 - 42, 240, 112);
-    clip.setDepth(-1);
-    this.modalMask = clip;
     const c = this.add.container(0, 0);
     const shade = this.add.rectangle(0, 0, 2000, 1400, 0x000000, 0.65).setInteractive();
     const panel = this.add.rectangle(0, 0, 300, 250, 0x1d2b3e).setStrokeStyle(2, 0x7799bd);
     const title = this.add.text(0, -82, 'Paused', { fontFamily: 'Arial', fontSize: '22px', color: '#ffffff' }).setOrigin(0.5);
-    const body = this.add.text(-118, -42, LONG_COPY, {
-      fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
-      wordWrap: { width: 236 }, lineSpacing: 5,
-    });
-    body.setMask(clip.createGeometryMask());
-    this.modalBody = body;
+    const body = this.make.text({
+      x: 0, y: 0, text: LONG_COPY, add: false,
+      style: {
+        fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
+        wordWrap: { width: 236 }, lineSpacing: 5,
+      },
+    }).setOrigin(0, 0);
+    this.modalContentHeight = body.height;
+    this.modalScrollOffset = 0;
+    const content = this.add.renderTexture(-120, -42, 240, Math.max(112, body.height)).setOrigin(0, 0);
+    content.draw(body, 0, 0);
+    content.render();
+    content.setCrop(0, 0, 240, 112);
+    this.modalContent = content;
+    body.destroy();
     const resume = this.makeButton('Resume', 0, 72, () => this.closeModal());
-    c.add([shade, panel, title, body, resume]);
+    c.add([shade, panel, title, content, resume]);
     return c;
   }
 
