@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { mkdir, writeFile } from 'node:fs/promises'
 
 const viewports = [
   { name: 'compact-phone', width: 320, height: 640 },
@@ -11,6 +12,51 @@ type TestBridge = {
   snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
   cards: () => Array<{ id: string; pair: string; x: number; y: number }>
   replayPoint: () => { x: number; y: number }
+}
+
+async function captureEvidence(page: Page, name: string) {
+  const directory = 'test-results/word-match-evidence'
+  await mkdir(directory, { recursive: true })
+  const diagnostics = await page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>('#game-root')
+    const canvas = root?.querySelector('canvas')
+    if (!root || !canvas) throw new Error('Game root or canvas missing during evidence capture')
+    const rect = canvas.getBoundingClientRect()
+    const rootRect = root.getBoundingClientRect()
+    const bridge = (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__
+    const scaleX = rect.width / 480
+    const scaleY = rect.height / 420
+    const cards = bridge?.cards().map((card) => ({
+      ...card,
+      screenX: rect.left + card.x * scaleX,
+      screenY: rect.top + card.y * scaleY,
+      screenWidth: 218 * scaleX,
+      screenHeight: 48 * scaleY,
+    })) ?? []
+    return {
+      name: name,
+      capturedAt: new Date().toISOString(),
+      url: location.href,
+      userAgent: navigator.userAgent,
+      viewport: { width: innerWidth, height: innerHeight },
+      devicePixelRatio,
+      root: { x: rootRect.x, y: rootRect.y, width: rootRect.width, height: rootRect.height },
+      canvas: {
+        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        right: rect.right, bottom: rect.bottom,
+        pixelWidth: canvas.width, pixelHeight: canvas.height,
+        cssWidth: getComputedStyle(canvas).width,
+        cssHeight: getComputedStyle(canvas).height,
+      },
+      logicalCanvas: { width: 480, height: 420 },
+      scale: { x: scaleX, y: scaleY },
+      game: bridge?.snapshot() ?? null,
+      cards,
+    }
+  })
+  const screenshotPath = `${directory}/${name}.png`
+  await page.screenshot({ path: screenshotPath, fullPage: true })
+  await writeFile(`${directory}/${name}.json`, JSON.stringify(diagnostics, null, 2))
 }
 
 async function getSnapshot(page: Page) {
@@ -54,6 +100,7 @@ test('rapid taps are serialized and input stays locked while a mismatch resolves
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/miniarcade/games/word-match/?e2e=1')
   await expect(page.locator('#game-root canvas')).toBeVisible()
+  await captureEvidence(page, '390x844-start')
 
   const cards = await getCards(page)
   const first = cards[0]
@@ -70,6 +117,7 @@ test('rapid taps are serialized and input stays locked while a mismatch resolves
   await page.waitForTimeout(90)
   await tapLogicalPoint(page, second)
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('resolving')
+  await captureEvidence(page, '390x844-mismatch-resolving')
   const resolvingState = await getSnapshot(page)
 
   // A third tap during the resolve window must be ignored.
@@ -118,7 +166,7 @@ test('player can make a wrong match, complete the round, and replay', async ({ p
 
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('completed')
   expect((await getSnapshot(page)).matched).toHaveLength(5)
-  await page.screenshot({ path: 'test-results/word-match-complete.png' })
+  await captureEvidence(page, '390x844-complete')
 
   await tapLogicalPoint(page, await getReplayPoint(page))
   await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
@@ -151,7 +199,7 @@ for (const viewport of viewports) {
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width + 1)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height + 1)
 
-    await page.screenshot({ path: `test-results/${viewport.name}.png`, fullPage: true })
+    await captureEvidence(page, `${viewport.width}x${viewport.height}-viewport`)
     expect(runtimeErrors, runtimeErrors.join('\n')).toEqual([])
   })
 }
