@@ -18,7 +18,7 @@ export class RexUiScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.title = this.add.text(20, 18, 'Miniarcade · Rex UI', {
+    this.title = this.add.text(20, 18, 'Rex UI · Phaser 4', {
       fontFamily: 'Arial, sans-serif', fontSize: '24px', color: '#f8fafc',
     });
     this.board = this.add.container(0, 0);
