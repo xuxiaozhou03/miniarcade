@@ -76,10 +76,10 @@ export class PixUiScene extends Phaser.Scene {
     });
 
     const panelWidth = Math.min(320, this.scale.width - 40);
-    const modal = this.mount.add(Modal, { backdropAlpha: 0.68, visible: false });
+    const modal = this.mount.add(Modal, { width: this.scale.width, height: this.scale.height, backdropAlpha: 0.68, visible: false });
     this.activeModal = modal;
     const modalPanel = modal.content.add(Container, {
-      width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14,
+      width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14, alignItems: 'center',
     });
     modalPanel.add(Rectangle, { inset: 0, fillColor: 0x1d2b3e, zIndex: -1 });
     modalPanel.add(CanvasText, 'Paused', { width: panelWidth - 28, height: 30, fontSize: 22, color: '#f8fafc', textAlign: 'center' });
