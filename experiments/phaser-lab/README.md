@@ -13,7 +13,7 @@ An isolated, evidence-producing experiment workspace for Phase 2. It does not re
 ## Commands
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npx playwright install chromium
