@@ -65,7 +65,7 @@ test('tap, drag, invalid move and pointer cancellation have deterministic outcom
   await page.screenshot({ path: testInfo.outputPath('input-cancelled-mobile.png'), fullPage: true });
 
   await page.setViewportSize({ width: 320, height: 568 });
-  await expect.poll(() => Number(status.getAttribute('data-cell-size'))).toBeGreaterThan(0);
+  await expect.poll(async () => Number(await status.getAttribute('data-cell-size'))).toBeGreaterThan(0);
   await page.screenshot({ path: testInfo.outputPath('input-compact-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.screenshot({ path: testInfo.outputPath('input-desktop.png'), fullPage: true });
