@@ -7,18 +7,22 @@ if (!parent) {
   throw new Error('Missing #game-root')
 }
 
+const logicalHeight = window.innerHeight > window.innerWidth
+  ? Math.round(480 * window.innerHeight / window.innerWidth)
+  : 420
+
 const game = new Phaser.Game({
   type: Phaser.CANVAS,
   parent,
   width: 480,
-  height: 420,
+  height: logicalHeight,
   backgroundColor: '#fff4e8',
   scene: [WordMatchScene],
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: 480,
-    height: 420,
+    height: logicalHeight,
   },
   render: { antialias: true, roundPixels: false },
   input: { activePointers: 2 },
