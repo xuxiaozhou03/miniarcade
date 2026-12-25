@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const viewports = [
   { name: 'compact-phone', width: 320, height: 640 },
@@ -6,6 +6,77 @@ const viewports = [
   { name: 'tall-phone', width: 430, height: 932 },
   { name: 'landscape-phone', width: 844, height: 390 },
 ]
+
+type TestBridge = {
+  snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
+  cards: () => Array<{ id: string; pair: string; x: number; y: number }>
+  replayPoint: () => { x: number; y: number }
+}
+
+async function getBridge(page: Page): Promise<TestBridge> {
+  return page.evaluate(() => {
+    const bridge = (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__
+    if (!bridge) throw new Error('Word match test bridge was not initialized')
+    return bridge
+  })
+}
+
+async function tapLogicalPoint(page: Page, point: { x: number; y: number }) {
+  const canvas = page.locator('#game-root canvas')
+  const bounds = await canvas.boundingBox()
+  if (!bounds) throw new Error('Game canvas has no visible bounds')
+  await canvas.click({
+    position: {
+      x: (point.x / 480) * bounds.width,
+      y: (point.y / 420) * bounds.height,
+    },
+  })
+}
+
+test('player can make a wrong match, complete the round, and replay', async ({ page }) => {
+  const runtimeErrors: string[] = []
+  page.on('pageerror', (error) => runtimeErrors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') runtimeErrors.push(message.text())
+  })
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/miniarcade/games/word-match/?e2e=1')
+  await expect(page.locator('#game-root canvas')).toBeVisible()
+  const bridge = await getBridge(page)
+
+  const initialCards = await page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.cards())
+  const wrongPair = initialCards.filter((card) => card.pair !== initialCards[0].pair).slice(0, 1)
+  await tapLogicalPoint(page, initialCards[0])
+  await tapLogicalPoint(page, wrongPair[0])
+  await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('playing')
+  expect((await getBridge(page)).snapshot().moves).toBe(1)
+  expect((await getBridge(page)).snapshot().matched).toHaveLength(0)
+
+  const pairs = new Map<string, typeof initialCards>()
+  for (const card of initialCards) {
+    pairs.set(card.pair, [...(pairs.get(card.pair) ?? []), card])
+  }
+
+  for (const pairCards of pairs.values()) {
+    await tapLogicalPoint(page, pairCards[0])
+    await tapLogicalPoint(page, pairCards[1])
+    await expect.poll(async () => (await getBridge(page)).snapshot().phase).toMatch(/playing|completed/)
+  }
+
+  await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('completed')
+  expect((await getBridge(page)).snapshot().matched).toHaveLength(5)
+  await page.screenshot({ path: 'test-results/word-match-complete.png' })
+
+  await tapLogicalPoint(page, (await getBridge(page)).replayPoint())
+  await expect.poll(async () => (await getBridge(page)).snapshot().phase).toBe('playing')
+  expect((await getBridge(page)).snapshot()).toMatchObject({
+    moves: 0,
+    matched: [],
+    chosen: [],
+  })
+  expect(runtimeErrors, runtimeErrors.join('\n')).toEqual([])
+})
 
 for (const viewport of viewports) {
   test(`word match renders without clipping at ${viewport.name}`, async ({ page }) => {
@@ -28,10 +99,7 @@ for (const viewport of viewports) {
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width + 1)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height + 1)
 
-    await page.screenshot({
-      path: `test-results/${viewport.name}.png`,
-      fullPage: true,
-    })
+    await page.screenshot({ path: `test-results/${viewport.name}.png`, fullPage: true })
     expect(runtimeErrors, runtimeErrors.join('\n')).toEqual([])
   })
 }
