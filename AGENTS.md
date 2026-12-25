@@ -1,6 +1,6 @@
 # Agent 指南
 
-开始任何 Phaser 游戏开发、重构或验收前，必须先阅读 `.agents/skills/phaser-mobile-game/SKILL.md` 和 `docs/game-quality-methodology.md`。
+开始任何 Phaser 游戏开发、重构或验收前，必须先阅读 `.agents/skills/phaser-mobile-game/SKILL.md`、`docs/game-quality-methodology.md` 和 `docs/adopted-phaser-skills.md`。对玩法、美术、UI、调试、QA任务，按 `docs/adopted-phaser-skills.md` 指定的上游 Phaser Game Skills 专项流程加载对应 Skill 与参考清单；不得仅凭摘要或经验代替专项参考。
 
 - 大厅和每款游戏都是独立 HTML 页面；页面通过普通链接跳转，不使用路由。
 - 每款游戏必须独立创建 Phaser.Game；游戏间不得共享实例、状态或运行时模块。
