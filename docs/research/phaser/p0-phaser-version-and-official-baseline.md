@@ -1,0 +1,136 @@
+# P0 初步研究：Phaser 版本与官方生态基线
+
+> 研究日期：2026-12-25
+> 状态：官方资料与版本基线初查完成；本地工程环境与运行验证仍待完成。
+> 关联需求：T01、T02、T05、T06、T07、T11、T12、T14、T15。
+
+## 1. 研究目标
+
+建立当前 Phaser 技术事实基线，避免后续研究混用 Phaser 3/4 文档、旧 API 和过时教程；确认官方文档、模板、示例与 AI Skills 的入口。
+
+## 2. 当前版本判断
+
+截至研究日期，Phaser 官方下载页列出的最新 Phaser 4 版本为 **4.3.0 Arrakis**，发布日期为 2026-12-10；Phaser 3 最新版本为 **3.90.0 Tsugumi**，发布日期为 2025-05-23。Phaser 官方历史将 3.90 描述为 Phaser 3 线最后一次发布，并记录 Phaser 4 于 2026-04-10 正式发布。
+
+初步判断：
+- 后续新项目应以 Phaser 4.3.0 作为首选研究基线。
+- Phaser 3 资料仍可能有概念参考价值，但代码/API 必须核对 Phaser 4 文档。
+- 任何 Demo、依赖、Skill 和技术结论都要明确标注 Phaser 版本。
+- 暂不把“采用 Phaser 4.3.0”视为最终产品技术选型；仍需在工程环境、关键能力和目标设备验证后确认。
+
+官方依据：
+- Phaser 4 下载与版本列表：https://phaser.io/download/phaser4
+- Phaser 3 版本列表：https://phaser.io/download/phaser3
+- Phaser 4.3.0 发布说明：https://phaser.io/news/2026/12/phaser-v4-3-0-arrakis-released
+- Phaser 4.0 发布说明与重构信息：https://github.com/phaserjs/phaser/releases
+
+## 3. Phaser 4 的关键版本风险
+
+Phaser 4.0 官方发布说明指出，WebGL Renderer 经历了大规模重构：v3 的 Pipeline 系统被新的 Render Node 架构取代；v4.3.0 仍持续增加功能和修复问题。
+
+这意味着：
+- 不应复制 Phaser 3 教程中的渲染管线、FX、Mask 等代码后直接假设可用。
+- 后续渲染、滤镜、遮罩和特效专题必须以 Phaser 4 对应 API 为准。
+- 需要将版本迁移差异作为 Skill 和代码审查的显式检查项。
+
+## 4. 官方文档和工程入口
+
+官方文档已迁移到 Phaser Guide（phaser.io/oss/docs），包含概念指南、API 文档和示例。官方推荐通过 Create Phaser Game CLI 初始化项目：
+
+```bash
+npm create @phaserjs/game@latest
+```
+
+官方也提供 Vite、Webpack、ESBuild、Rollup、Parcel 等纯 Bundler 模板，其中有 TypeScript 版本；另有 React、Vue、Svelte 等框架模板。
+
+初步建议：
+- 第一轮实验优先选择官方纯 Vite + TypeScript 模板，减少 UI 框架变量。
+- 这只是实验工程的起点，不代表最终游戏必须使用 Vite，也不代表 DOM/CSS 应参与游戏 UI。
+- 后续需记录 Node/npm 版本、Phaser 版本、构建配置、运行方式和浏览器环境。
+
+官方依据：
+- 安装指南：https://phaser.io/oss/docs/phaser/getting-started/installation
+- 项目模板：https://phaser.io/oss/docs/phaser/getting-started/project-templates
+
+## 5. 引擎概念初步地图
+
+### Game 与 Scene
+
+Scene 是独立的游戏世界，拥有自己的 Game Objects、Display List、Cameras、Input、Tweens、Timers 等系统。Game 层管理 Renderer、全局 Animation Manager 和 Cache 等跨 Scene 资源。
+
+研究启发：
+- 后续应分别验证“多 Scene 分层”和“单 Scene 多层 UI”两类组织方式。
+- 不要仅凭 Scene 名称或传统架构习惯决定界面分层；应结合状态、输入优先级、转场和生命周期比较。
+
+参考：https://phaser.io/oss/docs/phaser/concepts/scenes
+
+### Display List 与 Camera
+
+每个 Scene 有自己的 Display List，负责 Game Object 的渲染顺序；对象的显示层级也会影响输入优先级。Scene 默认有 Camera，可增加额外 Camera，用于 HUD、分屏或小地图等场景。
+
+研究启发：
+- 分层不仅是视觉排序，也与输入命中和交互优先级有关。
+- HUD 是否使用独立 Camera、独立 Scene 或同一坐标空间，需要在 UI 专题中做真实任务比较。
+
+参考：
+- https://phaser.io/oss/docs/phaser/concepts/gameobjects/display-list
+- https://phaser.io/oss/docs/phaser/concepts/cameras
+
+### Scale Manager
+
+官方 Scale Manager 负责 Canvas 尺寸、父容器适配、全屏和屏幕方向。官方提供 NONE、FIT、ENVELOP、WIDTH_CONTROLS_HEIGHT、HEIGHT_CONTROLS_WIDTH、EXPAND 等缩放模式，并提供 RESIZE、ORIENTATION_CHANGE 等事件。
+
+这说明 Phaser 并非完全没有布局/适配相关能力；但 Scale Manager 主要处理游戏 Canvas 的尺寸与缩放，不应据此推断它已经覆盖复杂 UI 的约束布局、内容流、长文本滚动或安全区排版。
+
+研究启发：
+- 将“Canvas 适配”和“游戏 UI 内部布局”拆成两个不同问题。
+- UI 专题必须覆盖动态文本、弹窗、HUD、横竖屏重排、不同宽高比和安全区。
+- 需要在真实视口矩阵中观察 FIT/RESIZE/EXPAND 等策略的效果和边界。
+
+参考：
+- https://phaser.io/oss/docs/phaser/concepts/scale-manager
+- https://phaser.io/oss/docs/api-documentation/namespace/scale-events
+
+## 6. 官方 Phaser Skills：重要新发现
+
+Phaser 官方在 4.3.0 发布时同步推出 33 个 Phaser Agent Skills，覆盖 Scenes、Tweens、Tilemaps、World3D 等模块。官方说明：
+- Skill 有 `metadata.phaser-version`，明确对应 Phaser 版本。
+- 可通过 `npx skills add phaser.io` 安装。
+- 可通过版本化地址获取指定版本，例如 `npx skills add https://phaser.io/skills/v4.3.0`。
+- Skill 随 Phaser npm 包发布，可在 `node_modules/phaser/skills/` 中找到。
+- 官方建议从 `phaser4-core` 开始，其中包含 Phaser 4 通用规则、已移除的 v3 API 提醒和其他 Skill 的路由说明。
+
+初步建议：
+1. 不从零编写 Phaser 基础 Skill；先读取并评估官方 v4.3.0 Skills。
+2. 将官方 Skill 版本与项目依赖版本锁定，避免 Agent 使用不匹配版本的 API。
+3. 在真实任务中检查官方 Skill 能否减少错误、提高正确率；不能仅因官方发布就认定其适合当前工作流。
+4. 只有官方 Skill 未覆盖项目约束时，才增加项目级补充规则。
+
+官方依据：
+- 官方 Skills 仓库：https://github.com/phaserjs/skills
+- Phaser 4.3.0 发布说明：https://phaser.io/news/2026/12/phaser-v4-3-0-arrakis-released
+- Phaser 源码仓库说明：https://github.com/phaserjs/phaser
+
+## 7. 当前结论与尚未验证项
+
+已确认：
+- Phaser 4.3.0 是当前版本基线候选，Phaser 3.90.0 是旧主线的最后版本。
+- Phaser 4 的渲染架构与 v3 有重要差异，教程/API 必须版本化。
+- 官方有 TypeScript 项目模板和初始化 CLI。
+- Scene、Display List、Camera、Scale Manager 是后续架构和 UI 研究的重要基础。
+- 官方已有版本化 Phaser Agent Skills，值得优先评估。
+
+尚未确认：
+- 官方 CLI 当前生成的项目结构、脚本、依赖和默认版本。
+- 当前仓库是否已有游戏工程、实际构建工具和 Phaser 依赖（本轮尝试读取根目录 package.json 未找到，需进一步确认仓库结构）。
+- Phaser 4.3.0 在目标浏览器/移动设备上的实际表现。
+- Phaser 原生 UI/布局与 DOM/CSS/第三方布局库的质量和维护成本差异。
+- 官方 Skills 在当前代理和实际编码任务中的效果。
+
+## 8. 下一步
+
+1. 检查仓库结构，明确文档仓库与游戏工程的关系。
+2. 建立独立的 Phaser 4.3.0 + TypeScript + Vite 实验工程（先确认仓库目录策略，不覆盖现有内容）。
+3. 运行官方 CLI 模板，记录依赖树、脚本、构建与启动结果。
+4. 读取并评估官方 Phaser 4.3.0 Skills，特别是 phaser4-core、scenes、display-list、cameras、scale-manager、game-objects、text 等相关 Skill。
+5. 进入 P1：通过具体界面任务比较 Phaser 原生、UI 库、DOM/CSS 与混合方案。
