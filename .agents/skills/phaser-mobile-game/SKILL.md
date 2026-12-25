@@ -69,7 +69,7 @@ Motion must communicate state, not decorate it. Use consistent timing/easing, av
 
 Required layers:
 1. Pure logic tests: deterministic setup, matching/mismatch, duplicate selection, invalid IDs, lockout, scoring, completion, reset and edge cases.
-2. Browser gameplay tests: launch page, interact through real pointer/touch input, assert visible state changes, complete a whole round, replay, and collect console/page errors.
+2. Browser smoke/viewport tests are the first CI layer. Full gameplay E2E must additionally interact through real pointer/touch input, assert visible state changes, complete a whole round, replay, and collect console/page errors. A canvas-visible smoke test alone is not gameplay acceptance.
 3. Device/viewport tests: at minimum a compact phone, a common phone, a tall phone and landscape; assert no clipping, overlap, unreachable controls or unintended scrolling.
 4. Visual regression: capture named states with fixed browser/runtime and compare to reviewed baselines. Baselines are reviewed artifacts, not auto-updated to hide regressions.
 5. Manual device spot-check: at least one real iOS Safari and one Android Chrome device before calling touch feel and rendering final.
