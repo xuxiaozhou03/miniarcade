@@ -10,7 +10,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "phaser": "4.3.0"
+    "phaser": "4.3.0",
+    "phaser4-rex-plugins": "4.2.0",
+    "phaser-pixui": "0.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
