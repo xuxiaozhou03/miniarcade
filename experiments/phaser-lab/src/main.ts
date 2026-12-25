@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import RexUIPlugin from 'phaser4-rex-plugins/templates/ui/ui-plugin.js';
 import './style.css';
 import { LabScene } from './scenes/LabScene';
+import { DomUiScene } from './scenes/DomUiScene';
 import { NativeUiScene } from './scenes/NativeUiScene';
 import { PixUiScene } from './scenes/PixUiScene';
 import { RexUiScene } from './scenes/RexUiScene';
@@ -12,6 +13,7 @@ const scenes = {
   native: NativeUiScene,
   rex: RexUiScene,
   pixui: PixUiScene,
+  dom: DomUiScene,
 } as const;
 const selectedScene = variant && variant in scenes
   ? scenes[variant as keyof typeof scenes]
@@ -26,6 +28,7 @@ const game = new Phaser.Game({
     width: 960,
     height: 640,
   },
+  ...(variant === 'dom' ? { dom: { createContainer: true } } : {}),
   ...(variant === 'rex' ? {
     plugins: {
       scene: [{ key: 'rexUI', plugin: RexUIPlugin, mapping: 'rexUI' }],
