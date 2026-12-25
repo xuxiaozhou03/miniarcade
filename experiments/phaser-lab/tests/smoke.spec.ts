@@ -32,6 +32,8 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
       await page.getByRole('button', { name: 'Pause' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Resume' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'Resume' })).toBeFocused();
       const copy = page.locator('[data-dialog-copy]');
       await expect.poll(() => copy.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
       const bounds = await copy.boundingBox();
