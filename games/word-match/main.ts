@@ -1,32 +1,22 @@
 import Phaser from 'phaser'
 import { WordMatchScene } from './scenes/WordMatchScene'
 
-const parent = document.querySelector<HTMLDivElement>('#game-root')
-
-if (!parent) {
-  throw new Error('Missing #game-root')
-}
-
-const logicalHeight = window.innerHeight > window.innerWidth
-  ? Math.round(480 * window.innerHeight / window.innerWidth)
-  : 420
+const root = document.querySelector<HTMLDivElement>('#game-root')
+if (!root) throw new Error('Missing #game-root')
 
 const game = new Phaser.Game({
-  // Keep the renderer on the previously verified path until the WebGL
-  // browser-timer regression is isolated and covered by E2E.
   type: Phaser.CANVAS,
-  parent,
-  width: 480,
-  height: logicalHeight,
-  backgroundColor: '#fff4e8',
+  parent: root,
+  backgroundColor: '#142d2a',
   scene: [WordMatchScene],
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: 480,
-    height: logicalHeight,
+    height: 800,
+    parent: root,
   },
-  render: { antialias: true, roundPixels: false },
+  render: { antialias: true, roundPixels: false, transparent: false },
   input: { activePointers: 2 },
 })
 

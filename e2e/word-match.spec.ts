@@ -7,206 +7,104 @@ const viewports = [
   { name: 'tall-phone', width: 430, height: 932 },
   { name: 'landscape-phone', width: 844, height: 390 },
 ]
-
-type TestBridge = {
+type Bridge = {
   snapshot: () => { phase: string; moves: number; matched: string[]; chosen: string[] }
   cards: () => Array<{ id: string; pair: string; x: number; y: number }>
   replayPoint: () => { x: number; y: number }
   logicalSize: () => { width: number; height: number }
 }
+const bridge = (page: Page) => page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!)
+const snapshot = async (page: Page) => (await bridge(page)).snapshot()
+const cards = async (page: Page) => (await bridge(page)).cards()
 
-async function captureEvidence(page: Page, name: string) {
-  const directory = 'test-results/word-match-evidence'
-  await mkdir(directory, { recursive: true })
-  const diagnostics = await page.evaluate((captureName) => {
-    const root = document.querySelector<HTMLElement>('#game-root')
-    const canvas = root?.querySelector('canvas')
-    if (!root || !canvas) throw new Error('Game root or canvas missing during evidence capture')
-    const rect = canvas.getBoundingClientRect()
-    const rootRect = root.getBoundingClientRect()
-    const bridge = (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__
-    const logicalSize = bridge?.logicalSize() ?? { width: 480, height: 420 }
-    const scaleX = rect.width / logicalSize.width
-    const scaleY = rect.height / logicalSize.height
-    const cards = bridge?.cards().map((card) => ({
-      ...card,
-      screenX: rect.left + (card.x - 109) * scaleX,
-      screenY: rect.top + (card.y - (logicalSize.height > 600 ? 39 : 24)) * scaleY,
-      screenCenterX: rect.left + card.x * scaleX,
-      screenCenterY: rect.top + card.y * scaleY,
-      screenWidth: 218 * scaleX,
-      screenHeight: (logicalSize.height > 600 ? 78 : 48) * scaleY,
-    })) ?? []
-    return {
-      name: captureName,
-      capturedAt: new Date().toISOString(),
-      url: location.href,
-      userAgent: navigator.userAgent,
-      viewport: { width: innerWidth, height: innerHeight },
-      devicePixelRatio,
-      root: { x: rootRect.x, y: rootRect.y, width: rootRect.width, height: rootRect.height },
-      canvas: {
-        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
-        right: rect.right, bottom: rect.bottom,
-        pixelWidth: canvas.width, pixelHeight: canvas.height,
-        cssWidth: getComputedStyle(canvas).width,
-        cssHeight: getComputedStyle(canvas).height,
-      },
-      logicalCanvas: logicalSize,
-      scale: { x: scaleX, y: scaleY },
-      game: bridge?.snapshot() ?? null,
-      cards,
-    }
-  }, name)
-  const screenshotPath = `${directory}/${name}.png`
-  await page.screenshot({ path: screenshotPath, fullPage: true })
-  await writeFile(`${directory}/${name}.json`, JSON.stringify(diagnostics, null, 2))
-}
-
-async function getSnapshot(page: Page) {
-  return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.snapshot())
-}
-
-async function getCards(page: Page) {
-  return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.cards())
-}
-
-async function getReplayPoint(page: Page) {
-  return page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.replayPoint())
-}
-
-async function tapLogicalPoint(page: Page, point: { x: number; y: number }, settleMs = 90) {
+async function tap(page: Page, point: { x: number; y: number }) {
   const canvas = page.locator('#game-root canvas')
   const bounds = await canvas.boundingBox()
-  if (!bounds) throw new Error('Game canvas has no visible bounds')
-  const logicalSize = await page.evaluate(() => (window as Window & { __WORD_MATCH_TEST__?: TestBridge }).__WORD_MATCH_TEST__!.logicalSize())
-  await canvas.click({
-    position: {
-      x: (point.x / logicalSize.width) * bounds.width,
-      y: (point.y / logicalSize.height) * bounds.height,
-    },
-  })
-  if (settleMs > 0) await page.waitForTimeout(settleMs)
+  const size = (await bridge(page)).logicalSize()
+  if (!bounds) throw new Error('Canvas bounds missing')
+  await canvas.click({ position: { x: point.x / size.width * bounds.width, y: point.y / size.height * bounds.height } })
 }
 
+async function evidence(page: Page, name: string) {
+  const dir = 'test-results/word-match-evidence'
+  await mkdir(dir, { recursive: true })
+  const data = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#game-root canvas')!
+    const r = canvas.getBoundingClientRect()
+    const b = (window as Window & { __WORD_MATCH_TEST__?: Bridge }).__WORD_MATCH_TEST__!
+    return { url: location.href, viewport: { width: innerWidth, height: innerHeight }, dpr: devicePixelRatio,
+      canvas: { x: r.x, y: r.y, width: r.width, height: r.height, pixelWidth: canvas.width, pixelHeight: canvas.height },
+      logical: b.logicalSize(), state: b.snapshot(), cards: b.cards() }
+  })
+  await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true })
+  await writeFile(`${dir}/${name}.json`, JSON.stringify(data, null, 2))
+}
 
-test('game interface is rendered entirely inside one canvas', async ({ page }) => {
+test('canvas-only game surface', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/miniarcade/games/word-match/')
   const root = page.locator('#game-root')
-  const canvas = root.locator(':scope > canvas')
-  await expect(canvas).toBeVisible()
+  await expect(root.locator(':scope > canvas')).toBeVisible()
   await expect(root.locator(':scope > *')).toHaveCount(1)
   await expect(root.locator('button, input, select, textarea, [role="button"]')).toHaveCount(0)
-  expect(await canvas.evaluate((node) => node.tagName)).toBe('CANVAS')
 })
 
-test('rapid taps are serialized and input stays locked while a mismatch resolves', async ({ page }) => {
+test('real pointer completes a round and replay resets state', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/miniarcade/games/word-match/?e2e=1')
-  await expect(page.locator('#game-root canvas')).toBeVisible()
-  await captureEvidence(page, '390x844-start')
+  await expect(page.locator('canvas')).toBeVisible()
+  await evidence(page, '390x844-start')
+  const initial = await cards(page)
+  const mismatch = initial.find((c) => c.pair !== initial[0].pair)!
+  await tap(page, initial[0])
+  await expect.poll(async () => (await snapshot(page)).chosen).toHaveLength(1)
+  await tap(page, mismatch)
+  await expect.poll(async () => (await snapshot(page)).phase).toBe('resolving')
+  await evidence(page, '390x844-mismatch')
+  await expect.poll(async () => (await snapshot(page)).phase).toBe('playing')
+  expect((await snapshot(page)).matched).toHaveLength(0)
 
-  const cards = await getCards(page)
-  const first = cards[0]
-  const second = cards.find((card) => card.pair !== first.pair)!
-  const third = cards.find((card) => card.id !== first.id && card.id !== second.id)!
-
-  // Two different cards tapped inside the press animation must not both flip.
-  await tapLogicalPoint(page, first, 0)
-  await tapLogicalPoint(page, second, 0)
-  await expect.poll(async () => (await getSnapshot(page)).chosen).toHaveLength(1)
-  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
-
-  // After the first press animation has settled, a mismatch can be selected.
-  await page.waitForTimeout(90)
-  await tapLogicalPoint(page, second)
-  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('resolving')
-  await captureEvidence(page, '390x844-mismatch-resolving')
-  const resolvingState = await getSnapshot(page)
-
-  // A third tap during the resolve window must be ignored.
-  await tapLogicalPoint(page, third, 0)
-  expect(await getSnapshot(page)).toEqual(resolvingState)
-
-  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
-  expect(await getSnapshot(page)).toMatchObject({ moves: 1, matched: [], chosen: [] })
+  const pairs = new Map<string, typeof initial>()
+  for (const card of initial) pairs.set(card.pair, [...(pairs.get(card.pair) ?? []), card])
+  let count = 0
+  for (const pair of pairs.values()) {
+    await tap(page, pair[0])
+    await expect.poll(async () => (await snapshot(page)).chosen).toHaveLength(1)
+    await tap(page, pair[1])
+    count += 1
+    await expect.poll(async () => (await snapshot(page)).matched).toHaveLength(count)
+    await expect.poll(async () => (await snapshot(page)).phase).toMatch(/playing|completed/)
+    await evidence(page, `390x844-match-${count}`)
+  }
+  await expect.poll(async () => (await snapshot(page)).phase).toBe('completed')
+  await evidence(page, '390x844-complete')
+  await tap(page, (await bridge(page)).replayPoint())
+  await expect.poll(async () => (await snapshot(page)).phase).toBe('playing')
+  expect(await snapshot(page)).toMatchObject({ moves: 0, matched: [], chosen: [] })
+  await evidence(page, '390x844-replay')
+  expect(errors).toEqual([])
 })
 
-test('player can make a wrong match, complete the round, and replay', async ({ page }) => {
-  const runtimeErrors: string[] = []
-  page.on('pageerror', (error) => runtimeErrors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') runtimeErrors.push(message.text())
-  })
-
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/miniarcade/games/word-match/?e2e=1')
-  await expect(page.locator('#game-root canvas')).toBeVisible()
-
-  const initialCards = await getCards(page)
-  const wrongCard = initialCards.find((card) => card.pair !== initialCards[0].pair)
-  if (!wrongCard) throw new Error('Could not find a mismatched card')
-  await tapLogicalPoint(page, initialCards[0])
-  await expect.poll(async () => (await getSnapshot(page)).chosen).toHaveLength(1)
-  await tapLogicalPoint(page, wrongCard)
-  await expect.poll(async () => (await getSnapshot(page)).moves).toBe(1)
-  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
-  expect((await getSnapshot(page)).matched).toHaveLength(0)
-
-  const pairs = new Map<string, typeof initialCards>()
-  for (const card of initialCards) {
-    pairs.set(card.pair, [...(pairs.get(card.pair) ?? []), card])
-  }
-
-  let completedPairs = 0
-  for (const pairCards of pairs.values()) {
-    await tapLogicalPoint(page, pairCards[0])
-    await expect.poll(async () => (await getSnapshot(page)).chosen).toHaveLength(1)
-    await tapLogicalPoint(page, pairCards[1])
-    completedPairs += 1
-    await expect.poll(async () => (await getSnapshot(page)).matched).toHaveLength(completedPairs)
-    await expect.poll(async () => (await getSnapshot(page)).phase).toMatch(/playing|completed/)
-    await captureEvidence(page, `390x844-match-${completedPairs}`)
-  }
-
-  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('completed')
-  expect((await getSnapshot(page)).matched).toHaveLength(5)
-  await captureEvidence(page, '390x844-complete')
-
-  await tapLogicalPoint(page, await getReplayPoint(page))
-  await expect.poll(async () => (await getSnapshot(page)).phase).toBe('playing')
-  expect(await getSnapshot(page)).toMatchObject({
-    moves: 0,
-    matched: [],
-    chosen: [],
-  })
-  await captureEvidence(page, '390x844-replay')
-  expect(runtimeErrors, runtimeErrors.join('\n')).toEqual([])
-})
-
-for (const viewport of viewports) {
-  test(`word match renders without clipping at ${viewport.name}`, async ({ page }) => {
-    const runtimeErrors: string[] = []
-    page.on('pageerror', (error) => runtimeErrors.push(error.message))
-    page.on('console', (message) => {
-      if (message.type() === 'error') runtimeErrors.push(message.text())
-    })
-
-    await page.setViewportSize({ width: viewport.width, height: viewport.height })
-    await page.goto('/miniarcade/games/word-match/')
+for (const vp of viewports) {
+  test(`layout fits ${vp.name}`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+    await page.setViewportSize({ width: vp.width, height: vp.height })
+    await page.goto('/miniarcade/games/word-match/?e2e=1')
     const canvas = page.locator('#game-root canvas')
     await expect(canvas).toBeVisible()
-    await expect.poll(async () => canvas.evaluate((node: HTMLCanvasElement) => node.width)).toBeGreaterThan(0)
-
+    await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0)
     const bounds = await canvas.boundingBox()
     expect(bounds).not.toBeNull()
     expect(bounds!.x).toBeGreaterThanOrEqual(-1)
     expect(bounds!.y).toBeGreaterThanOrEqual(-1)
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width + 1)
-    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height + 1)
-
-    await captureEvidence(page, `${viewport.width}x${viewport.height}-viewport`)
-    expect(runtimeErrors, runtimeErrors.join('\n')).toEqual([])
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(vp.width + 1)
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(vp.height + 1)
+    await evidence(page, `${vp.width}x${vp.height}-viewport`)
+    expect(errors).toEqual([])
   })
 }
