@@ -25,7 +25,7 @@ for (const file of await walk(assetDir)) {
   if (!file.endsWith('.js') && !file.endsWith('.css')) continue;
   const bytes = await readFile(file);
   chunks.push({
-    file: relative(join(root, 'dist'), file).replaceAll('\\\\', '/'),
+    file: relative(join(root, 'dist'), file),
     bytes: bytes.length,
     gzipBytes: gzipSync(bytes).length,
   });
