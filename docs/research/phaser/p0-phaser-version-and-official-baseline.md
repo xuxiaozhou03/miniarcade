@@ -187,3 +187,12 @@ Phaser 官方在 4.3.0 发布时同步推出 33 个 Phaser Agent Skills，覆盖
 - https://github.com/phaserjs/phaser/blob/master/skills/phaser4-core/SKILL.md
 - https://github.com/phaserjs/phaser/blob/master/skills/scale-and-responsive/SKILL.md
 - https://github.com/phaserjs/phaser/blob/master/skills/scenes/SKILL.md
+
+
+### CI 首次运行结果更新（2026-12-25）
+
+- GitHub Actions Run #3 与 Run #4 已成功；依赖安装、Chromium 安装、TypeScript/Vite 生产构建、Playwright 浏览器冒烟测试和证据 artifact 上传均通过。
+- Run #4 artifact：`phaser-lab-test-evidence`，220,323 bytes。实验记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。
+- 这只证明最小 Phaser 工程能在 CI 环境安装、构建和启动；不代表 UI/布局能力已经通过。
+- 随后补充了显式全视口 CSS、Canvas 尺寸随视口变化断言，以及 Scene SHUTDOWN 时移除 Scale Manager resize listener。上述增强版本的 CI 运行仍在排队/执行中，需以最新 run 的最终结果为准。
+- 工程尚未提交 npm lockfile；当前 `npm install` 成功不能替代依赖树锁定。进入持续实验前应取得并提交 lockfile，再切换为 `npm ci`。
