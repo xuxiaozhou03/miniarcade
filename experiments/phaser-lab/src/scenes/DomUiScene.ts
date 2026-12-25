@@ -65,7 +65,10 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const onModalClose = (): void => {
       root.classList.remove('modal-open');
       const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
-      window.requestAnimationFrame(() => pause?.focus());
+      window.requestAnimationFrame(() => {
+        this.input.enabled = true;
+        pause?.focus();
+      });
       if (status) status.dataset.modal = 'closed';
     };
     const onModalKeyDown = (event: KeyboardEvent): void => {
@@ -81,6 +84,7 @@ This final paragraph exists to exercise scrolling. The content should continue b
       if (status) status.dataset.scroll = String(copy.scrollTop);
     });
     root.querySelector<HTMLButtonElement>('[data-action="pause"]')?.addEventListener('click', () => {
+      this.input.enabled = false;
       modalElement?.showModal();
       root.querySelector<HTMLButtonElement>('[data-action="resume"]')?.focus();
       root.classList.add('modal-open');
