@@ -77,3 +77,8 @@ AI 输出必须是结构化报告：
 | iOS Safari / Android Chrome 真机抽查 | 未完成 | 需人工记录 |
 
 注意：Playwright 浏览器 smoke test 只证明页面能启动、Canvas 可见且视口边界基本正常，不等于玩法验收。首次 CI 运行成功后，才可把相应 smoke/viewport 项标记为通过。
+
+
+## Canvas-only game UI rule
+
+For Phaser mini-games, all player-facing game UI must be rendered by the Phaser canvas: title, HUD, cards, controls, dialogs, score, feedback, and transitions. Do not use HTML buttons, form controls, DOM overlays, or DOM-based game UI. A minimal HTML mount element for the canvas and document metadata are acceptable. Prefer an explicit `Phaser.CANVAS` renderer when the product requirement is canvas-only. Browser-level tests should assert that the game mount contains exactly one canvas and no interactive DOM controls. CSS may size and position the canvas, but must not draw game decoration or interface elements.
