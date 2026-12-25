@@ -136,7 +136,7 @@ export class NativeUiScene extends Phaser.Scene {
       fontFamily: 'Arial', fontSize: '14px', color: '#d7e2f0',
       wordWrap: { width: 236 }, lineSpacing: 5,
     }).setOrigin(0, 0);
-    this.modalLines = body.runWordWrap(LONG_COPY).split('\n');
+    this.modalLines = body.getWrappedText();
     this.modalBody = body;
     this.modalScrollOffset = 0;
     body.setText(this.modalLines.slice(0, VISIBLE_LINES).join('\n'));
