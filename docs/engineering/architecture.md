@@ -1,42 +1,21 @@
 # 架构与模块边界
 
-## 技术边界
-Vite + React + TypeScript；React Router 管理独立游戏路由。普通 DOM 游戏使用 React；只有 Canvas、复杂动画或物理需求足够明确时才引入 Phaser。
+## 页面隔离
+根目录 `index.html` 是大厅。每款游戏在 `games/<game-id>/index.html` 拥有独立页面和 TypeScript 入口。页面通过普通 HTML 链接跳转，不使用客户端路由。每款游戏独立创建 Phaser.Game，不共享游戏实例、状态、Scene 或运行时模块。
 
-## 统一依赖方向
-所有小游戏统一遵循由外向内的单向依赖：
+## Phaser
+Phaser 3 是每款游戏的必需运行引擎，不是可选依赖。游戏画布、游戏内交互、动画和流程由 Phaser 驱动。页面标题、导航、说明和外围布局使用原生 HTML/CSS。
 
-1. **UI 组件层**：只负责展示、无障碍语义和转发用户动作。
-2. **React Hook 层**：连接 UI 与纯状态转换，管理定时器、监听器等副作用，并负责清理。
-3. **状态转换层（reducer）**：接收当前状态和动作，纯函数返回新状态；不读取时间、随机数或浏览器环境。
-4. **核心规则层**：纯 TypeScript 规则、得分、合法动作、胜负判定。
-5. **数据层**：关卡、题库、牌组等静态定义。
-
-核心规则与 reducer 均不得 import React、React DOM、路由、浏览器 API 或 UI 组件。核心逻辑不能藏在 JSX、事件处理器或 state setter 回调中。随机数、时间等不确定输入由 Hook/调用方生成并作为 action 数据传入 reducer，确保同一状态和 action 得到相同结果。
-
-## 单款游戏推荐结构
-```text
-src/games/<game-id>/
-├── AGENTS.md          # 仅当该游戏需要额外局部规则时添加
-├── index.tsx          # 页面组合入口
-├── components/        # 游戏专属展示组件（需要时）
-├── hooks/             # React 状态、副作用和动作接口
-├── logic/
-│   ├── game.ts        # 规则和纯计算
-│   ├── reducer.ts     # 状态与动作定义、纯状态转换
-│   ├── game.test.ts
-│   └── reducer.test.ts
-└── index.test.tsx     # React 交互集成测试
+## 单款游戏结构
+```
+games/<game-id>/
+  index.html
+  main.ts
+  style.css
+  scenes/<Game>Scene.ts
+  logic/game.ts
+  logic/reducer.ts
+  logic/*.test.ts
 ```
 
-不要求为了形式创建空目录；简单游戏可省略 components。不要创建一个包揽所有职责的巨型文件。
-
-## 解耦原则
-- 一个模块一个明确职责；UI 不负责计算规则，规则不负责渲染。
-- React 组件不得直接维护一组彼此耦合的游戏状态或包含完整玩法流程。
-- Reducer 必须纯净、确定、不可变；禁止在 reducer 内调用随机数、定时器、网络或 DOM API。
-- Hook 只负责副作用和把用户动作 dispatch 给 reducer，不重复实现游戏规则。
-- 定时器、监听器和订阅必须可清理；不要在组件事件处理中直接创建未管理的定时器。
-- 通过明确的输入/输出连接模块，避免跨游戏直接 import 内部实现。
-- 不要为单一调用点过早抽象成全局框架；只有多个游戏确实共享稳定能力时才提升到公共层。
-- 避免全局可变状态；一局游戏的状态由该游戏实例拥有。
+入口创建专属 Phaser.Game。Scene 处理输入、调用纯规则/状态转换并渲染状态。纯逻辑不依赖 Phaser、DOM 或其他游戏模块。Scene 定时器和事件监听必须清理，页面卸载时销毁 Phaser.Game。

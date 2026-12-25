@@ -1,46 +1,38 @@
 # Mini Arcade｜迷你游戏厅
 
-一个现代、轻松的多类型小游戏集合原型。这里不只包含单词游戏，也会逐步加入益智、记忆、数字挑战等不同玩法。
+一个轻松有趣的小游戏入口。游戏大厅与每款游戏都是独立 HTML 页面。
 
-## 当前版本
-
-- **中英消消乐**：英文与中文词语配对。
-- **数字叠叠乐**：滑动合并数字方块。
-- **记忆翻翻乐**：翻牌寻找相同图案。
+## 当前游戏
+- **中英消消乐**：找到英文单词与对应中文，完成全部配对。
 
 ## 技术栈
+- Vite + TypeScript：多页面开发与构建。
+- Phaser 3：每款游戏独立创建 Phaser.Game，以 Phaser Scene 实现渲染、输入、动画与游戏流程。
+- 原生 HTML/CSS：游戏大厅与游戏页面外壳。
+- Vitest：纯 TypeScript 游戏规则与状态测试。
 
-- Vite + React + TypeScript
-- React Router：每款游戏独立路由、独立模块
-- CSS：大厅与游戏基础视觉系统
-- Phaser：后续复杂 Canvas / 物理玩法按需接入，不作为所有游戏的强制依赖
+不使用 React、React Router 或其他路由系统。游戏之间不共享运行状态或游戏实例。
 
-## 本地运行
-
+## 本地开发
 ```bash
 npm install
 npm run dev
+npm test
+npm run build
 ```
 
-生产构建：`npm run build`
+Vite 同时构建游戏大厅和 `games/word-match/index.html`。新增游戏时，创建独立 HTML、TypeScript 入口和 Phaser 实例，并将 HTML 入口加入 `vite.config.ts`。
 
-## 路由
-
-- `/` 游戏大厅
-- `/games/word-match` 中英消消乐
-- `/games/tile-stack` 数字叠叠乐
-- `/games/memory-flip` 记忆翻翻乐
-
-## 项目结构
-
+## 结构
 ```
-src/
-  app/          路由与应用入口
-  components/   游戏公共布局
-  data/         游戏目录数据
-  games/        独立小游戏模块
-  pages/        大厅页面
-  styles/       全局样式
+index.html
+src/styles.css
+games/word-match/
+  index.html
+  main.ts
+  style.css
+  scenes/WordMatchScene.ts
+  logic/{game,reducer}.ts
 ```
 
-Mini Arcade is an evolving MVP. New game modes can be added as independent modules without coupling their gameplay logic.
+GitHub Pages 由 Actions 部署，发布前必须通过测试和生产构建。
