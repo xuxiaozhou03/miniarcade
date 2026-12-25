@@ -135,7 +135,27 @@ test('touch taps use the same selection and swap rules', async ({ browser }, tes
     await page.touchscreen.tap(adjacent.x, adjacent.y);
     await expect(status).toHaveAttribute('data-swaps', '1');
     await expect(status).toHaveAttribute('data-flow', 'ready');
-    await page.screenshot({ path: testInfo.outputPath('input-touch-swap.png'), fullPage: true });
+
+    const dragStart = await cellPoint(status, 1, 1);
+    const dragEnd = await cellPoint(status, 1, 2);
+    await page.locator('canvas').evaluate((canvas, points) => {
+      const base = {
+        pointerId: 1, pointerType: 'touch', isPrimary: true,
+        button: 0, buttons: 1, bubbles: true, cancelable: true,
+      };
+      canvas.dispatchEvent(new PointerEvent('pointerdown', {
+        ...base, clientX: points.start.x, clientY: points.start.y,
+      }));
+      canvas.dispatchEvent(new PointerEvent('pointermove', {
+        ...base, clientX: points.end.x, clientY: points.end.y,
+      }));
+      canvas.dispatchEvent(new PointerEvent('pointerup', {
+        ...base, buttons: 0, clientX: points.end.x, clientY: points.end.y,
+      }));
+    }, { start: dragStart, end: dragEnd });
+    await expect(status).toHaveAttribute('data-swaps', '2');
+    await expect(status).toHaveAttribute('data-flow', 'ready');
+    await page.screenshot({ path: testInfo.outputPath('input-touch-swap-and-drag.png'), fullPage: true });
   } finally {
     await context.close();
   }
