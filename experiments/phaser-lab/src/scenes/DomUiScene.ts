@@ -54,7 +54,7 @@ If you are unsure what to do next, use the highlighted target as a hint. You can
 
 This final paragraph exists to exercise scrolling. The content should continue beyond the visible viewport, wrap naturally at narrow widths, and keep the action buttons reachable without clipping. You can also navigate the buttons using the keyboard and assistive technology because these are native semantic controls.
           </div>
-          <div class="dom-ui-actions"><button class="dom-ui-button" data-action="resume">Resume</button></div>
+          <div class="dom-ui-actions"><button class="dom-ui-button" data-action="resume" autofocus>Resume</button></div>
         </section>
       </dialog>
     `;
