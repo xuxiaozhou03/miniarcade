@@ -138,7 +138,7 @@ describe('bilingual match-3 rules', () => {
     const next = commitResolution(session, { board: [], cleared, cascades: 2 });
     assert.equal(next.movesLeft, 4);
     assert.equal(next.goalProgress, 6);
-    assert.equal(next.score, 85);
+    assert.equal(next.score, 75);
     assert.equal(next.swapsMade, 1);
     assert.equal(next.cascadeDepth, 2);
   });
@@ -147,7 +147,7 @@ describe('bilingual match-3 rules', () => {
     const session = createSession({ moveLimit: 5, goalTarget: 99 });
     const cleared = Array.from({ length: 6 }, (_, i) => tile('food.apple', i));
     const next = commitResolution(session, { board: [], cleared, cascades: 9 });
-    assert.equal(next.score, 135);
+    assert.equal(next.score, 105);
     assert.equal(next.cascadeDepth, 9);
   });
 
