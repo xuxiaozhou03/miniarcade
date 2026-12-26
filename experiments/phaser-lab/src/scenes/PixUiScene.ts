@@ -181,7 +181,9 @@ export class PixUiScene extends Phaser.Scene {
           },
         });
         if (row === 0 && col === 0) {
-          tile.node.onLayout = rect => {
+          const previousTileLayout = tile.node.onLayout;
+          tile.node.onLayout = (rect, depth) => {
+            previousTileLayout?.(rect, depth);
             if (!status) return;
             status.dataset.firstTileX = String(rect.x + rect.width / 2);
             status.dataset.firstTileY = String(rect.y + rect.height / 2);
