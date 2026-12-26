@@ -1,0 +1,78 @@
+# P6：RexBoard Match-3 棋盘能力验证
+
+> 状态：第一轮技术验证通过；视觉复核发现的居中问题已提交修复，等待修复版跨浏览器证据复核。不是最终选型结论。
+
+## 研究问题
+
+验证 RexBoard 是否能为 Phaser 4.3.0 的 Match-3/棋盘类玩法提供可用的棋盘模型、坐标系统、棋子管理、输入事件和匹配辅助能力；同时确认 API、类型声明、生命周期和布局方面的真实边界。
+
+## 环境与依赖
+
+- Phaser：4.3.0
+- Rex 插件包：phaser4-rex-plugins 4.2.0（项目 lockfile 固定）
+- 上游项目：rexrainbow/phaser3-rex-notes
+- 已固定上游 Skills 来源 commit：a7f6fc8c5ca0e0f325ad896c2cfddd517dcb30a3
+- 本实验通过独立实验场景接入 `board-plugin.js`，没有把 RexBoard 引入游戏产品代码。
+
+## 研究内容与结果
+
+| 能力 | 实际验证 | 第一轮结果 |
+|---|---|---|
+| 棋盘创建 | 创建 8×8 Board，管理 64 个棋子 | 通过 |
+| 坐标换算 | tile/world 坐标换算与回读 | 通过 |
+| 棋子管理 | addChess、swapChess、gridAlign、chessToTileXYZ | 通过 |
+| 匹配检测 | 横向/纵向三连、四连重叠窗口 | 通过 |
+| 匹配规则 | wildcard 与连通分组 | 通过 |
+| 输入 | setInteractive、tiledown | 通过 |
+| 生命周期 | Scene shutdown 时销毁 Match helper，Board 销毁事件可观察 | 通过 |
+| 浏览器 | Chromium、Firefox、WebKit | 第一轮 CI 通过 |
+
+## 已发现的 API 和设计边界
+
+1. Match 的运行时方法与 TypeScript 声明并非完全一致；部分运行时存在的方法未在类型声明中暴露。调用前需要检查锁定版本的声明与实现，必要时建立窄范围适配层，不应把整个插件随意转成 any。
+2. `anyMatch()` 的返回语义不能按布尔值直觉使用；应以当前锁定版本源码和实测为准。
+3. 匹配回调的结果对象可能复用。若需要跨回调保存坐标，必须在回调内部复制。
+4. 四连在 match(3) 时会产生两个重叠的三连窗口。游戏规则层必须自行决定窗口合并、棋子去重和消除顺序。
+5. 棋子数据交换与 GameObject 的世界坐标对齐是不同层次。交换棋子后，需要明确何时更新棋盘模型、何时对齐显示对象。
+6. 插件的 Board/Match 逻辑能力不等于完整 Match-3 玩法系统；消除、补位、连锁、动画时序、死局检测、洗牌、关卡目标和存档仍属于应用规则层或需另行验证。
+
+## 自动化与证据
+
+- 首轮集成：Run #51886308728，90/90 Playwright 测试通过，包含三个浏览器项目；TypeScript、Vite build、bundle report 通过。
+- Run 链接：https://github.com/xuxiaozhou03/miniarcade/actions/runs/51886308728
+- Artifact：phaser-lab-test-evidence（ID 17887923194）。
+- 首轮证据人工检查时，发现原测试只断言了由代码计算的布局边界，未验证实际棋盘格中心坐标。截图显示棋盘整体偏左约半个格宽。这是实际视觉缺陷，说明原几何断言不充分。
+- 已提交修复：将 RexBoard grid 的 x/y 从棋盘外边界调整为首格中心，并补充首格/末格 world 坐标断言。修复提交为 `77d3238cc958ecb2e09285afeb15ac6371a87960`，对应 CI 正在运行。修复版需在新 artifact 中复核截图后，才可标记视觉通过。
+
+## Skills 资产
+
+已从固定上游 commit vendoring 以下 RexBoard 专项 Skills/参考资料：
+- setup/factory
+- grids/coordinates
+- board/chess
+- match/puzzle
+
+目录：`.agents/skills/rexboard/`、`.agents/skills/rexboard-setup-and-factory/`、`.agents/skills/rexboard-grids-and-coordinates/`、`.agents/skills/rexboard-board-and-chess/`、`.agents/skills/rexboard-match-and-puzzle/`
+
+这些资料仅作为上游指导，不等于当前 npm 包的运行时保证。必须结合当前 lockfile、TypeScript declarations、插件源码和实验结果交叉核实。MIT 许可证文件已随 Skills 子集一并纳入仓库。
+
+## 初步选型意见
+
+RexBoard 值得作为 Match-3/棋盘类玩法的候选棋盘模型与坐标/匹配辅助库继续评估。它不能直接替代完整的 Match-3 规则层，也不能作为 UI 布局系统。当前仅有实验场景验证，不建议未经产品玩法验证就将其作为不可替换的核心架构依赖。
+
+## 未完成项
+
+- 修复版截图视觉复核和三个浏览器的实际几何证据。
+- 拖拽交换完整手势、动画期间输入锁、撤销/回滚和非法交换边界。
+- 多层棋盘、障碍格、空格、特殊棋子、连锁消除与 refill。
+- resize/方向切换后棋盘重新布局。
+- 大棋盘/高频匹配压力和内存/帧时分析。
+- Phaser 4.3.0 与未来 Phaser/Rex 插件版本兼容矩阵。
+- Skills 有/无对照、维护性和许可证的完整生态评估。
+
+## 下一步
+
+1. 完成修复版 Run #51886864998 的跨浏览器 E2E 和 artifact 复核。
+2. 扩展棋盘玩法实验：无效交换回滚、匹配后消除/补位、特殊格与连锁。
+3. 与不使用 RexBoard 的轻量自研逻辑棋盘对照维护成本和灵活性。
+4. 把证据和结论映射回 E02、E03、E09、E12、E14、E15 与 P01/P02/P05/P06/P14/P20。
