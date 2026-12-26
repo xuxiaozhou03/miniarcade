@@ -92,3 +92,11 @@ https://github.com/xuxiaozhou03/miniarcade/actions/runs/51801783875
 - 当前已验证触控 tap，但还未完成真实 touch drag / 多指第二指介入的跨浏览器验证。
 - 尚未接入真实三消消除、连锁、计分或资源扣除；本实验只验证输入与状态架构。
 - 游戏手柄/控制器、按键重映射、浏览器后台恢复和 Scene 重启后的旧异步回调仍需后续实验。
+
+
+## 跨浏览器回归补充（Run #51890050038）
+
+- 原有输入/状态核心用例在 Chromium、Firefox、WebKit 全部通过，涵盖 tap、drag、非法移动、取消、快速输入锁、暂停期间旧异步回调保护、键盘箭头+Enter、触控 tap。
+- Firefox pointer cancellation 测试已修正为在 viewport 内但棋盘外释放，避免把浏览器视口外 pointerup 当作通用行为前提。
+- 三浏览器全套回归 90/90 通过：[Run #51890050038](https://github.com/xuxiaozhou03/miniarcade/actions/runs/51890050038)。
+- 真实触屏 drag、多指第二指介入、手柄/重映射、后台恢复和真实设备仍未验证。
