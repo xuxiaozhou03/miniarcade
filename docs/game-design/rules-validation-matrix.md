@@ -14,12 +14,12 @@
 | 纵向匹配 | 连续 3+ 匹配 | vertical run test | 已编写，待 CI |
 | 四连/五连 | 整段消除 | long-run test（当前至少覆盖四连） | 部分覆盖 |
 | T/L 交叉 | 多个匹配组坐标并集去重 | overlap test | 已编写，待 CI |
-| 空格断线 | null 中断连续匹配 | 待补 | 未覆盖 |
+| 空格断线 | null 中断连续匹配 | gap-break test | 已编写，待 CI |
 | 初始棋盘 | 无立即匹配且至少一个合法步 | seeded board test | 已编写，待 CI |
 | 随机可复现 | 同 seed 产生相同棋盘/随机序列 | deterministic tests | 已编写，待 CI |
 | 重力与补位 | 棋子下落、空格补齐 | real match resolution test | 已编写，待 CI |
 | 连锁 | 补位后再次匹配并继续结算 | resolver 当前实现；需专门 fixture | 部分覆盖 |
-| 死局 | 检测无合法步并洗牌 | generator 有合法步校验；无独立 reshuffle API | 未完成 |
+| 死局 | 检测无合法步并洗牌，保留棋子实例 | deterministic reshuffle test | 已实现，待 CI |
 | 连锁上限 | 防止无限结算 | cascade guard | 已实现，待专项测试 |
 | 词汇数据 | conceptId 唯一，中英词面非空 | vocabulary validator | 已编写，待 CI |
 
@@ -32,6 +32,7 @@
 - `trySwap` 返回合法性、候选棋盘和匹配组，不在模块内部扣步数。
 - `resolveCascades` 处理消除、重力、补位和自动连锁；分数/关卡目标属于上层状态机。
 - 初始棋盘使用 seeded RNG，构建时排除即时三连并验证至少一个合法步。
+- 死局洗牌使用 seeded Fisher-Yates，保留棋子实例与词面语言，直到同时满足无即时匹配和至少一个合法步。
 
 ## 后续必须补齐
 
