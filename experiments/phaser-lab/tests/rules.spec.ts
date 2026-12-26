@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { foodVocabulary, validateVocabulary } from '../src/content/food-vocabulary.ts';
 import { areAdjacent, createBoard, findMatches, hasValidMove, matchedIndices, resolveCascades, reshuffleBoard, seededRandom, swapTiles, trySwap } from '../src/game/rules.ts';
 import type { Board, Tile } from '../src/game/types.ts';
+import { commitResolution, createSession, pauseSession, restartSession, resumeSession } from '../src/game/session.ts';
 
 const tile = (id: string, n: number, language: 'zh' | 'en' = 'zh'): Tile => ({ tileId: `tile-${n}`, conceptId: id, displayLanguage: language });
 const emptyBoard = (width = 8, height = 8): Board => Array.from({ length: width * height }, (_, i) => tile(`unique-${i}`, i));
@@ -129,6 +130,48 @@ describe('bilingual match-3 rules', () => {
     assert.ok(result.cleared.length >= 6);
     assert.deepEqual(findMatches(result.board), []);
     assert.deepEqual(result.board, resolveCascades(board, foodVocabulary, 252).board);
+  });
+
+  it('commits one move for a full cascade and updates score and target progress', () => {
+    const session = createSession({ moveLimit: 5, goalTarget: 8 });
+    const cleared = Array.from({ length: 6 }, (_, i) => tile('food.apple', i));
+    const next = commitResolution(session, { board: [], cleared, cascades: 2 });
+    assert.equal(next.movesLeft, 4);
+    assert.equal(next.goalProgress, 6);
+    assert.equal(next.score, 85);
+    assert.equal(next.swapsMade, 1);
+    assert.equal(next.cascadeDepth, 2);
+  });
+
+  it('does not consume a move for an invalid swap or while paused', () => {
+    const session = createSession({ moveLimit: 5, goalTarget: 8 });
+    assert.equal(commitResolution(session, { board: [], cleared: [], cascades: 0 }), session);
+    const paused = pauseSession(session);
+    assert.equal(paused.phase, 'paused');
+    assert.equal(commitResolution(paused, { board: [], cleared: [tile('a', 1)], cascades: 1 }), paused);
+    assert.equal(resumeSession(paused).phase, 'playing');
+  });
+
+  it('prioritizes victory when the target is reached on the final move', () => {
+    const session = { ...createSession({ moveLimit: 1, goalTarget: 3 }), goalProgress: 1 };
+    const won = commitResolution(session, { board: [], cleared: [tile('a', 1), tile('a', 2)], cascades: 1 });
+    assert.equal(won.phase, 'won');
+    assert.equal(won.movesLeft, 0);
+  });
+
+  it('enters failure only when the final move is used before reaching the goal', () => {
+    const session = createSession({ moveLimit: 1, goalTarget: 8 });
+    const lost = commitResolution(session, { board: [], cleared: [tile('a', 1)], cascades: 1 });
+    assert.equal(lost.phase, 'lost');
+    assert.equal(lost.movesLeft, 0);
+  });
+
+  it('keeps terminal sessions closed and restarts from a clean state', () => {
+    const session = createSession({ moveLimit: 1, goalTarget: 1 });
+    const won = commitResolution(session, { board: [], cleared: [tile('a', 1)], cascades: 1 });
+    assert.equal(pauseSession(won), won);
+    assert.equal(resumeSession(won), won);
+    assert.deepEqual(restartSession({ moveLimit: 1, goalTarget: 1 }), createSession({ moveLimit: 1, goalTarget: 1 }));
   });
 
   it('uses a repeatable seeded random sequence', () => {
