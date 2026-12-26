@@ -18,7 +18,7 @@
 | 初始棋盘 | 无立即匹配且至少一个合法步 | seeded board test | 已编写，待 CI |
 | 随机可复现 | 同 seed 产生相同棋盘/随机序列 | deterministic tests | 已编写，待 CI |
 | 重力与补位 | 棋子下落、空格补齐 | real match resolution test | 已编写，待 CI |
-| 连锁 | 补位后再次匹配并继续结算 | resolver 当前实现；需专门 fixture | 部分覆盖 |
+| 连锁 | 补位后再次匹配并继续结算 | seeded multi-cascade fixture | 已编写，待 CI |
 | 死局 | 检测无合法步并洗牌，保留棋子实例 | deterministic reshuffle test | 已实现，待 CI |
 | 连锁上限 | 防止无限结算 | cascade guard | 已实现，待专项测试 |
 | 词汇数据 | conceptId 唯一，中英词面非空 | vocabulary validator | 已编写，待 CI |
