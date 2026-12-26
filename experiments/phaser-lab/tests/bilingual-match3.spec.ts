@@ -32,7 +32,10 @@ test('bilingual match-3 prototype renders its 8x8 board and state explorer', asy
       return tiles.every((tile) => {
         const style = getComputedStyle(tile);
         context.font = style.font;
-        return context.measureText(tile.textContent ?? '').width <= tile.clientWidth - 4;
+        const label = tile.textContent ?? '';
+        const letterSpacing = Number.parseFloat(style.letterSpacing) || 0;
+        const renderedWidth = context.measureText(label).width + letterSpacing * Math.max(0, label.length - 1);
+        return renderedWidth <= tile.clientWidth - 4;
       });
     });
     expect(textFits).toBe(true);
