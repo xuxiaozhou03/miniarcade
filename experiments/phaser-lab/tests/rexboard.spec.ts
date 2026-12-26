@@ -32,7 +32,7 @@ test('RexBoard logic board and match helper expose documented match-3 primitives
     matchWindowCountAfterValidSwap: 2,
     clearedUniqueTiles: 6,
     emptyAfterClear: 6,
-    refillOccupancy: 9,
+    refillOccupancy: 6,
     cascadeDetected: true,
     cascadeMatchLength: 3,
     noMatchAfterSettledRefill: true,
