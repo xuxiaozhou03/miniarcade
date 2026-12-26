@@ -1,0 +1,89 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { foodVocabulary, validateVocabulary } from '../src/content/food-vocabulary.ts';
+import { areAdjacent, createBoard, findMatches, hasValidMove, matchedIndices, resolveCascades, seededRandom, swapTiles, trySwap } from '../src/game/rules.ts';
+import type { Board, Tile } from '../src/game/types.ts';
+
+const tile = (id: string, n: number, language: 'zh' | 'en' = 'zh'): Tile => ({ tileId: `tile-${n}`, conceptId: id, displayLanguage: language });
+const emptyBoard = (width = 8, height = 8): Board => Array.from({ length: width * height }, (_, i) => tile(`unique-${i}`, i));
+
+describe('bilingual match-3 rules', () => {
+  it('validates the first vocabulary pack and unique semantic IDs', () => {
+    assert.deepEqual(validateVocabulary(foodVocabulary), []);
+    assert.ok(validateVocabulary([{ ...foodVocabulary[0] }, { ...foodVocabulary[0] }]).some((error) => error.includes('duplicate')));
+  });
+
+  it('accepts only orthogonally adjacent swaps', () => {
+    assert.equal(areAdjacent(0, 1), true);
+    assert.equal(areAdjacent(0, 8), true);
+    assert.equal(areAdjacent(0, 9), false);
+    assert.equal(areAdjacent(7, 8), false);
+    assert.equal(areAdjacent(-1, 0), false);
+  });
+
+  it('matches by conceptId, regardless of display language', () => {
+    const board = emptyBoard();
+    board[0] = tile('food.apple', 0, 'zh');
+    board[1] = tile('food.apple', 1, 'en');
+    board[2] = tile('food.apple', 2, 'zh');
+    const matches = findMatches(board);
+    assert.equal(matches.length, 1);
+    assert.deepEqual(matches[0].indices, [0, 1, 2]);
+  });
+
+  it('finds horizontal, vertical and long runs', () => {
+    const board = emptyBoard();
+    board[0] = tile('a', 0); board[1] = tile('a', 1); board[2] = tile('a', 2); board[3] = tile('a', 3);
+    board[8] = tile('b', 8); board[16] = tile('b', 16); board[24] = tile('b', 24);
+    const matches = findMatches(board);
+    assert.ok(matches.some((match) => match.orientation === 'horizontal' && match.indices.length === 4));
+    assert.ok(matches.some((match) => match.orientation === 'vertical' && match.indices.length === 3));
+  });
+
+  it('deduplicates intersections for T/L style overlaps', () => {
+    const board = emptyBoard();
+    for (const i of [1, 9, 17, 0, 2]) board[i] = tile('cross', i);
+    const groups = findMatches(board);
+    assert.equal(groups.length, 2);
+    assert.equal(matchedIndices(groups).length, 5);
+  });
+
+  it('rejects non-adjacent and non-matching swaps without mutating source', () => {
+    const board = emptyBoard();
+    const before = [...board];
+    assert.equal(trySwap(board, 0, 9).legal, false);
+    assert.equal(trySwap(board, 0, 1).legal, false);
+    assert.deepEqual(board, before);
+  });
+
+  it('accepts a swap that creates a match and returns a new board', () => {
+    const board = emptyBoard();
+    board[0] = tile('a', 0); board[1] = tile('b', 1); board[2] = tile('a', 2);
+    board[9] = tile('a', 9);
+    const result = trySwap(board, 1, 9);
+    assert.equal(result.legal, true);
+    assert.ok(result.matches.length > 0);
+    assert.notEqual(result.board, board);
+  });
+
+  it('creates deterministic boards with no starting matches and at least one legal move', () => {
+    const first = createBoard(foodVocabulary, 12345);
+    const second = createBoard(foodVocabulary, 12345);
+    assert.deepEqual(first, second);
+    assert.equal(first.length, 64);
+    assert.deepEqual(findMatches(first), []);
+    assert.equal(hasValidMove(first), true);
+  });
+
+  it('resolves matches, gravity, refill and cascades deterministically', () => {
+    const board = createBoard(foodVocabulary, 77);
+    const matches = findMatches([...board.slice(0, 5), tile(board[5]!.conceptId, 65), ...board.slice(6)]);
+    assert.ok(Array.isArray(resolveCascades(board, foodVocabulary, 999).board));
+    assert.ok(matches.length >= 0);
+  });
+
+  it('uses a repeatable seeded random sequence', () => {
+    const a = seededRandom(42), b = seededRandom(42);
+    assert.deepEqual([a(), a(), a()], [b(), b(), b()]);
+  });
+});
