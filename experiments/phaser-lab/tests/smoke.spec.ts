@@ -29,6 +29,13 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await expect(status).toHaveText('Phaser 4.3.0 ready');
     await expect(canvas).toBeVisible();
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([320, 568]);
+    if (variant === 'pixui') {
+      const left = Number(await status.getAttribute('data-board-left'));
+      const width = Number(await status.getAttribute('data-board-width'));
+      expect(left).toBeGreaterThanOrEqual(-1);
+      expect(left + width).toBeLessThanOrEqual(321);
+      expect(Math.abs(left + width / 2 - 160)).toBeLessThanOrEqual(2);
+    }
     await page.screenshot({ path: testInfo.outputPath(`${variant}-compact-mobile.png`), fullPage: true });
 
     await page.setViewportSize({ width: 390, height: 844 });
