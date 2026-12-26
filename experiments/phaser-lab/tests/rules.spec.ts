@@ -132,6 +132,17 @@ describe('bilingual match-3 rules', () => {
     assert.deepEqual(result.board, resolveCascades(board, foodVocabulary, 252).board);
   });
 
+  it('enforces the configured cascade safety limit', () => {
+    const board = emptyBoard();
+    board[0] = tile('food.apple', 0);
+    board[1] = tile('food.apple', 1, 'en');
+    board[2] = tile('food.apple', 2);
+    assert.throws(
+      () => resolveCascades(board, foodVocabulary, 252, 8, 1),
+      /Cascade limit exceeded/,
+    );
+  });
+
   it('commits one move for a full cascade and updates score and target progress', () => {
     const session = createSession({ moveLimit: 5, goalTarget: 8 });
     const cleared = Array.from({ length: 6 }, (_, i) => tile('food.apple', i));
