@@ -129,3 +129,10 @@ https://github.com/xuxiaozhou03/miniarcade/actions/runs/51800635205
 - Run #112：5 个 Playwright 测试全部通过；CI 构建与 bundle 报告通过。Artifact：phaser-lab-test-evidence（667,752 bytes）。
 
 这轮回归也暴露出 DOM/Canvas 混合输入不是“盖一层 HTML 就自动安全”：必须明确规定 DOM 弹窗打开时的 Phaser 输入锁和关闭时的恢复时机。原生 dialog 负责语义和浏览器焦点行为，Phaser Input 锁负责游戏画布输入隔离。
+
+## Run #161 跨浏览器截图复审补充
+
+- Run：[Run #161](https://github.com/xuxiaozhou03/miniarcade/actions/runs/51876184396)，commit 35ba004f2490f05db551feb68dd3b716588ae275；Chromium、Firefox、WebKit 的基础 UI 候选测试均通过。
+- ChatGPT 审查本轮 artifact 的全部 123 张 PNG。Native、Rex UI、DOM/CSS 的主要视口和弹窗截图未见普遍性裁切或遮挡。
+- 新发现：PixUI 候选的移动端棋盘在右侧超出可视区域（Chromium、Firefox、WebKit 的 mobile 截图均可见；tablet portrait 也有右偏/溢出迹象）。这是当前实验页面的布局结果，不足以直接断言 PixUI 库本身无法实现响应式布局；需要检查 SceneMount、容器宽度和棋盘布局约束，再决定是 Demo 使用问题还是能力缺口。
+- 结论：四种方案的基础交互冒烟通过，不等于视觉验收全部通过；PixUI 移动端布局问题未关闭，最终架构仍不选型。

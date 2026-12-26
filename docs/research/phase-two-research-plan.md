@@ -133,19 +133,19 @@
 - [x] 第一阶段技术需求、设计模式与体验指南已作为第二阶段输入。
 - [x] P0：Phaser 官方基线初查与隔离实验工程建立。
 - [x] P0：基础构建、浏览器冒烟和 resize/viewport 验证曾通过；历史记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。
-- [x] P1：Phaser 原生、Rex UI、PixUI、DOM/CSS 四种方案完成第一轮共同任务对照和多视口自动化；复杂布局压力与最终选型仍未完成。
+- [x] P1：Phaser 原生、Rex UI、PixUI、DOM/CSS 四种方案完成第一轮共同任务对照和多视口自动化；Run #161 ChatGPT 视觉审查发现 PixUI 移动端棋盘右侧溢出，需继续定位 Demo 布局问题；复杂布局压力与最终选型仍未完成。
 - [x] P2：Run #122 构建和 9/9 Playwright 测试通过，覆盖鼠标、键盘、触控 tap、取消、快速输入和异步状态竞态。
 - [ ] P2：真实触控拖动、多指冲突、手柄、后台恢复和 Scene 重启边界。
 - [x] P3：第一轮动画、VFX、音频实验通过（Run #142，13/13）；结论为有条件通过，Scene shutdown/restart 音频生命周期、真实设备音质、后台恢复、性能压力和跨浏览器仍未验证。记录见 `experiments/phaser-lab/experiments/P3-animation-vfx-audio.md` 与 `P3-ci-and-runtime-audit.md`。
 - [x] P4：第一轮内容配置、JSON/SVG 加载、存档迁移/恢复、存储异常、资源重试、重复加载和 Scene shutdown/restart 生命周期自动化通过；Run #150 Playwright 26/26。结论为基础能力通过、设备/浏览器/性能边界仍待验证。报告见 `experiments/phaser-lab/experiments/P4-content-resources-progress.md`。
-- [ ] P5：Run #154 自动化通过，ChatGPT 审查本轮全部 41 张截图；320×568 提示文字裁切修复已双重验收通过。P5 整体仍待 Firefox/WebKit、真实设备、压力/长稳和产品性能预算验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
+- [x] P5：Run #161 跨浏览器 CI 81/81 通过（Chromium/Firefox/WebKit），ChatGPT 审查全部 123 张 PNG；P5 四视口截图通过。Firefox CI 需 PulseAudio 音频后端。真实设备、压力/长稳和产品性能预算仍未验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
 - [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
 - [ ] P6：Skills 有/无对照、依赖维护与许可证风险评估。
 
 ## 下一步执行顺序
 
 1. P3/P4 保留真实设备、跨浏览器、音频生命周期与性能边界为未验证项。
-2. P5 先增加 Firefox/WebKit 的独立基础兼容性验证，完成后获取本次 artifact 并执行 ChatGPT 证据审查；之后开展受控压力与长稳实验。
+2. P5 的 Firefox/WebKit 基础兼容性验证和 ChatGPT 证据审查已完成；下一步开展真实设备验证、受控压力与长稳实验，并定义目标设备性能预算。
 3. 并行推进 P6 Skills/生态库/许可证与维护性比较。
 4. 最终在能力地图中区分 Phaser 原生、生态补充、DOM/CSS/混合、自研、重大缺口和未验证项；阶段二完成后由用户审阅确认再进入第三阶段。
 
