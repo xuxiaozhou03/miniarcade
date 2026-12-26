@@ -41,6 +41,8 @@ jobs:
         run: |
           set -o pipefail
           npm run build:app 2>&1 | tee vite-build.log
+      - name: Run deterministic game-rule tests
+        run: npm run test:rules
       - run: npm run report:bundle
       - name: Start PulseAudio for Firefox Web Audio
         run: |
