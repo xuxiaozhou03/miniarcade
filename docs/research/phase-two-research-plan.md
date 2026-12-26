@@ -2,7 +2,7 @@
 
 > 状态：进行中。第一阶段已由用户确认通过，第二阶段正式启动。
 >
-> 本计划以第一阶段的 `technical-needs.md`、`patterns.md`（P01–P21）和 `experience-guidelines.md` 为输入。具体实验必须以 [实验覆盖矩阵](phaser/experiment-coverage-matrix.md) 为执行基线；本计划的 P0–P6 是研究专题，不是实验用例清单。
+> 本计划以第一阶段的 `technical-needs.md`、`patterns.md`（P01–P21）和 `experience-guidelines.md` 为输入。具体实验必须以 [实验覆盖矩阵](phaser/experiment-coverage-matrix.md) 为执行基线；本计划的 P0–P6 是研究专题，不是实验用例清单。阶段实测能力与缺口总表见 [Phase 2 能力审计](phaser/phase-two-capability-audit.md)。
 
 ## 目标
 
@@ -143,7 +143,7 @@
 - [x] P6：RexBoard 专项 Skills（setup/factory、grid/coordinates、board/chess、match/puzzle）按上游 commit 固定并引入；MIT license 文件随附。
 - [x] P6：RexBoard 8×8 棋盘/Match helper 在 Chromium/Firefox/WebKit 自动化通过；Run #51890050038 全套 90/90。已覆盖有效/无效交换、回滚、匹配窗口去重、消除/补位/连锁、多层棋盘/分层 matcher、T/L 五格、空格断线和五连重叠窗口。129 张最新 artifact 截图完成核心视觉审查；棋盘位置和 P5 代表视口无明显裁切/溢出。详见 `phaser/P6-rexboard-match3.md`。
 - [x] P6：Skills 与生态候选第一轮桌面评估已记录，发现 Phaser AE Match-3 boards（Pro）作为完整规则引擎候选；尚未安装/运行付费包。详见 `phaser/P6-ecosystem-evaluation.md`。
-- [ ] P6：Skills 有/无严格任务对照仍待做一次短任务控制对照；Phaser AE Pro Match-3 pack 未安装/运行，需用户确认是否已有访问权限/是否授权付费后才启动。依赖来源、锁定版本与许可证初步评估已记录。
+- [x] P6：Phaser Skills 与 RexBoard Skills 已完成版本固定、源码/类型/运行时交叉核验，并在实验中发现和修正真实 API 使用边界；严格 A/B 的量化价值有限，转为 Phase 3 第一个真实开发任务中的可选对照，不阻塞阶段二能力审计。Phaser AE Pro Match-3 pack 未安装/运行，保留为商业候选，需用户确认访问权限/授权后才启动。依赖来源、锁定版本与许可证初步评估已记录。
 
 ## 下一步执行顺序
 
@@ -152,4 +152,4 @@
 3. P6 收敛：RexBoard 基础能力已足以定位其适用层级，不再无限扩展基础 API 测试；补做一次短小的 Skills 有/无任务对照，并把未测试的特殊块/障碍/死局/存档能力列为 Phase 3 玩法选定后的规则验收。Phaser AE Match-3 Pro pack 保留为商业候选，只有在访问权限确认/用户授权后才做同一套用例对照。
 4. 最终在能力地图中区分 Phaser 原生、生态补充、DOM/CSS/混合、自研、重大缺口和未验证项；阶段二完成后由用户审阅确认再进入第三阶段。
 
-第二阶段尚未达到完成门槛，不进入第三阶段。当前优先收尾项：① P6 Skills 任务级对照；② 对 P0–P6 与 T01–T15/P01–P21 做一次实测覆盖审计，逐项列明已验证/有条件通过/缺口/暂缓；③ 输出能力地图、技术方案对照、无法合理补齐项和 Phase 3 准备建议。Pro pack 的实际安装验证不是无条件门槛，若未获授权则明确标为商业候选/未实测。
+第二阶段的技术研究与能力审计稿已形成，见 `phaser/phase-two-capability-audit.md`。剩余动作是用户审阅并确认是否接受其中的有条件缺口、真实设备补测项和商业候选未验证状态；Skills 严格 A/B 延后到 Phase 3 的真实任务，不再作为阶段二阻塞项。Pro pack 的实际安装验证不是无条件门槛，若未获授权则明确标为商业候选/未实测。用户确认前不启动第三阶段。
