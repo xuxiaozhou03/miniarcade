@@ -38,7 +38,7 @@ export class PixUiScene extends Phaser.Scene {
   private readonly onEscape = (): void => {
     if (this.activeModal) {
       this.activeModal.visible = false;
-      if (this.activeModal.internal.input) this.activeModal.internal.input.enabled = false;
+      this.setModalInputEnabled(false);
     }
     const status = document.querySelector<HTMLElement>('#lab-status');
     if (status) status.dataset.modal = 'closed';
@@ -64,6 +64,17 @@ export class PixUiScene extends Phaser.Scene {
     });
   }
 
+  private setModalInputEnabled(enabled: boolean): void {
+    for (const gameObject of this.children.list) {
+      const interactive = gameObject as Phaser.GameObjects.GameObject & {
+        input?: { enabled: boolean } | null;
+      };
+      if (interactive.depth >= 100 && interactive.input) {
+        interactive.input.enabled = enabled;
+      }
+    }
+  }
+
   private rebuild(): void {
     this.events.off('postupdate', this.onPostUpdate);
     this.activeScroll = undefined;
@@ -84,7 +95,6 @@ export class PixUiScene extends Phaser.Scene {
     const panelWidth = Math.min(320, this.scale.width - 40);
     const modal = this.mount.add(Modal, { width: this.scale.width, height: this.scale.height, backdropAlpha: 0.68, visible: false });
     this.activeModal = modal;
-    if (modal.internal.input) modal.internal.input.enabled = false;
     const modalPanel = modal.content.add(Container, {
       width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14, alignItems: 'center',
     });
@@ -98,12 +108,13 @@ export class PixUiScene extends Phaser.Scene {
       width: 112, height: 40, alignItems: 'center', justifyContent: 'center',
       onClick: () => {
         modal.visible = false;
-        if (modal.internal.input) modal.internal.input.enabled = false;
+        this.setModalInputEnabled(false);
         if (status) status.dataset.modal = 'closed';
       },
     });
     resume.add(Rectangle, { inset: 0, fillColor: 0x3d6da8 });
     resume.add(CanvasText, 'Resume', { width: 112, height: 40, textAlign: 'center', color: '#ffffff' });
+    this.setModalInputEnabled(false);
 
     const header = root.add(Container, {
       width: this.scale.width - 32, height: 40, direction: 'row',
@@ -114,7 +125,7 @@ export class PixUiScene extends Phaser.Scene {
       width: 80, height: 36, marginLeft: 'auto', alignItems: 'center', justifyContent: 'center',
       onClick: () => {
         modal.visible = true;
-        if (modal.internal.input) modal.internal.input.enabled = true;
+        this.setModalInputEnabled(true);
         if (status) status.dataset.modal = 'open';
       },
     });
