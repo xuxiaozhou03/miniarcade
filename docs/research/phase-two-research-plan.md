@@ -140,13 +140,15 @@
 - [x] P4：第一轮内容配置、JSON/SVG 加载、存档迁移/恢复、存储异常、资源重试、重复加载和 Scene shutdown/restart 生命周期自动化通过；Run #150 Playwright 26/26。结论为基础能力通过、设备/浏览器/性能边界仍待验证。报告见 `experiments/phaser-lab/experiments/P4-content-resources-progress.md`。
 - [x] P5：Run #161 跨浏览器 CI 81/81 通过（Chromium/Firefox/WebKit），ChatGPT 审查全部 123 张 PNG；P5 四视口截图通过。Firefox CI 需 PulseAudio 音频后端。真实设备、压力/长稳和产品性能预算仍未验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
 - [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
-- [ ] P6：Skills 有/无对照、依赖维护与许可证风险评估。
+- [x] P6：RexBoard 专项 Skills（setup/factory、grid/coordinates、board/chess、match/puzzle）按上游 commit 固定并引入；MIT license 文件随附。
+- [x] P6：RexBoard 8×8 棋盘/Match helper 基础能力在 Chromium/Firefox/WebKit 90/90 自动化通过；修复版 6 张截图经 ChatGPT 核心审查通过。详见 `phaser/P6-rexboard-match3.md`。
+- [ ] P6：Skills 有/无对照、依赖维护与许可证风险评估；复杂 Match-3 规则、生态替代方案比较。
 
 ## 下一步执行顺序
 
 1. P3/P4 保留真实设备、跨浏览器、音频生命周期与性能边界为未验证项。
 2. P5 的 Firefox/WebKit 基础兼容性验证和 ChatGPT 证据审查已完成；下一步开展真实设备验证、受控压力与长稳实验，并定义目标设备性能预算。
-3. 并行推进 P6 Skills/生态库/许可证与维护性比较。
+3. P6 继续：做 Match-3 规则边界实验（无效交换回滚、消除/补位、连锁）；随后开展 Phaser 官方 Skills 与 RexBoard Skills 的任务级有效性对照、依赖维护和许可证评估。
 4. 最终在能力地图中区分 Phaser 原生、生态补充、DOM/CSS/混合、自研、重大缺口和未验证项；阶段二完成后由用户审阅确认再进入第三阶段。
 
 第二阶段尚未达到完成门槛，不进入第三阶段。
