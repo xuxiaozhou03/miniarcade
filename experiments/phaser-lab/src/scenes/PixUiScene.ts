@@ -159,12 +159,8 @@ export class PixUiScene extends Phaser.Scene {
       status.dataset.boardY = String(boardTop + boardSize / 2);
       status.dataset.boardClicks ??= '0';
     }
-    const board = root.add(Button, {
+    const board = root.add(Container, {
       width: boardSize, height: boardSize, direction: 'column', gap: 5,
-      onClick: () => {
-        const current = Number(status?.dataset.boardClicks ?? '0');
-        if (status) status.dataset.boardClicks = String(current + 1);
-      },
     });
     board.node.onLayout = rect => {
       if (!status) return;
@@ -177,7 +173,14 @@ export class PixUiScene extends Phaser.Scene {
     for (let row = 0; row < 8; row++) {
       const line = board.add(Container, { width: boardSize, grow: 1, direction: 'row', gap: 5 });
       for (let col = 0; col < 8; col++) {
-        line.add(Rectangle, { grow: 1, fillColor: colors[(row * 3 + col * 5) % colors.length] });
+        const tile = line.add(Button, {
+          grow: 1,
+          onClick: () => {
+            const current = Number(status?.dataset.boardClicks ?? '0');
+            if (status) status.dataset.boardClicks = String(current + 1);
+          },
+        });
+        tile.add(Rectangle, { inset: 0, fillColor: colors[(row * 3 + col * 5) % colors.length] });
       }
     }
 
