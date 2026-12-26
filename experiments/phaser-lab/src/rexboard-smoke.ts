@@ -16,7 +16,7 @@ export function runRexBoardSmoke() {
     height: 8,
   });
   const matcher = new Match({ board, wildcard: '*' });
-  const runtimeMatcher = matcher as unknown as { clearSymbols(): void };
+  const runtimeMatcher = matcher as unknown as { clearSymbols(): void; destroy(): void };
 
   const result: Record<string, unknown> = {
     width: board.width,
@@ -67,7 +67,7 @@ export function runRexBoardSmoke() {
   result.wildcardMatchCount = wildcard.length;
   result.groupSize = matcher.group(0, 4).length;
 
-  matcher.destroy();
+  runtimeMatcher.destroy();
   board.destroy();
   return result;
 }
