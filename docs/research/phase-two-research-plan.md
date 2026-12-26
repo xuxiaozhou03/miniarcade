@@ -138,18 +138,18 @@
 - [ ] P2：真实触控拖动、多指冲突、手柄、后台恢复和 Scene 重启边界。
 - [x] P3：第一轮动画、VFX、音频实验通过（Run #142，13/13）；结论为有条件通过，Scene shutdown/restart 音频生命周期、真实设备音质、后台恢复、性能压力和跨浏览器仍未验证。记录见 `experiments/phaser-lab/experiments/P3-animation-vfx-audio.md` 与 `P3-ci-and-runtime-audit.md`。
 - [x] P4：第一轮内容配置、JSON/SVG 加载、存档迁移/恢复、存储异常、资源重试、重复加载和 Scene shutdown/restart 生命周期自动化通过；Run #150 Playwright 26/26。结论为基础能力通过、设备/浏览器/性能边界仍待验证。报告见 `experiments/phaser-lab/experiments/P4-content-resources-progress.md`。
-- [x] P5：Run #161 跨浏览器 CI 81/81 通过（Chromium/Firefox/WebKit），ChatGPT 审查全部 123 张 PNG；P5 四视口截图通过。Firefox CI 需 PulseAudio 音频后端。真实设备、压力/长稳和产品性能预算仍未验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
+- [x] P5：跨浏览器 CI（Chromium/Firefox/WebKit）已建立；最新全量 Run #51890050038 为 90/90 通过。此次 artifact 含 129 张 PNG，ChatGPT 完成核心场景视觉审查；P5 四视口 document 尺寸无页面溢出。RAF/heap 仅为 headless CI 观察值，真实设备、压力/长稳和产品性能预算仍未验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
 - [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
 - [x] P6：RexBoard 专项 Skills（setup/factory、grid/coordinates、board/chess、match/puzzle）按上游 commit 固定并引入；MIT license 文件随附。
-- [x] P6：RexBoard 8×8 棋盘/Match helper 基础能力在 Chromium/Firefox/WebKit 90/90 自动化通过；修复版 6 张截图经 ChatGPT 核心审查通过；模型层有效/无效交换、回滚、消除/补位/连锁、多层棋盘和分层 matcher 均有三浏览器自动化证据。详见 `phaser/P6-rexboard-match3.md`。
+- [x] P6：RexBoard 8×8 棋盘/Match helper 在 Chromium/Firefox/WebKit 自动化通过；Run #51890050038 全套 90/90。已覆盖有效/无效交换、回滚、匹配窗口去重、消除/补位/连锁、多层棋盘/分层 matcher、T/L 五格、空格断线和五连重叠窗口。129 张最新 artifact 截图完成核心视觉审查；棋盘位置和 P5 代表视口无明显裁切/溢出。详见 `phaser/P6-rexboard-match3.md`。
 - [x] P6：Skills 与生态候选第一轮桌面评估已记录，发现 Phaser AE Match-3 boards（Pro）作为完整规则引擎候选；尚未安装/运行付费包。详见 `phaser/P6-ecosystem-evaluation.md`。
-- [ ] P6：Skills 有/无严格任务对照、依赖维护与许可证完整评估；Match-3 官方 Pro pack 实际安装验证（需确认访问权限）。
+- [ ] P6：Skills 有/无严格任务对照仍待做一次短任务控制对照；Phaser AE Pro Match-3 pack 未安装/运行，需用户确认是否已有访问权限/是否授权付费后才启动。依赖来源、锁定版本与许可证初步评估已记录。
 
 ## 下一步执行顺序
 
 1. P3/P4 保留真实设备、跨浏览器、音频生命周期与性能边界为未验证项。
 2. P5 的 Firefox/WebKit 基础兼容性验证和 ChatGPT 证据审查已完成；下一步开展真实设备验证、受控压力与长稳实验，并定义目标设备性能预算。
-3. P6 继续：做障碍/空格/特殊块组合和更复杂 Match-3 边界；随后开展 Phaser 官方 Skills 与 RexBoard Skills 的严格任务级有效性对照、依赖维护和许可证评估。Phaser AE Match-3 Pro pack 作为候选记录，待访问权限确认后再做同一套规则用例对照。
+3. P6 收敛：RexBoard 基础能力已足以定位其适用层级，不再无限扩展基础 API 测试；补做一次短小的 Skills 有/无任务对照，并把未测试的特殊块/障碍/死局/存档能力列为 Phase 3 玩法选定后的规则验收。Phaser AE Match-3 Pro pack 保留为商业候选，只有在访问权限确认/用户授权后才做同一套用例对照。
 4. 最终在能力地图中区分 Phaser 原生、生态补充、DOM/CSS/混合、自研、重大缺口和未验证项；阶段二完成后由用户审阅确认再进入第三阶段。
 
-第二阶段尚未达到完成门槛，不进入第三阶段。
+第二阶段尚未达到完成门槛，不进入第三阶段。当前优先收尾项：① P6 Skills 任务级对照；② 对 P0–P6 与 T01–T15/P01–P21 做一次实测覆盖审计，逐项列明已验证/有条件通过/缺口/暂缓；③ 输出能力地图、技术方案对照、无法合理补齐项和 Phase 3 准备建议。Pro pack 的实际安装验证不是无条件门槛，若未获授权则明确标为商业候选/未实测。
