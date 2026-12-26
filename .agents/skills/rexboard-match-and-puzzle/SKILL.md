@@ -40,6 +40,9 @@ Read these only when needed:
 - Use `null` for empty/no symbol; use an explicit wildcard symbol for wildcard behavior.
 - Use `dirMask` to limit which board directions are checked.
 - Do not expect `Match` to animate, destroy, or spawn game objects.
+- In the evaluated `phaser4-rex-plugins@4.2.0` runtime, `anyMatch(pattern)` returns the first match result when a match exists, but returns the `Match` instance itself when no match exists. Use `result !== matcher` for the existence check; do not treat it as a boolean. Re-verify this behavior when upgrading the plugin.
+- Match callback result objects may be reused between callbacks. Copy tile coordinates inside the callback before retaining them.
+- A line of four can produce overlapping length-three match windows. Deduplicate tile coordinates or merge windows in the game-rule layer.
 
 ## Source File Map
 

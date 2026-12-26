@@ -29,10 +29,13 @@ matcher.match(3, (result) => {
 function wouldCreateMatch(chessA, chessB) {
   board.swapChess(chessA, chessB, true);
   matcher.refreshSymbols(readSymbol);
-  const ok = matcher.anyMatch(3);
+  const result = matcher.anyMatch(3);
+  // Runtime: anyMatch returns the first match result when found, but returns
+  // the Match instance itself when no match exists. Do not coerce it to boolean.
+  const hasMatch = result !== matcher;
   board.swapChess(chessA, chessB, true);
   matcher.refreshSymbols(readSymbol);
-  return ok;
+  return hasMatch;
 }
 ```
 

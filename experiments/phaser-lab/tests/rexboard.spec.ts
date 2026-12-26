@@ -23,6 +23,12 @@ test('RexBoard logic board and match helper expose documented match-3 primitives
     verticalMatchCount: 1,
     wildcardMatchCount: 1,
     groupSize: 3,
+    anyMatchFoundReturnIsResult: true,
+    anyMatchNotFoundReturnIsMatcher: true,
+    invalidSwapRejected: true,
+    invalidSwapRestored: true,
+    validSwapRecognized: true,
+    validSwapMatchLength: 3,
   });
 });
 test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser 4', async ({ page }, testInfo) => {

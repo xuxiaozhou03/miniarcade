@@ -67,6 +67,63 @@ export function runRexBoardSmoke() {
   result.wildcardMatchCount = wildcard.length;
   result.groupSize = matcher.group(0, 4).length;
 
+  // Match.anyMatch returns the first match result when found, but returns
+  // the Match instance itself when no match exists (runtime source behavior).
+  result.anyMatchFoundReturnIsResult = (matcher.anyMatch(3) as unknown) !== matcher;
+  runtimeMatcher.clearSymbols();
+  result.anyMatchNotFoundReturnIsMatcher = (matcher.anyMatch(3) as unknown) === matcher;
+
+  const swapBoard = new LogicBoard({
+    grid: {
+      gridType: 'quadGrid',
+      x: 0,
+      y: 0,
+      cellWidth: 40,
+      cellHeight: 40,
+      type: 'orthogonal',
+      dir: '4dir',
+    },
+    width: 3,
+    height: 3,
+  });
+  const swapPieces: Record<string, unknown>[][] = [];
+  for (let y = 0; y < 3; y++) {
+    swapPieces[y] = [];
+    for (let x = 0; x < 3; x++) {
+      const piece = { uid: `${x},${y}`, symbol: (x + y) % 2 === 0 ? 'A' : 'B' };
+      swapBoard.addChess(piece, x, y, 0, false);
+      swapPieces[y][x] = piece;
+    }
+  }
+  const swapMatcher = new Match({ board: swapBoard });
+  const readSymbol = (tileXY: { x: number; y: number }, targetBoard: typeof swapBoard) => {
+    const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0) as { symbol?: string } | null;
+    return piece?.symbol ?? null;
+  };
+  swapMatcher.refreshSymbols(readSymbol);
+  const invalidA = swapPieces[0][0];
+  const invalidB = swapPieces[0][1];
+  swapBoard.swapChess(invalidA, invalidB, false);
+  swapMatcher.refreshSymbols(readSymbol);
+  const invalidSwapFoundMatch = (swapMatcher.anyMatch(3) as unknown) !== swapMatcher;
+  swapBoard.swapChess(invalidA, invalidB, false);
+  swapMatcher.refreshSymbols(readSymbol);
+  const invalidAAfter = swapBoard.chessToTileXYZ(invalidA);
+  const invalidBAfter = swapBoard.chessToTileXYZ(invalidB);
+  result.invalidSwapRejected = !invalidSwapFoundMatch;
+  result.invalidSwapRestored = invalidAAfter?.x === 0 && invalidAAfter?.y === 0
+    && invalidBAfter?.x === 1 && invalidBAfter?.y === 0;
+
+  const validA = swapPieces[0][1];
+  const validB = swapPieces[1][1];
+  swapBoard.swapChess(validA, validB, false);
+  swapMatcher.refreshSymbols(readSymbol);
+  const validMatch = swapMatcher.anyMatch(3) as unknown;
+  result.validSwapRecognized = validMatch !== swapMatcher;
+  result.validSwapMatchLength = validMatch === swapMatcher ? 0 : (validMatch as { tileXY: unknown[] }).tileXY.length;
+
+  (swapMatcher as unknown as { destroy(): void }).destroy();
+  swapBoard.destroy();
   runtimeMatcher.destroy();
   board.destroy();
   return result;
