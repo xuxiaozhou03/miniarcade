@@ -141,14 +141,15 @@
 - [x] P5：Run #161 跨浏览器 CI 81/81 通过（Chromium/Firefox/WebKit），ChatGPT 审查全部 123 张 PNG；P5 四视口截图通过。Firefox CI 需 PulseAudio 音频后端。真实设备、压力/长稳和产品性能预算仍未验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
 - [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
 - [x] P6：RexBoard 专项 Skills（setup/factory、grid/coordinates、board/chess、match/puzzle）按上游 commit 固定并引入；MIT license 文件随附。
-- [x] P6：RexBoard 8×8 棋盘/Match helper 基础能力在 Chromium/Firefox/WebKit 90/90 自动化通过；修复版 6 张截图经 ChatGPT 核心审查通过；3×3 LogicBoard 的有效/无效交换、回滚与 anyMatch 返回语义也在三浏览器自动化中通过。详见 `phaser/P6-rexboard-match3.md`。
-- [ ] P6：Skills 有/无对照、依赖维护与许可证风险评估；复杂 Match-3 规则、生态替代方案比较。
+- [x] P6：RexBoard 8×8 棋盘/Match helper 基础能力在 Chromium/Firefox/WebKit 90/90 自动化通过；修复版 6 张截图经 ChatGPT 核心审查通过；模型层有效/无效交换、回滚、消除/补位/连锁、多层棋盘和分层 matcher 均有三浏览器自动化证据。详见 `phaser/P6-rexboard-match3.md`。
+- [x] P6：Skills 与生态候选第一轮桌面评估已记录，发现 Phaser AE Match-3 boards（Pro）作为完整规则引擎候选；尚未安装/运行付费包。详见 `phaser/P6-ecosystem-evaluation.md`。
+- [ ] P6：Skills 有/无严格任务对照、依赖维护与许可证完整评估；Match-3 官方 Pro pack 实际安装验证（需确认访问权限）。
 
 ## 下一步执行顺序
 
 1. P3/P4 保留真实设备、跨浏览器、音频生命周期与性能边界为未验证项。
 2. P5 的 Firefox/WebKit 基础兼容性验证和 ChatGPT 证据审查已完成；下一步开展真实设备验证、受控压力与长稳实验，并定义目标设备性能预算。
-3. P6 继续：做 Match-3 规则边界实验（无效交换回滚、消除/补位、连锁）；随后开展 Phaser 官方 Skills 与 RexBoard Skills 的任务级有效性对照、依赖维护和许可证评估。
+3. P6 继续：做障碍/空格/特殊块组合和更复杂 Match-3 边界；随后开展 Phaser 官方 Skills 与 RexBoard Skills 的严格任务级有效性对照、依赖维护和许可证评估。Phaser AE Match-3 Pro pack 作为候选记录，待访问权限确认后再做同一套规则用例对照。
 4. 最终在能力地图中区分 Phaser 原生、生态补充、DOM/CSS/混合、自研、重大缺口和未验证项；阶段二完成后由用户审阅确认再进入第三阶段。
 
 第二阶段尚未达到完成门槛，不进入第三阶段。
