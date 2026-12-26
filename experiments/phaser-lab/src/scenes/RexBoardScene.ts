@@ -75,7 +75,7 @@ export class RexBoardScene extends Phaser.Scene {
     const pieceB = chess[2][1];
     board.swapChess(pieceA, pieceB, false);
     matcher.refreshSymbols((tileXY, targetBoard) => {
-      const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0);
+      const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0) as Phaser.GameObjects.GameObject & { getData(key: string): unknown };
       return piece?.getData('symbol') ?? null;
     });
     const matches: string[][] = [];
