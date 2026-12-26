@@ -12,6 +12,7 @@ if (variant && status) status.style.display = 'none';
 async function boot(): Promise<void> {
   let selectedScene: any = LabScene;
   let rexPlugin: any;
+  let rexBoardPlugin: any;
 
   switch (variant) {
     case 'native':
@@ -36,6 +37,10 @@ async function boot(): Promise<void> {
     case 'content-resource':
       selectedScene = (await import('./scenes/ContentResourceScene')).ContentResourceScene;
       break;
+    case 'rexboard':
+      selectedScene = (await import('./scenes/RexBoardScene')).RexBoardScene;
+      rexBoardPlugin = (await import('phaser4-rex-plugins/plugins/board-plugin.js')).default;
+      break;
   }
 
   const game = new Phaser.Game({
@@ -49,16 +54,19 @@ async function boot(): Promise<void> {
     },
     ...(variant === 'dom' ? { dom: { createContainer: true } } : {}),
     ...(audioMode === 'html5' ? { audio: { disableWebAudio: true } } : {}),
-    ...(rexPlugin ? {
+    ...(rexPlugin || rexBoardPlugin ? {
       plugins: {
-        scene: [{ key: 'rexUI', plugin: rexPlugin, mapping: 'rexUI' }],
+        scene: [
+          ...(rexPlugin ? [{ key: 'rexUI', plugin: rexPlugin, mapping: 'rexUI' }] : []),
+          ...(rexBoardPlugin ? [{ key: 'rexBoard', plugin: rexBoardPlugin, mapping: 'rexBoard' }] : []),
+        ],
       },
     } : {}),
     scene: [selectedScene],
   });
 
   game.events.once(Phaser.Core.Events.READY, () => {
-    if (status) status.textContent = 'Phaser 4.3.0 ready';
+    if (status && variant !== 'rexboard') status.textContent = 'Phaser 4.3.0 ready';
   });
   window.addEventListener('beforeunload', () => game.destroy(true), { once: true });
 }
