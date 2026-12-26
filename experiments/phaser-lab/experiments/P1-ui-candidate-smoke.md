@@ -134,5 +134,13 @@ https://github.com/xuxiaozhou03/miniarcade/actions/runs/51800635205
 
 - Run：[Run #161](https://github.com/xuxiaozhou03/miniarcade/actions/runs/51876184396)，commit 35ba004f2490f05db551feb68dd3b716588ae275；Chromium、Firefox、WebKit 的基础 UI 候选测试均通过。
 - ChatGPT 审查本轮 artifact 的全部 123 张 PNG。Native、Rex UI、DOM/CSS 的主要视口和弹窗截图未见普遍性裁切或遮挡。
-- 新发现：PixUI 候选的移动端棋盘在右侧超出可视区域（Chromium、Firefox、WebKit 的 mobile 截图均可见；tablet portrait 也有右偏/溢出迹象）。这是当前实验页面的布局结果，不足以直接断言 PixUI 库本身无法实现响应式布局；需要检查 SceneMount、容器宽度和棋盘布局约束，再决定是 Demo 使用问题还是能力缺口。
+- Run #164 复验：PixUI 的移动端棋盘溢出已修复。根因是行容器没有显式宽度，交叉轴内容按 intrinsic size 居中；为行设置 boardSize 后，320×568、390×844、768×1024、1280×800 的实际截图均居中且未越界。另将每个 tile 改为独立 Button，避免把整个 board 当作单一 hit zone。
 - 结论：四种方案的基础交互冒烟通过，不等于视觉验收全部通过；PixUI 移动端布局问题未关闭，最终架构仍不选型。
+## Run #164 PixUI 布局与输入问题闭环
+
+- Run：[Run #164](https://github.com/xuxiaozhou03/miniarcade/actions/runs/51881313974)，commit 9d317b91d0886273d8044f7fc344fdc227442d81；三浏览器 81/81 通过。
+- 修复布局：PixUI root 使用明确 viewport 尺寸；每一行显式设置 boardSize 宽度，避免行容器以 intrinsic width 居中导致棋盘整体右移；每个 tile 改为独立 Button，点击逻辑绑定到可见 tile，而不是父级透明区域。
+- 新增自动化几何断言：320×568、390×844、768×1024 棋盘边界在 viewport 内且水平居中；Playwright 从实际首个 tile 的 resolved rect 获取点击位置。
+- Modal 关闭时显式禁用 modal depth subtree 的 Phaser input zones，打开时恢复，避免隐藏 modal 的 hit zone 拦截底层输入。
+- ChatGPT 审查 Run #164 全部 123 张 PNG；PixUI 320×568 / 390×844 / 768×1024 / 1280×800 及弹窗、滚动截图均未见明显越界、遮挡或 Resume 控件裁切。
+- 结论：本轮 PixUI 演示布局与基础点击/弹窗交互闭环通过；仍需复杂 UI 组合压力和不同设备密度验证，不能据此断言 PixUI 的全部布局能力已覆盖。

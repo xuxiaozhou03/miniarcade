@@ -133,7 +133,7 @@
 - [x] 第一阶段技术需求、设计模式与体验指南已作为第二阶段输入。
 - [x] P0：Phaser 官方基线初查与隔离实验工程建立。
 - [x] P0：基础构建、浏览器冒烟和 resize/viewport 验证曾通过；历史记录见 `experiments/phaser-lab/experiments/P0-smoke.md`。
-- [x] P1：Phaser 原生、Rex UI、PixUI、DOM/CSS 四种方案完成第一轮共同任务对照和多视口自动化；Run #161 ChatGPT 视觉审查发现 PixUI 移动端棋盘右侧溢出，需继续定位 Demo 布局问题；复杂布局压力与最终选型仍未完成。
+- [x] P1：Phaser 原生、Rex UI、PixUI、DOM/CSS 四种方案完成第一轮共同任务对照和多视口自动化；Run #164 修复并双验收 PixUI 移动端棋盘溢出，复杂布局压力与最终选型仍未完成。
 - [x] P2：Run #122 构建和 9/9 Playwright 测试通过，覆盖鼠标、键盘、触控 tap、取消、快速输入和异步状态竞态。
 - [ ] P2：真实触控拖动、多指冲突、手柄、后台恢复和 Scene 重启边界。
 - [x] P3：第一轮动画、VFX、音频实验通过（Run #142，13/13）；结论为有条件通过，Scene shutdown/restart 音频生命周期、真实设备音质、后台恢复、性能压力和跨浏览器仍未验证。记录见 `experiments/phaser-lab/experiments/P3-animation-vfx-audio.md` 与 `P3-ci-and-runtime-audit.md`。
