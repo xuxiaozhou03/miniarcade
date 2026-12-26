@@ -16,8 +16,9 @@ export function runRexBoardSmoke() {
     height: 8,
   });
   const matcher = new Match({ board, wildcard: '*' });
+  const runtimeMatcher = matcher as unknown as { clearSymbols(): void };
 
-  const result = {
+  const result: Record<string, unknown> = {
     width: board.width,
     height: board.height,
     containsLastCell: board.contains(7, 7),
@@ -30,15 +31,15 @@ export function runRexBoardSmoke() {
   matcher.setSymbol(0, 0, 'A');
   matcher.setSymbol(1, 0, 'A');
   matcher.setSymbol(2, 0, 'A');
-  const three = [];
-  matcher.match(3, match => three.push(match.tileXY.map(({ x, y }) => `${x},${y}`)));
+  const three: string[][] = [];
+  matcher.match(3, match => { three.push(match.tileXY.map(({ x, y }) => `${x},${y}`)); });
   result.threeMatchCount = three.length;
   result.threeMatch = three[0];
 
-  matcher.clearSymbols();
+  runtimeMatcher.clearSymbols();
   for (let x = 0; x < 4; x++) matcher.setSymbol(x, 2, 'B');
-  const fourWindows = [];
-  const resultRefs = [];
+  const fourWindows: string[][] = [];
+  const resultRefs: unknown[] = [];
   matcher.match(3, match => {
     resultRefs.push(match);
     fourWindows.push(match.tileXY.map(({ x, y }) => `${x},${y}`));
@@ -50,10 +51,10 @@ export function runRexBoardSmoke() {
   matcher.clearSymbols();
   for (let y = 0; y < 3; y++) matcher.setSymbol(5, y, 'C');
   matcher.setDirMask(1, false);
-  result.noMatchReturnIsMatcher = matcher.anyMatch(3) === matcher;
+  result.noMatchReturnIsMatcher = (matcher.anyMatch(3) as unknown) === matcher;
   matcher.setDirMask(1, true);
   const vertical = [];
-  matcher.match(3, match => vertical.push(match.tileXY.map(({ x, y }) => `${x},${y}`)));
+  matcher.match(3, match => { vertical.push(match.tileXY.map(({ x, y }) => `${x},${y}`)); });
   result.verticalMatchCount = vertical.length;
 
   matcher.clearSymbols();
@@ -62,7 +63,7 @@ export function runRexBoardSmoke() {
   matcher.setSymbol(1, 4, '*');
   matcher.setSymbol(2, 4, 'D');
   const wildcard = [];
-  matcher.match(3, match => wildcard.push(match.tileXY.map(({ x, y }) => `${x},${y}`)));
+  matcher.match(3, match => { wildcard.push(match.tileXY.map(({ x, y }) => `${x},${y}`)); });
   result.wildcardMatchCount = wildcard.length;
   result.groupSize = matcher.group(0, 4).length;
 
