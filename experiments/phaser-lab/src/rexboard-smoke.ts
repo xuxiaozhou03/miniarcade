@@ -122,6 +122,42 @@ export function runRexBoardSmoke() {
   result.validSwapRecognized = validMatch !== swapMatcher;
   result.validSwapMatchLength = validMatch === swapMatcher ? 0 : (validMatch as { tileXY: unknown[] }).tileXY.length;
 
+  const matchWindows: string[][] = [];
+  swapMatcher.match(3, match => {
+    matchWindows.push(match.tileXY.map(({ x, y }) => `${x},${y}`));
+  });
+  result.matchWindowCountAfterValidSwap = matchWindows.length;
+  const clearTiles = [...new Set(matchWindows.flat())];
+  for (const key of clearTiles) {
+    const [x, y] = key.split(',').map(Number);
+    swapBoard.removeChess(null, x, y, 0, false);
+  }
+  swapMatcher.refreshSymbols(readSymbol);
+  const emptyAfterClear = [];
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      if (!swapBoard.tileXYZToChess(x, y, 0)) emptyAfterClear.push(`${x},${y}`);
+    }
+  }
+  result.clearedUniqueTiles = clearTiles.length;
+  result.emptyAfterClear = emptyAfterClear.length;
+
+  for (let x = 0; x < 3; x++) {
+    swapBoard.addChess({ uid: `cascade-${x}`, symbol: 'D' }, x, 2, 0, false);
+  }
+  swapMatcher.refreshSymbols(readSymbol);
+  const cascadeMatch = swapMatcher.anyMatch(3) as unknown;
+  result.refillOccupancy = 9 - emptyAfterClear.length + 3;
+  result.cascadeDetected = cascadeMatch !== swapMatcher;
+  result.cascadeMatchLength = cascadeMatch === swapMatcher ? 0 : (cascadeMatch as { tileXY: unknown[] }).tileXY.length;
+
+  for (let x = 0; x < 3; x++) {
+    swapBoard.removeChess(null, x, 2, 0, false);
+    swapBoard.addChess({ uid: `settled-${x}`, symbol: ['E', 'F', 'G'][x] }, x, 2, 0, false);
+  }
+  swapMatcher.refreshSymbols(readSymbol);
+  result.noMatchAfterSettledRefill = (swapMatcher.anyMatch(3) as unknown) === swapMatcher;
+
   (swapMatcher as unknown as { destroy(): void }).destroy();
   swapBoard.destroy();
   runtimeMatcher.destroy();
