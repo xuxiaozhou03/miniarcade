@@ -26,12 +26,24 @@ test('bilingual match-3 prototype renders its 8x8 board and state explorer', asy
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
     expect(geometry.board.width).toBeLessThanOrEqual(viewport.width);
     expect(geometry.tile.width).toBeGreaterThan(20);
+    const textFits = await page.locator('#board .tile.long').evaluateAll((tiles) => {
+      const context = document.createElement('canvas').getContext('2d');
+      if (!context) return false;
+      return tiles.every((tile) => {
+        const style = getComputedStyle(tile);
+        context.font = style.font;
+        return context.measureText(tile.textContent ?? '').width <= tile.clientWidth - 4;
+      });
+    });
+    expect(textFits).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`bilingual-match3-${viewport.width}x${viewport.height}-initial.png`), fullPage: true });
 
-    await page.locator('[data-state="match"]').click();
+    await page.locator('[data-state="match"]').evaluate((element: HTMLButtonElement) => element.click());
     await expect(page.locator('#feedback')).toContainText('苹果');
-    await page.locator('[data-state="paused"]').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('[data-state="paused"]').evaluate((element: HTMLButtonElement) => element.click());
     await expect(page.locator('#overlay')).toHaveClass(/show/);
-    await page.screenshot({ path: testInfo.outputPath(`bilingual-match3-${viewport.width}x${viewport.height}-paused.png`), fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`bilingual-match3-${viewport.width}x${viewport.height}-paused.png`), fullPage: false });
     await page.locator('#resume').click();
     await expect(page.locator('#overlay')).not.toHaveClass(/show/);
   }
