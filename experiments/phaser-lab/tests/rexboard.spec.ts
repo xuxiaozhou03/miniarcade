@@ -36,6 +36,11 @@ test('RexBoard logic board and match helper expose documented match-3 primitives
     cascadeDetected: true,
     cascadeMatchLength: 3,
     noMatchAfterSettledRefill: true,
+    layeredBoardChessCount: 12,
+    layerZeroAndOneOccupancyDistinct: true,
+    layerZeroMatchAbsent: true,
+    layerOneMatchDetected: true,
+    layerOneMatchLength: 3,
   });
 });
 test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser 4', async ({ page }, testInfo) => {

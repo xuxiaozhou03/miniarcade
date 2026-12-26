@@ -158,6 +158,52 @@ export function runRexBoardSmoke() {
   swapMatcher.refreshSymbols(readSymbol);
   result.noMatchAfterSettledRefill = (swapMatcher.anyMatch(3) as unknown) === swapMatcher;
 
+  const layeredBoard = new LogicBoard({
+    grid: {
+      gridType: 'quadGrid',
+      x: 0,
+      y: 0,
+      cellWidth: 40,
+      cellHeight: 40,
+      type: 'orthogonal',
+      dir: '4dir',
+    },
+    width: 3,
+    height: 3,
+  });
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      layeredBoard.addChess(
+        { uid: `ground-${x}-${y}`, symbol: (x + y) % 2 === 0 ? 'A' : 'B' },
+        x, y, 0, false
+      );
+    }
+  }
+  for (let x = 0; x < 3; x++) {
+    layeredBoard.addChess({ uid: `upper-${x}`, symbol: 'U' }, x, 0, 1, false);
+  }
+  const layerZeroPiece = layeredBoard.tileXYZToChess(1, 0, 0) as { uid?: string } | null;
+  const layerOnePiece = layeredBoard.tileXYZToChess(1, 0, 1) as { uid?: string } | null;
+  result.layeredBoardChessCount = layeredBoard.chessCount;
+  result.layerZeroAndOneOccupancyDistinct = Boolean(layerZeroPiece && layerOnePiece && layerZeroPiece.uid !== layerOnePiece.uid);
+  const layerZeroMatcher = new Match({ board: layeredBoard });
+  const layerOneMatcher = new Match({ board: layeredBoard });
+  layerZeroMatcher.refreshSymbols((tileXY, targetBoard) => {
+    const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0) as { symbol?: string } | null;
+    return piece?.symbol ?? null;
+  });
+  layerOneMatcher.refreshSymbols((tileXY, targetBoard) => {
+    const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 1) as { symbol?: string } | null;
+    return piece?.symbol ?? null;
+  });
+  result.layerZeroMatchAbsent = (layerZeroMatcher.anyMatch(3) as unknown) === layerZeroMatcher;
+  const layerOneMatch = layerOneMatcher.anyMatch(3) as unknown;
+  result.layerOneMatchDetected = layerOneMatch !== layerOneMatcher;
+  result.layerOneMatchLength = layerOneMatch === layerOneMatcher ? 0 : (layerOneMatch as { tileXY: unknown[] }).tileXY.length;
+
+  (layerZeroMatcher as unknown as { destroy(): void }).destroy();
+  (layerOneMatcher as unknown as { destroy(): void }).destroy();
+  layeredBoard.destroy();
   (swapMatcher as unknown as { destroy(): void }).destroy();
   swapBoard.destroy();
   runtimeMatcher.destroy();
