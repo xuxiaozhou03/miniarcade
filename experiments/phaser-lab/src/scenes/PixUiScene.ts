@@ -35,6 +35,7 @@ export class PixUiScene extends Phaser.Scene {
   private mount?: SceneMount;
   private activeScroll?: ScrollArea;
   private activeModal?: Modal;
+  private modalDepth?: number;
   private readonly onEscape = (): void => {
     if (this.activeModal) {
       this.activeModal.visible = false;
@@ -65,12 +66,13 @@ export class PixUiScene extends Phaser.Scene {
   }
 
   private setModalInputEnabled(enabled: boolean): void {
+    if (this.modalDepth === undefined) return;
     for (const gameObject of this.children.list) {
       const interactive = gameObject as Phaser.GameObjects.GameObject & {
         depth?: number;
         input?: { enabled: boolean } | null;
       };
-      if ((interactive.depth ?? 0) >= 100 && interactive.input) {
+      if ((interactive.depth ?? -1) >= this.modalDepth && interactive.input) {
         interactive.input.enabled = enabled;
       }
     }
@@ -96,6 +98,12 @@ export class PixUiScene extends Phaser.Scene {
     const panelWidth = Math.min(320, this.scale.width - 40);
     const modal = this.mount.add(Modal, { width: this.scale.width, height: this.scale.height, backdropAlpha: 0.68, visible: false });
     this.activeModal = modal;
+    const previousModalLayout = modal.node.onLayout;
+    modal.node.onLayout = (rect, depth) => {
+      previousModalLayout?.(rect, depth);
+      this.modalDepth = depth;
+      this.setModalInputEnabled(false);
+    };
     const modalPanel = modal.content.add(Container, {
       width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14, alignItems: 'center',
     });
@@ -115,8 +123,6 @@ export class PixUiScene extends Phaser.Scene {
     });
     resume.add(Rectangle, { inset: 0, fillColor: 0x3d6da8 });
     resume.add(CanvasText, 'Resume', { width: 112, height: 40, textAlign: 'center', color: '#ffffff' });
-    this.setModalInputEnabled(false);
-
     const header = root.add(Container, {
       width: this.scale.width - 32, height: 40, direction: 'row',
       alignItems: 'center',
