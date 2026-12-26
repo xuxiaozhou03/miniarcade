@@ -1,6 +1,6 @@
 # P4：内容、资源与进度管理实验报告
 
-> 状态：第一轮基础能力通过；平台与性能边界仍有条件/未验证项。
+> 状态：第一轮基础能力通过；Run #51890050038 的完整跨浏览器回归中，资源/存档场景在 Chromium、Firefox、WebKit 均通过；真实设备、后台恢复与压力边界仍未验证。
 > 环境：Phaser 4.3.0、TypeScript、Vite、Playwright、CI Chromium。
 > 最新证据：Run #150，commit `e88f6700c407d2ca6b12b5b1ee2554561aa4fa15`。
 
@@ -69,3 +69,10 @@ Run #150 同时通过：
 3. 定义目标设备/帧率后测启动时间、长帧、内存和资源压力。
 4. 增加跨浏览器执行策略；真实设备项目后续根据目标平台安排。
 5. 将 P4 未覆盖边界映射到最终能力/缺口总表，不把基础通过扩大解释为全面通过。
+
+
+## 跨浏览器回归补充（Run #51890050038）
+
+- 资源 JSON/SVG、配置校验、存档保存/恢复/迁移、损坏/不可用分类、资源重试、重复加载与 Scene restart 用例在 Chromium、Firefox、WebKit 全部通过。
+- 该次 Run 全套 90/90 Playwright 通过，详情见 [Run #51890050038](https://github.com/xuxiaozhou03/miniarcade/actions/runs/51890050038)。
+- 真实 iOS Safari/Android Chrome、后台/前台恢复、低存储/低内存和大批量资源压力仍未覆盖。
