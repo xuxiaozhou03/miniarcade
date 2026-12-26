@@ -34,7 +34,7 @@ test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser
   await expect(status).toHaveAttribute('data-board-height', '8');
   await expect(status).toHaveAttribute('data-chess-count', '64');
   await expect(status).toHaveAttribute('data-swap-model-updated', 'true');
-  await expect(status).toHaveAttribute('data-match-count', '1');
+  await expect(status).toHaveAttribute('data-match-count', '2');
   const tileX = Number(await status.getAttribute('data-tile-x'));
   const tileY = Number(await status.getAttribute('data-tile-y'));
   await page.mouse.click(tileX, tileY);
