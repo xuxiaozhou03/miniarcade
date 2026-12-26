@@ -141,7 +141,7 @@
 - [x] P5：Run #161 跨浏览器 CI 81/81 通过（Chromium/Firefox/WebKit），ChatGPT 审查全部 123 张 PNG；P5 四视口截图通过。Firefox CI 需 PulseAudio 音频后端。真实设备、压力/长稳和产品性能预算仍未验证。报告见 `experiments/phaser-lab/experiments/P5-quality-automation-performance.md`。
 - [x] P6：Phaser 官方 v4.3.0 Agent Skills 已固定版本并引入。
 - [x] P6：RexBoard 专项 Skills（setup/factory、grid/coordinates、board/chess、match/puzzle）按上游 commit 固定并引入；MIT license 文件随附。
-- [x] P6：RexBoard 8×8 棋盘/Match helper 基础能力在 Chromium/Firefox/WebKit 90/90 自动化通过；修复版 6 张截图经 ChatGPT 核心审查通过。详见 `phaser/P6-rexboard-match3.md`。
+- [x] P6：RexBoard 8×8 棋盘/Match helper 基础能力在 Chromium/Firefox/WebKit 90/90 自动化通过；修复版 6 张截图经 ChatGPT 核心审查通过；3×3 LogicBoard 的有效/无效交换、回滚与 anyMatch 返回语义也在三浏览器自动化中通过。详见 `phaser/P6-rexboard-match3.md`。
 - [ ] P6：Skills 有/无对照、依赖维护与许可证风险评估；复杂 Match-3 规则、生态替代方案比较。
 
 ## 下一步执行顺序

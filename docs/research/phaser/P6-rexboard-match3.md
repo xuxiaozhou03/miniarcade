@@ -35,12 +35,16 @@
 4. 四连在 match(3) 时会产生两个重叠的三连窗口。游戏规则层必须自行决定窗口合并、棋子去重和消除顺序。
 5. 棋子数据交换与 GameObject 的世界坐标对齐是不同层次。交换棋子后，需要明确何时更新棋盘模型、何时对齐显示对象。
 6. 插件的 Board/Match 逻辑能力不等于完整 Match-3 玩法系统；消除、补位、连锁、动画时序、死局检测、洗牌、关卡目标和存档仍属于应用规则层或需另行验证。
+7. 在锁定版本的运行时源码中，`anyMatch(pattern)` 返回首个匹配结果；未找到时返回 Match 实例自身。已在实验中分别断言命中/未命中两种分支，Skills recipe 已修正为 `result !== matcher`，而不是把返回值直接当布尔值。
+8. 通过 3×3 LogicBoard 验证了无效交换不会形成匹配、回滚后两枚棋子仍回到原坐标，以及有效交换能形成三连。该实验只验证模型层，不代表输入动画和完整消除流程已通过。
 
 ## 自动化与证据
 
 - 首轮集成：Run #51886308728，90/90 Playwright 测试通过，包含三个浏览器项目；TypeScript、Vite build、bundle report 通过。
-- Run 链接：https://github.com/xuxiaozhou03/miniarcade/actions/runs/51886308728
-- Artifact：phaser-lab-test-evidence（ID 17887923194）。
+- 修复视觉布局：Run #51886864998，90/90 Playwright 测试通过，包含三个浏览器项目；TypeScript、Vite build、bundle report 通过。
+- 交换语义扩展：Run #51887446016，90/90 Playwright 测试通过，包含三个浏览器项目；新增断言覆盖 anyMatch 命中/未命中返回语义、无效交换拒绝与回滚、有效交换识别。
+- Run 链接：https://github.com/xuxiaozhou03/miniarcade/actions/runs/51887446016
+- 最新 Artifact：phaser-lab-test-evidence（ID 17888621101）。
 - 首轮证据人工检查时，发现原测试只断言了由代码计算的布局边界，未验证实际棋盘格中心坐标。截图显示棋盘整体偏左约半个格宽。这是实际视觉缺陷，说明原几何断言不充分。
 - 已修复：将 RexBoard grid 的 x/y 从棋盘外边界调整为首格中心，并补充首格/末格 world 坐标断言。修复提交为 `77d3238cc958ecb2e09285afeb15ac6371a87960`。
 - 修复版 Run #51886864998：90/90 Playwright 测试通过（Chromium、Firefox、WebKit）；TypeScript、Vite build、bundle report 通过。Artifact ID `17887924176`。
@@ -64,7 +68,7 @@ RexBoard 值得作为 Match-3/棋盘类玩法的候选棋盘模型与坐标/匹�
 
 ## 未完成项
 
-- 更复杂的棋盘状态与 Match-3 规则边界：无效交换回滚、消除/补位、特殊格、连锁。
+- 更复杂的棋盘状态与 Match-3 规则边界：消除/补位、特殊格、连锁；当前仅完成模型层有效/无效交换和回滚。
 - 拖拽交换完整手势、动画期间输入锁、撤销/回滚和非法交换边界。
 - 多层棋盘、障碍格、空格、特殊棋子、连锁消除与 refill。
 - resize/方向切换后棋盘重新布局。
