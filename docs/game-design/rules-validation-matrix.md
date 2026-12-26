@@ -23,7 +23,7 @@
 | 连锁上限 | 防止无限结算 | cascade guard; capped score bonus test | 已编写，待本轮 CI |
 | 词汇数据 | conceptId 唯一，中英词面非空 | vocabulary validator | 已编写，待本轮 CI |
 
-| 单局状态机 | 合法交换扣步、目标计数、胜负优先级、暂停/恢复/重开 | session unit tests | 已编写，待本轮 CI |\n| 计分边界 | 连锁额外奖励最多计 3 档 | capped cascade bonus test | 已编写，待本轮 CI |\n| 配置边界 | 非法步数/目标配置拒绝创建单局 | session config validation tests | 已编写，待本轮 CI |\n\n## 当前实现边界
+| 单局状态机 | 合法交换扣步、目标计数、胜负优先级、暂停/恢复/重开 | session unit tests | 已编写，待本轮 CI |\n| 计分边界 | 每档 +25% 连锁乘数，最多叠加 3 档 | capped cascade multiplier test | 已编写，待本轮 CI |\n| 配置边界 | 非法步数/目标配置拒绝创建单局 | session config validation tests | 已编写，待本轮 CI |\n\n## 当前实现边界
 
 - 规则模块位于 `experiments/phaser-lab/src/game/`，不依赖 Phaser。
 - 匹配只依据 `conceptId`，不依据显示文字、语言或图标。
