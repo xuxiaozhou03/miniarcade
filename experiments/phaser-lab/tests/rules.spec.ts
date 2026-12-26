@@ -143,6 +143,20 @@ describe('bilingual match-3 rules', () => {
     assert.equal(next.cascadeDepth, 2);
   });
 
+  it('caps the cascade score bonus at three extra cascade steps', () => {
+    const session = createSession({ moveLimit: 5, goalTarget: 99 });
+    const cleared = Array.from({ length: 6 }, (_, i) => tile('food.apple', i));
+    const next = commitResolution(session, { board: [], cleared, cascades: 9 });
+    assert.equal(next.score, 135);
+    assert.equal(next.cascadeDepth, 9);
+  });
+
+  it('rejects invalid session configuration', () => {
+    assert.throws(() => createSession({ moveLimit: 0, goalTarget: 1 }), /moveLimit/);
+    assert.throws(() => createSession({ moveLimit: 1.5, goalTarget: 1 }), /moveLimit/);
+    assert.throws(() => createSession({ moveLimit: 1, goalTarget: 0 }), /goalTarget/);
+  });
+
   it('does not consume a move for an invalid swap or while paused', () => {
     const session = createSession({ moveLimit: 5, goalTarget: 8 });
     assert.equal(commitResolution(session, { board: [], cleared: [], cascades: 0 }), session);
