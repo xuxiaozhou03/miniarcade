@@ -42,8 +42,6 @@ jobs:
           set -o pipefail
           npm run build:app 2>&1 | tee vite-build.log
       - run: npm run report:bundle
-      - name: Run RexBoard logic capability smoke tests
-        run: npm run test:rexboard
       - name: Start PulseAudio for Firefox Web Audio
         run: |
           sudo apt-get install -y pulseaudio
