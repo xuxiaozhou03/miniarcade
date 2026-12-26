@@ -119,6 +119,18 @@ describe('bilingual match-3 rules', () => {
     assert.deepEqual(findMatches(result.board), []);
   });
 
+  it('resolves a deterministic second cascade after refill', () => {
+    const board = emptyBoard();
+    board[0] = tile('food.apple', 0);
+    board[1] = tile('food.apple', 1, 'en');
+    board[2] = tile('food.apple', 2);
+    const result = resolveCascades(board, foodVocabulary, 252);
+    assert.ok(result.cascades >= 2);
+    assert.ok(result.cleared.length >= 6);
+    assert.deepEqual(findMatches(result.board), []);
+    assert.deepEqual(result.board, resolveCascades(board, foodVocabulary, 252).board);
+  });
+
   it('uses a repeatable seeded random sequence', () => {
     const a = seededRandom(42), b = seededRandom(42);
     assert.deepEqual([a(), a(), a()], [b(), b(), b()]);
