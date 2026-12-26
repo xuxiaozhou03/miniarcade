@@ -17,7 +17,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: experiments/phaser-lab
@@ -29,7 +29,8 @@ jobs:
           cache: npm
           cache-dependency-path: experiments/phaser-lab/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: TypeScript check with captured diagnostics
         shell: bash
         run: |
