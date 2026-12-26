@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+
+test('bilingual match-3 prototype renders its 8x8 board and state explorer', async ({ page }, testInfo) => {
+  const viewports = [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1280, height: 800 },
+  ];
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto('/prototypes/bilingual-match3/index.html');
+    await expect(page.locator('.brand')).toContainText('词语消消乐');
+    await expect(page.locator('#board .tile')).toHaveCount(64);
+    await expect(page.locator('[data-state]')).toHaveCount(10);
+
+    const geometry = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      board: document.querySelector('.board-wrap')!.getBoundingClientRect().toJSON(),
+      tile: document.querySelector('.tile')!.getBoundingClientRect().toJSON(),
+    }));
+    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
+    expect(geometry.board.width).toBeLessThanOrEqual(viewport.width);
+    expect(geometry.tile.width).toBeGreaterThan(20);
+
+    await page.locator('[data-state="match"]').click();
+    await expect(page.locator('#feedback')).toContainText('苹果');
+    await page.locator('[data-state="paused"]').click();
+    await expect(page.locator('#overlay')).toHaveClass(/show/);
+    await page.screenshot({ path: testInfo.outputPath(`bilingual-match3-${viewport.width}x${viewport.height}-paused.png`), fullPage: true });
+    await page.locator('#resume').click();
+    await expect(page.locator('#overlay')).not.toHaveClass(/show/);
+  }
+  expect(errors).toEqual([]);
+});
