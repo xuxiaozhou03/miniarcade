@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { foodVocabulary, validateVocabulary } from '../src/content/food-vocabulary.ts';
-import { areAdjacent, createBoard, findMatches, hasValidMove, matchedIndices, resolveCascades, seededRandom, swapTiles, trySwap } from '../src/game/rules.ts';
+import { areAdjacent, createBoard, findMatches, hasValidMove, matchedIndices, resolveCascades, reshuffleBoard, seededRandom, swapTiles, trySwap } from '../src/game/rules.ts';
 import type { Board, Tile } from '../src/game/types.ts';
 
 const tile = (id: string, n: number, language: 'zh' | 'en' = 'zh'): Tile => ({ tileId: `tile-${n}`, conceptId: id, displayLanguage: language });
@@ -40,6 +40,23 @@ describe('bilingual match-3 rules', () => {
     assert.ok(matches.some((match) => match.orientation === 'vertical' && match.indices.length === 3));
   });
 
+  it('detects five-in-a-row as one full match', () => {
+    const board = emptyBoard();
+    for (let i = 0; i < 5; i++) board[i] = tile('five', i);
+    const matches = findMatches(board);
+    assert.ok(matches.some((match) => match.orientation === 'horizontal' && match.indices.length === 5));
+  });
+
+  it('treats empty cells as breaks in a match line', () => {
+    const board = emptyBoard();
+    board[0] = tile('gap', 0);
+    board[1] = tile('gap', 1);
+    board[2] = null;
+    board[3] = tile('gap', 3);
+    board[4] = tile('gap', 4);
+    assert.deepEqual(findMatches(board), []);
+  });
+
   it('deduplicates intersections for T/L style overlaps', () => {
     const board = emptyBoard();
     for (const i of [1, 9, 17, 0, 2]) board[i] = tile('cross', i);
@@ -64,6 +81,20 @@ describe('bilingual match-3 rules', () => {
     assert.equal(result.legal, true);
     assert.ok(result.matches.length > 0);
     assert.notEqual(result.board, board);
+  });
+
+  it('reshuffles a deterministic deadlock without losing tile instances', () => {
+    const board = Array.from({ length: 64 }, (_, i) => {
+      const x = i % 8;
+      const y = Math.floor(i / 8);
+      return tile(`concept.${(x + 2 * y) % 6}`, i, i % 2 ? 'en' : 'zh');
+    });
+    assert.deepEqual(findMatches(board), []);
+    assert.equal(hasValidMove(board), false);
+    const reshuffled = reshuffleBoard(board, 42);
+    assert.deepEqual(findMatches(reshuffled), []);
+    assert.equal(hasValidMove(reshuffled), true);
+    assert.deepEqual(reshuffled.map((entry) => entry!.tileId).sort(), board.map((entry) => entry!.tileId).sort());
   });
 
   it('creates deterministic boards with no starting matches and at least one legal move', () => {
