@@ -33,6 +33,13 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([390, 844]);
+    if (variant === 'pixui') {
+      const left = Number(await status.getAttribute('data-board-left'));
+      const width = Number(await status.getAttribute('data-board-width'));
+      expect(left).toBeGreaterThanOrEqual(-1);
+      expect(left + width).toBeLessThanOrEqual(391);
+      expect(Math.abs(left + width / 2 - 195)).toBeLessThanOrEqual(2);
+    }
     await page.screenshot({ path: testInfo.outputPath(`${variant}-mobile.png`), fullPage: true });
 
     if (variant === 'dom') {
@@ -81,6 +88,13 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await expect(status).toHaveAttribute('data-board-clicks', '1');
     await page.setViewportSize({ width: 768, height: 1024 });
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([768, 1024]);
+    if (variant === 'pixui') {
+      const left = Number(await status.getAttribute('data-board-left'));
+      const width = Number(await status.getAttribute('data-board-width'));
+      expect(left).toBeGreaterThanOrEqual(-1);
+      expect(left + width).toBeLessThanOrEqual(769);
+      expect(Math.abs(left + width / 2 - 384)).toBeLessThanOrEqual(2);
+    }
     await page.screenshot({ path: testInfo.outputPath(`${variant}-tablet-portrait.png`), fullPage: true });
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([1280, 800]);

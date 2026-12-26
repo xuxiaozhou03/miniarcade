@@ -74,7 +74,8 @@ export class PixUiScene extends Phaser.Scene {
     if (status) status.dataset.modal = 'closed';
 
     const root = this.mount.add(Container, {
-      inset: 16, direction: 'column', gap: 12, alignItems: 'center',
+      left: 16, top: 16, width: this.scale.width - 32, height: this.scale.height - 32,
+      direction: 'column', gap: 12, alignItems: 'center',
     });
 
     const panelWidth = Math.min(320, this.scale.width - 40);
@@ -134,6 +135,13 @@ export class PixUiScene extends Phaser.Scene {
         if (status) status.dataset.boardClicks = String(current + 1);
       },
     });
+    board.node.onLayout = rect => {
+      if (!status) return;
+      status.dataset.boardLeft = String(rect.x);
+      status.dataset.boardWidth = String(rect.width);
+      status.dataset.boardRight = String(rect.x + rect.width);
+    };
+
     const colors = [0x5d86c7, 0xd47a73, 0x6eb39b, 0xe0b96b];
     for (let row = 0; row < 8; row++) {
       const line = board.add(Container, { grow: 1, direction: 'row', gap: 5 });
