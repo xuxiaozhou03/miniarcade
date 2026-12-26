@@ -67,14 +67,21 @@ export class PixUiScene extends Phaser.Scene {
 
   private setModalInputEnabled(enabled: boolean): void {
     if (this.modalDepth === undefined) return;
+    let matched = 0;
     for (const gameObject of this.children.list) {
       const interactive = gameObject as Phaser.GameObjects.GameObject & {
         depth?: number;
         input?: { enabled: boolean } | null;
       };
       if ((interactive.depth ?? -1) >= this.modalDepth && interactive.input) {
+        matched++;
         interactive.input.enabled = enabled;
       }
+    }
+    const status = document.querySelector<HTMLElement>('#lab-status');
+    if (status) {
+      status.dataset.modalDepth = String(this.modalDepth);
+      status.dataset.modalInputZones = String(matched);
     }
   }
 
