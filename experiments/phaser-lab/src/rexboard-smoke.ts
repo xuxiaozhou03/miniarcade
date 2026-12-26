@@ -67,6 +67,27 @@ export function runRexBoardSmoke() {
   result.wildcardMatchCount = wildcard.length;
   result.groupSize = matcher.group(0, 4).length;
 
+  runtimeMatcher.clearSymbols();
+  [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]].forEach(([x, y]) => matcher.setSymbol(x, y, 'T'));
+  result.tShapeConnectedGroupSize = matcher.group(1, 1).length;
+
+  runtimeMatcher.clearSymbols();
+  [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]].forEach(([x, y]) => matcher.setSymbol(x, y, 'L'));
+  result.lShapeConnectedGroupSize = matcher.group(2, 1).length;
+
+  runtimeMatcher.clearSymbols();
+  matcher.setSymbol(0, 5, 'H');
+  matcher.setSymbol(1, 5, 'H');
+  matcher.setSymbol(3, 5, 'H');
+  result.emptyCellBreaksLine = (matcher.anyMatch(3) as unknown) === matcher;
+
+  runtimeMatcher.clearSymbols();
+  for (let x = 0; x < 5; x++) matcher.setSymbol(x, 6, 'F');
+  const fiveWindows: string[][] = [];
+  matcher.match(3, match => fiveWindows.push(match.tileXY.map(({ x, y }) => `${x},${y}`)));
+  result.fiveMatchWindowCount = fiveWindows.length;
+  result.fiveMatchUniqueTiles = new Set(fiveWindows.flat()).size;
+
   // Match.anyMatch returns the first match result when found, but returns
   // the Match instance itself when no match exists (runtime source behavior).
   result.anyMatchFoundReturnIsResult = (matcher.anyMatch(3) as unknown) !== matcher;
