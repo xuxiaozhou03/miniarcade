@@ -6,13 +6,13 @@
 
 | 规则/风险 | 预期行为 | 自动化证据 | 当前状态 |
 |---|---|---|---|
-| 语义身份 | 中英显示不同但 conceptId 相同，仍可匹配 | mixed-language match test | 已编写，待 CI |
-| 非相邻交换 | 拒绝且不修改棋盘 | adjacency + invalid swap tests | 已编写，待 CI |
-| 无匹配交换 | 回退原棋盘、不扣步数（步数由状态层处理） | invalid swap test | 已编写，待 CI |
+| 语义身份 | 中英显示不同但 conceptId 相同，仍可匹配 | mixed-language match test | 已编写，待本轮 CI |
+| 非相邻交换 | 拒绝且不修改棋盘 | adjacency + invalid swap tests（含跨行边缘） | 已编写，待本轮 CI |
+| 无匹配交换 | 回退原棋盘、不扣步数（步数由状态层处理） | invalid swap + session no-op tests | 已编写，待本轮 CI |
 | 合法交换 | 交换后形成 3+ 匹配 | legal swap test | 已编写，待 CI |
 | 横向匹配 | 连续 3+ 匹配 | horizontal run test | 已编写，待 CI |
 | 纵向匹配 | 连续 3+ 匹配 | vertical run test | 已编写，待 CI |
-| 四连/五连 | 整段消除 | long-run test（当前至少覆盖四连） | 部分覆盖 |
+| 四连/五连 | 整段消除 | four-cell and five-cell run tests | 已编写，待本轮 CI |
 | T/L 交叉 | 多个匹配组坐标并集去重 | overlap test | 已编写，待 CI |
 | 空格断线 | null 中断连续匹配 | gap-break test | 已编写，待 CI |
 | 初始棋盘 | 无立即匹配且至少一个合法步 | seeded board test | 已编写，待 CI |
@@ -20,10 +20,10 @@
 | 重力与补位 | 棋子下落、空格补齐 | real match resolution test | 已编写，待 CI |
 | 连锁 | 补位后再次匹配并继续结算 | seeded multi-cascade fixture | 已编写，待 CI |
 | 死局 | 检测无合法步并洗牌，保留棋子实例 | deterministic reshuffle test | 已实现，待 CI |
-| 连锁上限 | 防止无限结算 | cascade guard | 已实现，待专项测试 |
-| 词汇数据 | conceptId 唯一，中英词面非空 | vocabulary validator | 已编写，待 CI |
+| 连锁上限 | 防止无限结算 | cascade guard; capped score bonus test | 已编写，待本轮 CI |
+| 词汇数据 | conceptId 唯一，中英词面非空 | vocabulary validator | 已编写，待本轮 CI |
 
-## 当前实现边界
+| 单局状态机 | 合法交换扣步、目标计数、胜负优先级、暂停/恢复/重开 | session unit tests | 已编写，待本轮 CI |\n| 计分边界 | 连锁额外奖励最多计 3 档 | capped cascade bonus test | 已编写，待本轮 CI |\n| 配置边界 | 非法步数/目标配置拒绝创建单局 | session config validation tests | 已编写，待本轮 CI |\n\n## 当前实现边界
 
 - 规则模块位于 `experiments/phaser-lab/src/game/`，不依赖 Phaser。
 - 匹配只依据 `conceptId`，不依据显示文字、语言或图标。
