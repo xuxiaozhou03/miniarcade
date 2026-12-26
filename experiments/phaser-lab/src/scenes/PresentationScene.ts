@@ -267,15 +267,6 @@ export class PresentationScene extends Phaser.Scene {
   }
 
   private playSfx(): void {
-    // Resume synchronously from the actual Phaser input callback. Firefox can
-    // reject the manager's later body-level resume after Phaser cancels the
-    // canvas mousedown default action.
-    const context = (this.sound as unknown as { context?: AudioContext }).context;
-    if (context?.state === 'suspended') {
-      void context.resume().catch(error => {
-        if (this.status) this.status.dataset.audioResumeError = String(error);
-      });
-    }
     const accepted = this.sound.play('tone', { volume: 0.35 });
     if (this.status) this.status.dataset.playAccepted = String(accepted);
     this.writeAudioStatus();
