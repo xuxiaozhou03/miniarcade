@@ -67,9 +67,10 @@ export class PixUiScene extends Phaser.Scene {
   private setModalInputEnabled(enabled: boolean): void {
     for (const gameObject of this.children.list) {
       const interactive = gameObject as Phaser.GameObjects.GameObject & {
+        depth?: number;
         input?: { enabled: boolean } | null;
       };
-      if (interactive.depth >= 100 && interactive.input) {
+      if ((interactive.depth ?? 0) >= 100 && interactive.input) {
         interactive.input.enabled = enabled;
       }
     }
