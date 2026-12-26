@@ -59,9 +59,13 @@ test('tap, drag, invalid move and pointer cancellation have deterministic outcom
   const outsideStart = await cellPoint(status, 3, 0);
   await page.mouse.move(outsideStart.x, outsideStart.y);
   await page.mouse.down();
-  await page.mouse.move(500, 900, { steps: 5 });
+  // Release outside the board but inside the browser viewport. Moving beyond
+  // the viewport can suppress mouse-up delivery in Firefox and is not a
+  // deterministic way to test Phaser's outside-board cancellation path.
+  await page.mouse.move(380, 820, { steps: 5 });
   await page.mouse.up();
   await expect(status).toHaveAttribute('data-cancels', '2');
+  await expect(status).toHaveAttribute('data-gesture', 'idle');
   await page.screenshot({ path: testInfo.outputPath('input-cancelled-mobile.png'), fullPage: true });
 
   await page.setViewportSize({ width: 320, height: 568 });

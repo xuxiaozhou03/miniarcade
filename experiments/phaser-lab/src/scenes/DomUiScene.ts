@@ -64,11 +64,11 @@ This final paragraph exists to exercise scrolling. The content should continue b
     const modalElement = root.querySelector<HTMLDialogElement>('[data-modal]');
     const onModalClose = (): void => {
       root.classList.remove('modal-open');
+      // Restore game input synchronously with the dialog close event. Deferring
+      // this to the next animation frame creates a brief dead-input window.
+      this.input.enabled = true;
       const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
-      window.requestAnimationFrame(() => {
-        this.input.enabled = true;
-        pause?.focus();
-      });
+      window.requestAnimationFrame(() => pause?.focus());
       if (status) status.dataset.modal = 'closed';
     };
     const onModalKeyDown = (event: KeyboardEvent): void => {
