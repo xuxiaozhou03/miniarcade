@@ -10,6 +10,8 @@
     "build": "npm run check:types && npm run build:app",
     "preview": "vite preview --host 0.0.0.0",
     "test:e2e": "playwright test",
+    "test:rules": "node --experimental-strip-types --test tests/rules.spec.ts",
+    "test": "npm run test:rules && npm run test:e2e",
     "report:bundle": "node scripts/report-bundle-sizes.mjs"
   },
   "dependencies": {
