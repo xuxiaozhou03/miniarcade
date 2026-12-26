@@ -25,9 +25,9 @@ button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 <div id="feedback" class="feedback" aria-live="polite"><strong>准备好了吗？</strong> 点击棋块查看选中态；使用下方状态预览检查交换、消除、连锁和胜负反馈。</div>
 </section>
 <aside class="side">
-<h2>怎么玩 / HOW TO PLAY</h2><p>交换上下左右相邻的词块。三个或更多意思相同的词连成一线，就能消除。</p>
+<h2>怎么玩 / HOW TO PLAY</h2><p>正式玩法：交换上下左右相邻的词块。三个或更多意思相同的词连成一线，就能消除。</p>
 <div class="legend"><div><b>苹果</b><span>apple</span></div><div><b>面包</b><span>bread</span></div><div><b>牛奶</b><span>milk</span></div><div><b>香蕉</b><span>banana</span></div><div><b>米饭</b><span>rice</span></div><div><b>水</b><span>water</span></div></div>
-<p style="margin-top:14px">消除后会显示中英对应词。无效交换会回到原位，不扣步数。</p>
+<p style="margin-top:14px">当前原型以状态预览为主；下方按钮用于查看消除、无效回退和结算状态。</p>
 <button id="pause" style="width:100%">Ⅱ 暂停</button>
 </aside>
 </div>
@@ -45,7 +45,7 @@ const board=document.querySelector("#board"),feedback=document.querySelector("#f
 function render(){board.innerHTML="";tiles.forEach((t,i)=>{const b=document.createElement("button");const label=words[t.id][t.lang==="zh"?0:1];b.className="tile"+(label.length>4?" long":"")+(selected===i?" selected":"");b.type="button";b.setAttribute("role","gridcell");b.setAttribute("aria-label",words[t.id][0]+" "+words[t.id][1]);b.textContent=label;b.addEventListener("click",()=>choose(i));board.append(b)});document.querySelector("#moves").textContent=moves;document.querySelector("#score").textContent=score}
 function choose(i){if(paused)return;selected=selected===i?-1:i;feedback.innerHTML="<strong>已选中：</strong> "+words[tiles[i].id].join(" ↔ ")+"。此原型只展示选中态；交换与消除流程请使用下方状态预览。";render()}
 function setState(s){document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state===s)));selected=-1;
-const messages={ready:["准备好了吗？","选择一个词块，再选择相邻词块交换。相同意思的词连成三个即可消除。"],selected:["已选中：苹果 ↔ apple","选中状态使用金色描边和轻微缩放，不只依赖颜色。"],valid:["交换成功！","本次交换形成语义匹配，步数 -1；随后进入消除、重力和补位。"],invalid:["没有匹配，再试一次。","棋子回到原位，步数不扣；用轻微回弹明确表达操作未生效。"],match:["苹果 ↔ apple","消除集合按棋子坐标去重；横纵交叉只计一次。"],cascade:["连锁 ×2！","补位后再次形成匹配，自动继续结算，不额外扣步。"],paused:["游戏已暂停","棋盘输入关闭，当前局面和步数完整保留。"],won:["太棒了！本关完成","目标已达成。展示本局得分、剩余步数和继续/重玩入口。"],lost:["再试一次？","步数用完但目标未完成。重试会重置本局，不惩罚退出。"],reset:["新的一局","棋盘、步数、目标进度和分数已重置。"]};
+const messages={ready:["准备好了吗？","点击棋块查看选中态；使用下方状态预览检查交换、消除和胜负反馈。"],selected:["已选中：苹果 ↔ apple","选中状态使用金色描边和轻微缩放，不只依赖颜色。"],valid:["交换成功！","本次交换形成语义匹配，步数 -1；随后进入消除、重力和补位。"],invalid:["没有匹配，再试一次。","棋子回到原位，步数不扣；用轻微回弹明确表达操作未生效。"],match:["苹果 ↔ apple","消除集合按棋子坐标去重；横纵交叉只计一次。"],cascade:["连锁 ×2！","补位后再次形成匹配，自动继续结算，不额外扣步。"],paused:["游戏已暂停","棋盘输入关闭，当前局面和步数完整保留。"],won:["太棒了！本关完成","目标已达成。展示本局得分、剩余步数和继续/重玩入口。"],lost:["再试一次？","步数用完但目标未完成。重试会重置本局，不惩罚退出。"],reset:["新的一局","棋盘、步数、目标进度和分数已重置。"]};
 feedback.innerHTML="<strong>"+messages[s][0]+"</strong> "+messages[s][1];render();
 if(["paused","won","lost"].includes(s)){paused=s==="paused";showDialog(s)}else{paused=false;overlay.classList.remove("show")}
 }
