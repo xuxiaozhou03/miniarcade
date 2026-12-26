@@ -91,6 +91,8 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await page.keyboard.press('Escape');
     await expect(status).toHaveAttribute('data-modal', 'closed');
     if (variant === 'dom') await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+    await page.mouse.move(0, 0);
+    await page.mouse.move(boardX, boardY);
     await page.mouse.click(boardX, boardY);
     await expect(status).toHaveAttribute('data-board-clicks', '1');
     await page.setViewportSize({ width: 768, height: 1024 });
