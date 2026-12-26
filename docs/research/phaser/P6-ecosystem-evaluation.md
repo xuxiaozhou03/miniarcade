@@ -1,6 +1,6 @@
 # P6：Phaser Skills 与 Match-3 生态候选评估
 
-> 状态：桌面研究完成第一轮；候选方案未全部安装/运行。此文档用于筛选下一轮实验，不代表已采用。
+> 状态：Phaser/Rex Skills 和 RexBoard 完成第一轮研究与三浏览器基础验证；Run #51890050038 的 90/90 跨浏览器回归通过。Phaser AE Pro Match-3 pack 仍为文档层候选，未安装/运行，不代表已采用。
 
 ## 1. 研究问题
 
@@ -27,7 +27,7 @@
 
 本次运行验证发现 upstream Match recipe 对 `anyMatch()` 的返回值使用不够严谨：在当前 `phaser4-rex-plugins@4.2.0` 运行时，匹配成功时返回首个 Match result，未匹配时返回 Match 实例自身。直接将结果当布尔值会把未匹配误判为成功。另有匹配回调结果复用、四连重叠窗口等边界。
 
-已将这些实测边界补充到仓库内 RexBoard Skills。结论：专项 Skills 有价值，但必须固定版本、核对实现并允许项目本地修订，不能原样信任上游 recipe。
+已将这些实测边界补充到仓库内 RexBoard Skills。结论：专项 Skills 有价值，但必须固定版本、核对实现并允许项目本地修订，不能原样信任上游 recipe。最新跨浏览器回归还验证了 T/L 五格分组、空格断线和五连重叠窗口去重，说明这些 recipe 可指导起步，但边界仍需测试覆盖。
 
 ### Skills 有/无对照：当前状态
 
@@ -66,10 +66,10 @@ Phaser AE 官方定价页当前列出 Pro 为 $20/月，包含所有 Pro expansi
 - 若自研规则：建议规则模型使用纯 TypeScript、可 headless 测试、固定 seed；Phaser 只负责显示与动画。RexBoard 是否保留应由它在模型层带来的净收益决定，而不是因为已经接入就强行采用。
 - 不建议把 RexBoard + AE Match-3 同时作为同一棋盘的双重状态源。
 
-## 5. 下一步实验
+## 5. 当前收敛结论与下一步
 
-1. 完成当前 RexBoard 多层棋盘/分层 Match helper 测试。
-2. 建立一组 Match-3 规则验收用例：合法/非法交换、四连/L/T/五连、特殊组合、障碍/overlay、多层 HP、掉落路径、补位、连锁、无合法步、hint、snapshot/restore、seeded determinism。
-3. 在不添加付费依赖的情况下，把这些用例作为自研规则层验收基线。
-4. 若用户拥有或批准 Phaser AE Pro/Pro Pass，单独创建隔离实验引入 `@phaser-ae/match3`，用同一组用例对照 RexBoard + 自研规则层；否则保留其文档能力地图，不把未实测能力当成已验证。
-5. Skills 有/无对照以同一任务、同一验收和同一环境进行，记录缺陷/返工/耗时/维护成本。
+1. RexBoard 基础模型、坐标、交换/回滚、匹配/分组、清除/补位/级联、多层分层 matcher 已有 Chromium/Firefox/WebKit 自动化证据；Run #51890050038 为 90/90。当前已足以确认其定位是低层 Board/Match helper，而非完整 Match-3 引擎。
+2. 后续完整 Match-3 规则验收应在 Phase 3 选定玩法后按真实需求裁剪，不在 Phase 2 把特殊块、障碍 HP、提示、洗牌、关卡目标等整个产品规则系统提前实现。
+3. Phaser AE Pro Match-3 pack 保留为更完整的商业候选。用户未确认 Pro/Pro Pass 权限或授权前，不安装付费依赖；文档功能清单不得计为实测通过。
+4. Skills 有/无对照仍是研究缺口。为避免无限扩展，建议用一个短小、相同验收的任务完成一次控制对照，之后将结论记录为局部证据，不泛化成普遍效率结论。
+5. 进入阶段二最终收敛时，把候选方案归为 Phaser 原生、RexBoard + 自研规则、DOM/CSS/混合、付费完整规则引擎，并给出能力缺口、授权/维护成本和 Phase 3 准备建议。
