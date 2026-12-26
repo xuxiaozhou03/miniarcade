@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-25
 Scope: Phaser Lab CI workflow, TypeScript/Vite build, Phaser 4.3.0 audio typings, P3 scene, P3 Playwright scenarios, artifact evidence.
-Status: audit findings confirmed; remediation and re-verification pending.
+Status: historical audit findings confirmed and remediation re-verified. Run #142 first-round P3 verification and Run #51890050038 cross-browser regression now pass; physical-device and extended lifecycle/pressure limitations remain. See P3-animation-vfx-audio.md for the current status.
 
 ## Executive result
 
