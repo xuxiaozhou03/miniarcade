@@ -75,11 +75,17 @@ describe('bilingual match-3 rules', () => {
     assert.equal(hasValidMove(first), true);
   });
 
-  it('resolves matches, gravity, refill and cascades deterministically', () => {
-    const board = createBoard(foodVocabulary, 77);
-    const matches = findMatches([...board.slice(0, 5), tile(board[5]!.conceptId, 65), ...board.slice(6)]);
-    assert.ok(Array.isArray(resolveCascades(board, foodVocabulary, 999).board));
-    assert.ok(matches.length >= 0);
+  it('resolves a real match, applies gravity and refills every cleared cell', () => {
+    const board = emptyBoard();
+    board[0] = tile('food.apple', 0);
+    board[1] = tile('food.apple', 1, 'en');
+    board[2] = tile('food.apple', 2);
+    const result = resolveCascades(board, foodVocabulary, 999);
+    assert.equal(result.cascades, 1);
+    assert.equal(result.cleared.length, 3);
+    assert.equal(result.board.length, 64);
+    assert.ok(result.board.every((entry) => entry !== null));
+    assert.deepEqual(findMatches(result.board), []);
   });
 
   it('uses a repeatable seeded random sequence', () => {
