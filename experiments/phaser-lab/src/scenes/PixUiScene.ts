@@ -36,7 +36,10 @@ export class PixUiScene extends Phaser.Scene {
   private activeScroll?: ScrollArea;
   private activeModal?: Modal;
   private readonly onEscape = (): void => {
-    if (this.activeModal) this.activeModal.visible = false;
+    if (this.activeModal) {
+      this.activeModal.visible = false;
+      if (this.activeModal.internal.input) this.activeModal.internal.input.enabled = false;
+    }
     const status = document.querySelector<HTMLElement>('#lab-status');
     if (status) status.dataset.modal = 'closed';
   };
@@ -81,6 +84,7 @@ export class PixUiScene extends Phaser.Scene {
     const panelWidth = Math.min(320, this.scale.width - 40);
     const modal = this.mount.add(Modal, { width: this.scale.width, height: this.scale.height, backdropAlpha: 0.68, visible: false });
     this.activeModal = modal;
+    if (modal.internal.input) modal.internal.input.enabled = false;
     const modalPanel = modal.content.add(Container, {
       width: panelWidth, height: 360, direction: 'column', gap: 10, padding: 14, alignItems: 'center',
     });
@@ -94,6 +98,7 @@ export class PixUiScene extends Phaser.Scene {
       width: 112, height: 40, alignItems: 'center', justifyContent: 'center',
       onClick: () => {
         modal.visible = false;
+        if (modal.internal.input) modal.internal.input.enabled = false;
         if (status) status.dataset.modal = 'closed';
       },
     });
@@ -109,6 +114,7 @@ export class PixUiScene extends Phaser.Scene {
       width: 80, height: 36, marginLeft: 'auto', alignItems: 'center', justifyContent: 'center',
       onClick: () => {
         modal.visible = true;
+        if (modal.internal.input) modal.internal.input.enabled = true;
         if (status) status.dataset.modal = 'open';
       },
     });
