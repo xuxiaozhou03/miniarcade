@@ -26,19 +26,18 @@ test('bilingual match-3 prototype renders its 8x8 board and state explorer', asy
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
     expect(geometry.board.width).toBeLessThanOrEqual(viewport.width);
     expect(geometry.tile.width).toBeGreaterThan(20);
-    const textFits = await page.locator('#board .tile.long').evaluateAll((tiles) => {
-      const context = document.createElement('canvas').getContext('2d');
-      if (!context) return false;
-      return tiles.every((tile) => {
-        const style = getComputedStyle(tile);
-        context.font = style.font;
-        const label = tile.textContent ?? '';
-        const letterSpacing = Number.parseFloat(style.letterSpacing) || 0;
-        const renderedWidth = context.measureText(label).width + letterSpacing * Math.max(0, label.length - 1);
-        return renderedWidth <= tile.clientWidth - 4;
+    const overflowingLabels = await page.locator('#board .tile.long').evaluateAll((tiles) => {
+      return tiles.flatMap((tile) => {
+        const range = document.createRange();
+        range.selectNodeContents(tile);
+        const textWidth = range.getBoundingClientRect().width;
+        const tileWidth = tile.getBoundingClientRect().width;
+        return textWidth > tileWidth - 4
+          ? [{ label: tile.textContent, textWidth, tileWidth }]
+          : [];
       });
     });
-    expect(textFits).toBe(true);
+    expect(overflowingLabels).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath(`bilingual-match3-${viewport.width}x${viewport.height}-initial.png`), fullPage: true });
 
     await page.locator('[data-state="match"]').evaluate((element: HTMLButtonElement) => element.click());
