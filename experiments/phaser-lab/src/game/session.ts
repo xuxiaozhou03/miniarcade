@@ -36,7 +36,8 @@ export function commitResolution(session: GameSession, result: ResolutionResult)
   const clearedCount = result.cleared.length;
   const nextMoves = Math.max(0, session.movesLeft - 1);
   const nextProgress = session.goalProgress + clearedCount;
-  const nextScore = session.score + clearedCount * 10 + Math.max(0, result.cascades - 1) * 25;
+  const cascadeBonus = Math.min(3, Math.max(0, result.cascades - 1)) * 25;
+  const nextScore = session.score + clearedCount * 10 + cascadeBonus;
   return {
     ...session,
     phase: nextProgress >= session.goalTarget ? 'won' : nextMoves === 0 ? 'lost' : 'playing',
