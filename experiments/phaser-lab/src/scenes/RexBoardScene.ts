@@ -53,7 +53,7 @@ export class RexBoardScene extends Phaser.Scene {
     const matcher = new Match({ board, wildcard: '*' });
     this.matcher = matcher;
     matcher.refreshSymbols((tileXY, targetBoard) => {
-      const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0);
+      const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0) as Phaser.GameObjects.GameObject & { getData(key: string): unknown };
       return piece?.getData('symbol') ?? null;
     });
 
@@ -93,7 +93,7 @@ export class RexBoardScene extends Phaser.Scene {
       if (this.status) this.status.dataset.boardDestroyed = 'true';
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      matcher.destroy();
+      (matcher as unknown as { destroy(): void }).destroy();
       if (this.status) this.status.dataset.sceneShutdown = 'true';
     });
     this.input.keyboard?.on('keydown-ESC', () => this.scene.stop('RexBoardScene'));
