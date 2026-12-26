@@ -48,7 +48,7 @@ export function runRexBoardSmoke() {
   result.fourMatchUniqueTiles = new Set(fourWindows.flat()).size;
   result.matchCallbackResultReused = resultRefs.length > 1 && resultRefs[0] === resultRefs[1];
 
-  matcher.clearSymbols();
+  runtimeMatcher.clearSymbols();
   for (let y = 0; y < 3; y++) matcher.setSymbol(5, y, 'C');
   matcher.setDirMask(1, false);
   result.noMatchReturnIsMatcher = (matcher.anyMatch(3) as unknown) === matcher;
@@ -57,7 +57,7 @@ export function runRexBoardSmoke() {
   matcher.match(3, match => { vertical.push(match.tileXY.map(({ x, y }) => `${x},${y}`)); });
   result.verticalMatchCount = vertical.length;
 
-  matcher.clearSymbols();
+  runtimeMatcher.clearSymbols();
   matcher.setWildcard('*');
   matcher.setSymbol(0, 4, 'D');
   matcher.setSymbol(1, 4, '*');
