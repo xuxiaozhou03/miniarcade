@@ -25,3 +25,21 @@ test('RexBoard logic board and match helper expose documented match-3 primitives
     groupSize: 3,
   });
 });
+test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser 4', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?ui=rexboard');
+  const status = page.locator('#lab-status');
+  await expect(status).toHaveAttribute('data-board-ready', 'true');
+  await expect(status).toHaveAttribute('data-board-width', '8');
+  await expect(status).toHaveAttribute('data-board-height', '8');
+  await expect(status).toHaveAttribute('data-chess-count', '64');
+  await expect(status).toHaveAttribute('data-swap-model-updated', 'true');
+  await expect(status).toHaveAttribute('data-match-count', '1');
+  const tileX = Number(await status.getAttribute('data-tile-x'));
+  const tileY = Number(await status.getAttribute('data-tile-y'));
+  await page.mouse.click(tileX, tileY);
+  await expect(status).toHaveAttribute('data-last-tile', '3,4');
+  await page.keyboard.press('Escape');
+  await expect(status).toHaveAttribute('data-board-destroyed', 'true');
+  await expect(status).toHaveAttribute('data-scene-shutdown', 'true');
+});
