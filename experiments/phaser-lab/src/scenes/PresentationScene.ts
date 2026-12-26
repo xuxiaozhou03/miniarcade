@@ -152,6 +152,12 @@ export class PresentationScene extends Phaser.Scene {
 
     const hint = this.children.getByName('presentation-hint') as Phaser.GameObjects.Text | null;
     hint?.setPosition(width / 2, top + boardSize + 18);
+    hint?.setWordWrapWidth(Math.max(120, width - 32));
+    if (hint && this.status) {
+      const bounds = hint.getBounds();
+      this.status.dataset.hintLeft = String(bounds.left);
+      this.status.dataset.hintRight = String(bounds.right);
+    }
     if (this.status) {
       this.status.dataset.boardLeft = String(left);
       this.status.dataset.boardTop = String(top);

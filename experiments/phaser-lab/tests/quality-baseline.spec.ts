@@ -23,6 +23,10 @@ test('P5 representative viewport geometry and runtime metrics baseline', async (
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
     await expect.poll(() => canvas.evaluate(el => [el.width, el.height])).toEqual([viewport.width, viewport.height]);
+    const hintLeft = Number(await status.getAttribute('data-hint-left'));
+    const hintRight = Number(await status.getAttribute('data-hint-right'));
+    expect(hintLeft).toBeGreaterThanOrEqual(-1);
+    expect(hintRight).toBeLessThanOrEqual(viewport.width + 1);
     const comboX = Number(await status.getAttribute('data-combo-x'));
     const comboY = Number(await status.getAttribute('data-combo-y'));
     await page.mouse.click(comboX, comboY);
@@ -67,7 +71,7 @@ test('P5 representative viewport geometry and runtime metrics baseline', async (
     await page.screenshot({ path: testInfo.outputPath(`p5-${viewport.width}x${viewport.height}.png`), fullPage: true });
   }
   expect(pageErrors).toEqual([]);
-  const report = { note: 'CI Chromium baseline only. Timing and heap values are observational, not pass/fail performance budgets.', browser: testInfo.project.name, metrics };
+  const report = { note: 'CI Chromium baseline only. Timing and heap values are observational, not pass/fail performance budgets. RAF samples include the active combo animation and may be affected by headless scheduling.', browser: 'Chromium', metrics };
   const metricsPath = testInfo.outputPath('p5-runtime-metrics.json');
   writeFileSync(metricsPath, JSON.stringify(report, null, 2));
   await testInfo.attach('p5-runtime-metrics.json', { path: metricsPath, contentType: 'application/json' });
