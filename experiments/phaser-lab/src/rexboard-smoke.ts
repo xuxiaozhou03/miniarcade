@@ -143,7 +143,7 @@ export function runRexBoardSmoke() {
   result.emptyAfterClear = emptyAfterClear.length;
 
   for (let x = 0; x < 3; x++) {
-    swapBoard.addChess({ uid: `cascade-${x}`, symbol: 'D' }, x, 2, 0, false);
+    swapBoard.addChess({ uid: `cascade-${x}`, symbol: 'D' }, x, 0, 0, false);
   }
   swapMatcher.refreshSymbols(readSymbol);
   const cascadeMatch = swapMatcher.anyMatch(3) as unknown;
@@ -152,8 +152,8 @@ export function runRexBoardSmoke() {
   result.cascadeMatchLength = cascadeMatch === swapMatcher ? 0 : (cascadeMatch as { tileXY: unknown[] }).tileXY.length;
 
   for (let x = 0; x < 3; x++) {
-    swapBoard.removeChess(null, x, 2, 0, false);
-    swapBoard.addChess({ uid: `settled-${x}`, symbol: ['E', 'F', 'G'][x] }, x, 2, 0, false);
+    swapBoard.removeChess(null, x, 0, 0, false);
+    swapBoard.addChess({ uid: `settled-${x}`, symbol: ['E', 'F', 'G'][x] }, x, 0, 0, false);
   }
   swapMatcher.refreshSymbols(readSymbol);
   result.noMatchAfterSettledRefill = (swapMatcher.anyMatch(3) as unknown) === swapMatcher;
