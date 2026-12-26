@@ -1,6 +1,6 @@
 # P6：RexBoard Match-3 棋盘能力验证
 
-> 状态：RexBoard 第一轮棋盘/匹配基础能力在 Chromium、Firefox、WebKit 技术验证通过；修复版截图经 ChatGPT 核心视觉审查通过。复杂 Match-3 规则和最终选型仍未完成。
+> 状态：RexBoard 第一轮棋盘/匹配基础能力在 Chromium、Firefox、WebKit 技术验证通过；Run #51890050038 的 90/90 全量跨浏览器回归通过，129 张截图完成核心视觉审查。已补充 T/L 形与五连匹配边界。复杂 Match-3 规则和最终选型仍未完成。
 
 ## 研究问题
 
@@ -41,6 +41,16 @@
 
 ## 自动化与证据
 
+- 最新回归：Run #51890050038（commit `099c71982c7140fb3ea14e4fe6b27b3fad05fd15`），Chromium/Firefox/WebKit 共 90/90 Playwright 测试通过；TypeScript、Vite production build、bundle report 均通过。CI 链接：https://github.com/xuxiaozhou03/miniarcade/actions/runs/51890050038
+- 本次 artifact：`phaser-lab-test-evidence`，ID `17890124602`。取回并检查了测试报告、构建日志、指标 JSON 和 129 张 PNG。视觉审查覆盖 RexBoard 8×8 桌面/紧凑视口、P5 四视口、三浏览器输入/音频/动画/资源/UI 候选截图；未发现新的明显裁切、重叠、棋盘偏移或输入状态视觉异常。此结论限于 CI 截图和覆盖视口，不替代真机测试。
+- RexBoard 视觉重点：三浏览器 8×8 棋盘均完整显示；320×568 视口下棋盘可见且未越界。P5 320×568、390×844、768×1024、1280×800 的 document scroll 尺寸均与 viewport 一致，未发现页面级横向/纵向溢出。
+- P5 跨浏览器 RAF 指标仅为 headless CI 观察值：Chromium 平均约 18.0–46.8 FPS、Firefox 42.7–59.0、WebKit 15.8–54.7；采样数量受 4 秒上限和调度影响。不得将其作为产品设备性能结论或门槛。
+- 新增逻辑边界（同一 Run #51890050038）：
+  - T 形五格与 L 形五格均由 group helper 正确识别。
+  - 横向空格会打断连续匹配。
+  - 五连在 match(3) 时产生 3 个重叠窗口，但去重后正好 5 个唯一棋子。
+  - 这验证的是匹配辅助层的几何/分组语义，不代表已实现特殊棋子生成或完整消除规则。
+
 - 首轮集成：Run #51886308728，90/90 Playwright 测试通过，包含三个浏览器项目；TypeScript、Vite build、bundle report 通过。
 - 修复视觉布局：Run #51886864998，90/90 Playwright 测试通过，包含三个浏览器项目；TypeScript、Vite build、bundle report 通过。
 - 交换/消除/补位/连锁：Run #51888610998，90/90 Playwright 测试通过，包含三个浏览器项目；覆盖 anyMatch 命中/未命中返回语义、无效交换拒绝与回滚、有效交换、重叠匹配窗口去重、清除六枚棋子、补入三枚后再次形成级联匹配。
@@ -70,6 +80,8 @@ RexBoard 值得作为 Match-3/棋盘类玩法的候选棋盘模型与坐标/匹�
 
 ## 未完成项
 
+- 特殊棋子生成/组合触发、障碍/空洞/覆盖层耐久、无合法步与洗牌、hint、snapshot/restore、seeded determinism、目标/步数/得分等完整规则尚未完成。它们属于完整 Match-3 规则引擎选型/应用规则层，不应从 RexBoard 的基础 Match helper 能力推断已经支持。
+
 - 更复杂的棋盘状态与 Match-3 规则边界：消除/补位、特殊格、连锁；当前仅完成模型层有效/无效交换和回滚。
 - 拖拽交换完整手势、动画期间输入锁、撤销/回滚和非法交换边界。
 - 障碍格/空格、特殊棋子组合、特殊格触发、更多层级/多层同步匹配。当前只验证了两层占用和每层独立 matcher。
@@ -80,7 +92,7 @@ RexBoard 值得作为 Match-3/棋盘类玩法的候选棋盘模型与坐标/匹�
 
 ## 下一步
 
-1. 完成修复版 Run #51886864998 的跨浏览器 E2E 和 artifact 复核。
-2. 扩展棋盘玩法实验：无效交换回滚、匹配后消除/补位、特殊格与连锁。
-3. 与不使用 RexBoard 的轻量自研逻辑棋盘对照维护成本和灵活性。
-4. 把证据和结论映射回 E02、E03、E09、E12、E14、E15 与 P01/P02/P05/P06/P14/P20。
+1. 结束 RexBoard 基础能力扩展，不再继续堆叠低价值 Match helper 单测；当前边界已足以判定它是低层棋盘/匹配辅助，而不是完整 Match-3 引擎。
+2. 若不引入付费 Pro pack，下一步只需建立一份纯 TypeScript 规则层最小验收清单，作为 Phase 3 玩法开发时的规则质量门槛；不要在 Phase 2 把完整 Match-3 产品做出来。
+3. Phaser AE Match-3 是否安装属于用户授权/成本选择，不作为 Phase 2 无条件完成门槛；未获授权时保留为商业候选并明确未验证。
+4. 将结论映射回 E02、E03、E09、E12、E14、E15 与 P01/P02/P05/P06/P14/P20。
