@@ -25,7 +25,7 @@ test('RexBoard logic board and match helper expose documented match-3 primitives
     groupSize: 3,
   });
 });
-test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser 4', async ({ page }) => {
+test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser 4', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?ui=rexboard');
   const status = page.locator('#lab-status');
@@ -35,6 +35,11 @@ test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser
   await expect(status).toHaveAttribute('data-chess-count', '64');
   await expect(status).toHaveAttribute('data-swap-model-updated', 'true');
   await expect(status).toHaveAttribute('data-match-count', '2');
+  const left = Number(await status.getAttribute('data-board-left'));
+  const pixelSize = Number(await status.getAttribute('data-board-pixel-size'));
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(left + pixelSize).toBeLessThanOrEqual(391);
+  await page.screenshot({ path: testInfo.outputPath('rexboard-8x8-swap.png'), fullPage: true });
   const tileX = Number(await status.getAttribute('data-tile-x'));
   const tileY = Number(await status.getAttribute('data-tile-y'));
   await page.mouse.click(tileX, tileY);
@@ -42,4 +47,15 @@ test('RexBoard ScenePlugin integrates board data, input and shutdown with Phaser
   await page.keyboard.press('Escape');
   await expect(status).toHaveAttribute('data-board-destroyed', 'true');
   await expect(status).toHaveAttribute('data-scene-shutdown', 'true');
+});
+test('RexBoard board geometry fits a compact mobile viewport', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/?ui=rexboard');
+  const status = page.locator('#lab-status');
+  await expect(status).toHaveAttribute('data-board-ready', 'true');
+  const left = Number(await status.getAttribute('data-board-left'));
+  const pixelSize = Number(await status.getAttribute('data-board-pixel-size'));
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(left + pixelSize).toBeLessThanOrEqual(321);
+  await page.screenshot({ path: testInfo.outputPath('rexboard-320x568.png'), fullPage: true });
 });

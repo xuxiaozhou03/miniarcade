@@ -21,6 +21,11 @@ export class RexBoardScene extends Phaser.Scene {
     const cellSize = Math.min(44, (this.scale.width - 32) / 8);
     const originX = (this.scale.width - cellSize * 8) / 2;
     const originY = (this.scale.height - cellSize * 8) / 2;
+    if (this.status) {
+      this.status.dataset.boardLeft = String(originX);
+      this.status.dataset.boardTop = String(originY);
+      this.status.dataset.boardPixelSize = String(cellSize * 8);
+    }
     const board = (this as any).rexBoard.add.board({
       grid: {
         gridType: 'quadGrid',
@@ -74,6 +79,8 @@ export class RexBoardScene extends Phaser.Scene {
     const pieceA = chess[1][1];
     const pieceB = chess[2][1];
     board.swapChess(pieceA, pieceB, false);
+    board.gridAlign(pieceA, 1, 2);
+    board.gridAlign(pieceB, 1, 1);
     matcher.refreshSymbols((tileXY, targetBoard) => {
       const piece = targetBoard.tileXYZToChess(tileXY.x, tileXY.y, 0) as Phaser.GameObjects.GameObject & { getData(key: string): unknown };
       return piece?.getData('symbol') ?? null;
