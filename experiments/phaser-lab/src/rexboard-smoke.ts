@@ -184,7 +184,15 @@ export function runRexBoardSmoke() {
   }
   const layerZeroPiece = layeredBoard.tileXYZToChess(1, 0, 0) as { uid?: string } | null;
   const layerOnePiece = layeredBoard.tileXYZToChess(1, 0, 1) as { uid?: string } | null;
-  result.layeredBoardChessCount = layeredBoard.chessCount;
+  let layeredOccupiedCount = 0;
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      for (let z = 0; z < 2; z++) {
+        if (layeredBoard.tileXYZToChess(x, y, z)) layeredOccupiedCount++;
+      }
+    }
+  }
+  result.layeredBoardChessCount = layeredOccupiedCount;
   result.layerZeroAndOneOccupancyDistinct = Boolean(layerZeroPiece && layerOnePiece && layerZeroPiece.uid !== layerOnePiece.uid);
   const layerZeroMatcher = new Match({ board: layeredBoard });
   const layerOneMatcher = new Match({ board: layeredBoard });
