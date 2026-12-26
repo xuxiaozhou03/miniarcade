@@ -50,8 +50,8 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await page.screenshot({ path: testInfo.outputPath(`${variant}-mobile.png`), fullPage: true });
 
     if (variant === 'pixui') {
-      const boardX = Number(await status.getAttribute('data-board-x'));
-      const boardY = Number(await status.getAttribute('data-board-y'));
+      const boardX = Number(await status.getAttribute('data-first-tile-x'));
+      const boardY = Number(await status.getAttribute('data-first-tile-y'));
       await page.mouse.click(boardX, boardY);
       await expect(status).toHaveAttribute('data-board-clicks', '1');
     }
@@ -89,8 +89,8 @@ for (const variant of ['native', 'rex', 'pixui', 'dom']) {
     await expect.poll(async () => Number(await status.getAttribute('data-scroll') ?? '0')).toBeGreaterThan(0);
     await page.screenshot({ path: testInfo.outputPath(`${variant}-modal-scrolled-mobile.png`), fullPage: true });
 
-    const boardX = Number(await status.getAttribute('data-board-x'));
-    const boardY = Number(await status.getAttribute('data-board-y'));
+    const boardX = Number(await status.getAttribute('data-first-tile-x'));
+    const boardY = Number(await status.getAttribute('data-first-tile-y'));
     await expect(status).toHaveAttribute('data-board-clicks', variant === 'pixui' ? '1' : '0');
     await page.mouse.click(boardX, boardY);
     await expect(status).toHaveAttribute('data-board-clicks', variant === 'pixui' ? '1' : '0');

@@ -180,6 +180,13 @@ export class PixUiScene extends Phaser.Scene {
             if (status) status.dataset.boardClicks = String(current + 1);
           },
         });
+        if (row === 0 && col === 0) {
+          tile.node.onLayout = rect => {
+            if (!status) return;
+            status.dataset.firstTileX = String(rect.x + rect.width / 2);
+            status.dataset.firstTileY = String(rect.y + rect.height / 2);
+          };
+        }
         tile.add(Rectangle, { inset: 0, fillColor: colors[(row * 3 + col * 5) % colors.length] });
       }
     }
