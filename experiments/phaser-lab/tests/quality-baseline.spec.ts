@@ -40,13 +40,22 @@ test('P5 representative viewport geometry and runtime metrics baseline', async (
       const frameIntervals: number[] = [];
       await new Promise<void>(resolve => {
         let previous = 0;
+        let rafId = 0;
+        const timeoutId = window.setTimeout(() => {
+          cancelAnimationFrame(rafId);
+          resolve();
+        }, 4000);
         const sample = (now: number) => {
           if (previous > 0) frameIntervals.push(now - previous);
           previous = now;
-          if (frameIntervals.length >= 120) resolve();
-          else requestAnimationFrame(sample);
+          if (frameIntervals.length >= 120) {
+            window.clearTimeout(timeoutId);
+            resolve();
+          } else {
+            rafId = requestAnimationFrame(sample);
+          }
         };
-        requestAnimationFrame(sample);
+        rafId = requestAnimationFrame(sample);
       });
       const sorted = [...frameIntervals].sort((a, b) => a - b);
       const percentileIndex = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95));
@@ -66,12 +75,15 @@ test('P5 representative viewport geometry and runtime metrics baseline', async (
     expect(metric.canvas.y + metric.canvas.height).toBeLessThanOrEqual(viewport.height + 1);
     expect(metric.document.scrollWidth).toBeLessThanOrEqual(metric.document.clientWidth + 1);
     expect(metric.document.scrollHeight).toBeLessThanOrEqual(metric.document.clientHeight + 1);
-    expect(metric.frameTiming.samples).toBe(120);
+    // Frame timing is observational: browsers under CI may throttle RAF.
+    // Geometry remains a hard assertion even if fewer timing samples arrive.
+    expect(metric.frameTiming.samples).toBeGreaterThan(0);
     metrics.push(metric);
     await page.screenshot({ path: testInfo.outputPath(`p5-${viewport.width}x${viewport.height}.png`), fullPage: true });
   }
   expect(pageErrors).toEqual([]);
-  const report = { note: 'CI Chromium baseline only. Timing and heap values are observational, not pass/fail performance budgets. RAF samples include the active combo animation and may be affected by headless scheduling.', browser: 'Chromium', metrics };
+  const browser = testInfo.project.name;
+  const report = { note: 'Cross-browser CI baseline. Timing and heap values are observational, not pass/fail performance budgets. RAF sampling is capped at 4 seconds per viewport and may return fewer than 120 samples when the browser throttles frames.', browser, metrics };
   const metricsPath = testInfo.outputPath('p5-runtime-metrics.json');
   writeFileSync(metricsPath, JSON.stringify(report, null, 2));
   await testInfo.attach('p5-runtime-metrics.json', { path: metricsPath, contentType: 'application/json' });
