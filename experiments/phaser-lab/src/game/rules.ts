@@ -78,6 +78,21 @@ export function createTile(conceptId: string, serial: number, random: () => numb
   return { tileId: `tile-${serial}`, conceptId, displayLanguage: random() < 0.5 ? 'zh' : 'en' };
 }
 
+export function reshuffleBoard(board: Board, seed: number, width = BOARD_WIDTH, maxAttempts = 1000): Board {
+  if (board.some((tile) => tile === null)) throw new Error('Cannot reshuffle a board with empty cells');
+  const tiles = board.filter((tile): tile is Tile => tile !== null);
+  const random = seededRandom(seed);
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const shuffled = [...tiles];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    if (findMatches(shuffled, width).length === 0 && hasValidMove(shuffled, width)) return shuffled;
+  }
+  throw new Error('Unable to reshuffle into a stable, playable board');
+}
+
 export function createBoard(
   vocabulary: VocabularyEntry[],
   seed: number,
