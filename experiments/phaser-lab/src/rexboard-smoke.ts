@@ -84,7 +84,7 @@ export function runRexBoardSmoke() {
   runtimeMatcher.clearSymbols();
   for (let x = 0; x < 5; x++) matcher.setSymbol(x, 6, 'F');
   const fiveWindows: string[][] = [];
-  matcher.match(3, match => fiveWindows.push(match.tileXY.map(({ x, y }) => `${x},${y}`)));
+  matcher.match(3, match => { fiveWindows.push(match.tileXY.map(({ x, y }) => `${x},${y}`)); });
   result.fiveMatchWindowCount = fiveWindows.length;
   result.fiveMatchUniqueTiles = new Set(fiveWindows.flat()).size;
 
