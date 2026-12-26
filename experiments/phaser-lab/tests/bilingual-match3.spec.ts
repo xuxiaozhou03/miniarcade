@@ -26,6 +26,17 @@ test('bilingual match-3 prototype renders its 8x8 board and state explorer', asy
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
     expect(geometry.board.width).toBeLessThanOrEqual(viewport.width);
     expect(geometry.tile.width).toBeGreaterThan(20);
+    if (viewport.width <= 360) {
+      const compactLayout = await page.evaluate(() => ({
+        brandWidth: document.querySelector('.brand')!.getBoundingClientRect().width,
+        brandScrollWidth: document.querySelector('.brand')!.scrollWidth,
+        headerDirection: getComputedStyle(document.querySelector('.top')!).flexDirection,
+        helpDisplay: getComputedStyle(document.querySelector('.side')!).display,
+      }));
+      expect(compactLayout.brandScrollWidth).toBeLessThanOrEqual(compactLayout.brandWidth + 1);
+      expect(compactLayout.headerDirection).toBe('column');
+      expect(compactLayout.helpDisplay).toBe('block');
+    }
     const overflowingLabels = await page.locator('#board .tile.long').evaluateAll((tiles) => {
       return tiles.flatMap((tile) => {
         const range = document.createRange();
