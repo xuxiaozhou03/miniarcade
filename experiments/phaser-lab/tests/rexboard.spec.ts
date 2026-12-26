@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test('RexBoard logic board and match helper expose documented match-3 primitives', async ({ page }) => {
-  await page.goto('/?ui=presentation');
-  const result = await page.evaluate(async () => {
-    const module = await import('/src/rexboard-smoke.ts');
-    return module.runRexBoardSmoke();
-  });
+  await page.goto('/rexboard-smoke.html');
+  const status = page.locator('#rexboard-smoke-status');
+  await expect(status).toHaveAttribute('data-state', 'passed');
+  const result = JSON.parse((await status.textContent()) ?? '{}');
   expect(result).toMatchObject({
     width: 8,
     height: 8,
