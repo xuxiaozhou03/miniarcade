@@ -19,18 +19,23 @@ export class RexBoardScene extends Phaser.Scene {
     }
 
     const cellSize = Math.min(44, (this.scale.width - 32) / 8);
-    const originX = (this.scale.width - cellSize * 8) / 2;
-    const originY = (this.scale.height - cellSize * 8) / 2;
+    const boardLeft = (this.scale.width - cellSize * 8) / 2;
+    const boardTop = (this.scale.height - cellSize * 8) / 2;
+    // RexBoard grid x/y are the world position of tile (0, 0)'s center,
+    // not the outer top-left edge of the full board.
+    const gridOriginX = boardLeft + cellSize / 2;
+    const gridOriginY = boardTop + cellSize / 2;
     if (this.status) {
-      this.status.dataset.boardLeft = String(originX);
-      this.status.dataset.boardTop = String(originY);
+      this.status.dataset.boardLeft = String(boardLeft);
+      this.status.dataset.boardTop = String(boardTop);
       this.status.dataset.boardPixelSize = String(cellSize * 8);
+      this.status.dataset.cellSize = String(cellSize);
     }
     const board = (this as any).rexBoard.add.board({
       grid: {
         gridType: 'quadGrid',
-        x: originX,
-        y: originY,
+        x: gridOriginX,
+        y: gridOriginY,
         cellWidth: cellSize,
         cellHeight: cellSize,
         type: 'orthogonal',
@@ -63,7 +68,13 @@ export class RexBoardScene extends Phaser.Scene {
     });
 
     const first = board.tileXYToWorldXY(3, 4);
+    const topLeft = board.tileXYToWorldXY(0, 0);
+    const bottomRight = board.tileXYToWorldXY(7, 7);
     if (this.status) {
+      this.status.dataset.firstTileX = String(topLeft.x);
+      this.status.dataset.firstTileY = String(topLeft.y);
+      this.status.dataset.lastTileX = String(bottomRight.x);
+      this.status.dataset.lastTileY = String(bottomRight.y);
       this.status.dataset.boardWidth = String(board.width);
       this.status.dataset.boardHeight = String(board.height);
       this.status.dataset.chessCount = String(board.chessCount);
